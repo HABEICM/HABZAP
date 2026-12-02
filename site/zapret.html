@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zapret в HABZAP — обход замедлений Discord и YouTube на Windows</title>
+  <meta name="description" content="Как работает Zapret в составе HABZAP: 22 оригинальные стратегии Flowseal, скрытый запуск без консоли, Game Filter, тестирование стратегий. Бесплатно, открытый код.">
+  <meta name="keywords" content="zapret windows, zapret discord youtube, обход замедления discord, habzap zapret, zapret программа">
+  <link rel="canonical" href="https://habeicm.github.io/HABZAP/zapret.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HABZAP">
+  <meta property="og:title" content="Zapret в HABZAP — обход замедлений Discord и YouTube на Windows">
+  <meta property="og:description" content="Как работает Zapret в составе HABZAP: 22 оригинальные стратегии Flowseal, скрытый запуск без консоли, Game Filter, тестирование стратегий. Бесплатно, открытый код.">
+  <meta property="og:url" content="https://habeicm.github.io/HABZAP/zapret.html">
+  <meta property="og:image" content="https://habeicm.github.io/HABZAP/assets/img/og.png">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Zapret в HABZAP — обход замедлений Discord и YouTube на Windows">
+  <meta name="twitter:description" content="Как работает Zapret в составе HABZAP: 22 оригинальные стратегии Flowseal, скрытый запуск без консоли, Game Filter, тестирование стратегий. Бесплатно, открытый код.">
+  <meta name="twitter:image" content="https://habeicm.github.io/HABZAP/assets/img/og.png">
+  <meta name="theme-color" content="#0B0F14">
+  <link rel="icon" type="image/png" sizes="32x32" href="/HABZAP/assets/ico/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/HABZAP/assets/ico/favicon-32.png">
+  <link rel="apple-touch-icon" href="/HABZAP/assets/img/icon-512.png">
+  <link rel="stylesheet" href="/HABZAP/assets/css/site.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Что делает Zapret в HABZAP?","acceptedAnswer":{"@type":"Answer","text":"Zapret обходит замедление и блокировки протоколов DPI для Discord, YouTube и других сервисов. В HABZAP он запускается в фоне одной кнопкой, без консольных окон."}},{"@type":"Question","name":"Нужны ли права администратора?","acceptedAnswer":{"@type":"Answer","text":"Да, драйверу WinDivert требуются права администратора — HABZAP запрашивает их стандартным диалогом UAC и не обходит защиту Windows."}}]}</script></head>
+<body><div class="bg"></div>
+
+<header class="site-head"><div class="in">
+  <a class="brand" href="/HABZAP/"><img src="/HABZAP/assets/img/icon-512.png" alt="Логотип HABZAP" width="30" height="30"><span class="w">HAB<b>ZAP</b></span></a>
+  <nav class="nav" id="nav" aria-label="Основная навигация">
+    <a href="/HABZAP/">Главная</a>
+    <a href="/HABZAP/download.html">Скачать</a>
+    <a href="/HABZAP/zapret.html" class="on">Zapret</a>
+    <a href="/HABZAP/telegram-proxy.html">Telegram Proxy</a>
+    <a href="/HABZAP/game-profiles.html">Игровые профили</a>
+    <a href="/HABZAP/faq.html">Вопросы</a>
+    <a href="/HABZAP/advertisers.html">Рекламодателям</a>
+    <a href="/HABZAP/contacts.html">Контакты</a>
+  </nav>
+  <div class="head-cta">
+    <a class="btn btn-primary btn-sm" href="https://github.com/HABEICM/HABZAP/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5z"/></svg> Скачать</a>
+    <button class="burger" id="burger" aria-label="Меню">☰</button>
+  </div>
+</div></header>
+<main>
+
+  <section class="wrap hero">
+    <div>
+      <span class="kick">Раздел Zapret</span>
+      <h1>Обход замедлений — <b>без чёрных окон</b></h1>
+      <p class="lead">В составе HABZAP работает оригинальный <b>zapret-discord-youtube</b> от Flowseal: те же стратегии, те же списки, тот же драйвер WinDivert. HABZAP лишь приводит это в порядок: скрытый запуск, живой статус, понятные переключатели.</p>
+      <div class="hero-cta"><a class="btn btn-primary" href="/HABZAP/download.html">Скачать HABZAP</a><a class="btn btn-ghost" href="https://github.com/Flowseal/zapret-discord-youtube">Оригинальный проект</a></div>
+    </div>
+    <figure class="shot"><img src="/HABZAP/assets/img/page-zapret.jpg" alt="Раздел Zapret в HABZAP: стратегии и фильтры" width="960" loading="eager"></figure>
+  </section>
+
+  <section class="sec-alt"><div class="wrap sec">
+    <div class="sec-head rv"><span class="kick2">Стратегии</span><h2>22 стратегии — выбор на главной</h2>
+    <p>Стратегия — это набор приёмов обхода DPI. Разные провайдеры по-разному режут трафик, поэтому рабочая стратегия у всех своя.</p></div>
+    <div class="grid g3">
+      <div class="card rv"><h3>general</h3><p>Базовая стратегия: fake-пакеты для QUIC, Discord voice, multisplit для TLS. Хороший старт по умолчанию.</p></div>
+      <div class="card rv"><h3>ALT1–ALT14</h3><p>Альтернативные комбинации техник: разный порядок разбиений, поддельные пакеты, режимы для строгих провайдеров.</p></div>
+      <div class="card rv"><h3>FAKE TLS AUTO</h3><p>Автоподбор fake TLS-сертификатов из набора bin-файлов — когда ручные варианты не помогают.</p></div>
+    </div>
+    <div class="card rv" style="margin-top:14px"><h3>Game Filter и IPSet</h3><p>Game Filter включает обход для портов игр (TCP/UDP выше 1023), IPSet управляет списком IP. Переключаются сегментами в разделе Zapret — формат совместим с оригинальным <code>service.bat</code>.</p></div>
+  </div></section>
+
+  <section><div class="wrap sec">
+    <div class="sec-head rv"><span class="kick2">Тестирование</span><h2>«Найти лучшую стратегию»</h2>
+    <p>HABZAP запускает фирменную утилиту zapret: она по очереди проверяет каждую стратегию на реальных целях (Discord, YouTube, Google, Cloudflare) и пишет отчёт. Приложение показывает фактический рейтинг — без выдуманных цифр, потому что его пишет сам zapret.</p></div>
+    <div class="steps rv">
+      <div class="step"><div><h3>Запуск</h3><p>Раздел «Тестирование» → «Найти лучшую стратегию». Потребуется UAC, займёт несколько минут.</p></div></div>
+      <div class="step"><div><h3>Отчёт</h3><p>Утилита сохраняет отчёт в <code>utils/test results</code>; HABZAP разбирает его и показывает рейтинг: сколько проверок прошло, сколько провалилось.</p></div></div>
+      <div class="step"><div><h3>Применение</h3><p>Кнопка «Применить и запустить» включит лучшую стратегию сразу после теста.</p></div></div>
+    </div>
+  </div></section>
+
+  <section class="sec-alt"><div class="wrap sec">
+    <div class="sec-head rv"><span class="kick2">Честно</span><h2>Ограничения</h2></div>
+    <div class="grid g2 rv">
+      <div class="card"><h3>Работает не везде</h3><p>Способы обхода периодически перестают работать: блокировки адаптируются. Если ни одна стратегия не помогла — напишите автору, он следит за обновлениями zapret.</p></div>
+      <div class="card"><h3>Только ваши процессы</h3><p>HABZAP останавливает только zapret, который запустил сам. Если zapret работает вне HABZAP, приложение спросит подтверждение, прежде чем его трогать.</p></div>
+    </div>
+  </div></section>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/HABZAP/"><img src="/HABZAP/assets/img/icon-512.png" alt="HABZAP" width="30" height="30"><span class="w">HAB<b>ZAP</b></span></a>
+      <p>Бесплатное Windows-приложение: Zapret и TG WS Proxy под единым управлением. Открытая бета-версия.</p>
+    </div>
+    <div><h4>Продукт</h4>
+      <a href="/HABZAP/download.html">Скачать</a>
+      <a href="/HABZAP/zapret.html">Zapret</a>
+      <a href="/HABZAP/telegram-proxy.html">Telegram Proxy</a>
+      <a href="/HABZAP/game-profiles.html">Игровые профили</a>
+    </div>
+    <div><h4>Поддержка</h4>
+      <a href="/HABZAP/faq.html">Частые вопросы</a>
+      <a href="https://github.com/HABEICM/HABZAP/issues">Сообщить о проблеме</a>
+      <a href="https://t.me/hasimzq">Telegram автора</a>
+      <a href="/HABZAP/contacts.html">Контакты</a>
+    </div>
+    <div><h4>Разработчик</h4>
+      <a href="https://github.com/HABEICM/HABZAP">GitHub</a>
+      <a href="https://github.com/HABEICM/HABZAP/blob/main/CHANGELOG.md">Изменения</a>
+      <a href="/HABZAP/advertisers.html">Рекламодателям</a>
+      <a href="/HABZAP/contacts.html">Связаться</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span class="w">HAB<b>ZAP</b> · Created by HABEICM</span>
+    <span>Public Beta · бесплатно · без телеметрии · MIT</span>
+  </div>
+</div></footer>
+<script src="/HABZAP/assets/js/site.js" defer></script>
+</body>
+</html>

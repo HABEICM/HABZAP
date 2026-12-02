@@ -1,0 +1,389 @@
+'use strict';
+// HABZAP ZapretManager: manages the ORIGINAL Flowseal zapret distribution without
+// modifying its files. Strategies = general*.bat, launched elevated via UAC (the
+// same way the original project intends). Status is detected from winws*.exe
+// processes. HABZAP only ever stops processes it launched itself, or processes
+// whose executable lives inside HABZAP's own zapret folder. It never kills a
+// zapret instance the user started elsewhere. Created by HABEICM.
+const fs = require('fs');
+const path = require('path');
+const { execFile } = require('child_process');
+const paths = require('../core/paths');
+const logger = require('../core/logger');
+const { runElevated, runBatchElevated, runHiddenElevated } = require('../core/elevation');
+const { buildLaunch } = require('./strategyLauncher');
+
+const WINWS_NAMES = ['winws2.exe', 'winws.exe'];
+
+function exec_(cmd, args, timeoutMs = 10000) {
+  return new Promise((resolve) => {
+    execFile(cmd, args, { windowsHide: true, timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 }, (err, stdout, stderr) => {
+      resolve({ err, stdout: stdout || '', stderr: stderr || '' });
+    });
+  });
+}
+
+/** List winws processes (pid | ExecutablePath | CommandLine).
+ * NOTE: for ELEVATED processes Windows returns EMPTY ExecutablePath and CommandLine
+ * to a non-elevated caller; callers must therefore not rely on path matching alone. */
+async function listWinws() {
+  const ps = "Get-CimInstance Win32_Process -Filter \"Name='winws2.exe' OR Name='winws.exe'\" | ForEach-Object { '{0}|{1}|{2}' -f $_.ProcessId, $_.ExecutablePath, $_.CommandLine }";
+  const { stdout } = await exec_('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], 15000);
+  return stdout.split(/\r?\n/).map((l) => {
+    const m = l.trim().match(/^(\d+)\|([^|]*)\|(.*)$/);
+    return m ? { pid: Number(m[1]), exe: m[2] || '', cmd: (m[3] || '').toLowerCase(), name: 'winws' } : null;
+  }).filter(Boolean);
+}
+
+function sameDir(a, b) {
+  try { return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase(); } catch { return false; }
+}
+
+class ZapretManager {
+  constructor() {
+    this.activeStrategy = null;   // file name of strategy HABZAP launched
+    this.startedAt = null;        // timestamp when HABZAP observed it running
+    this.ownedPids = new Set();   // pids HABZAP launched (best effort)
+    this._adoptedPids = new Set(); // pids identified as ours while a launch was pending
+    this._launchPending = false;
+    this._preLaunchPids = new Set();
+    this.listeners = new Set();
+    this._dirOverride = null;     // for unit tests
+    this._lastSeen = { running: false, processes: [], external: false };
+    // restore ownership recorded by a previous session (elevated processes hide paths)
+    try {
+      const rec = JSON.parse(fs.readFileSync(path.join(paths.userDataDir(), 'zapret-owned.json'), 'utf8'));
+      for (const pid of rec.pids || []) this.ownedPids.add(pid);
+      this.activeStrategy = rec.strategy || null;
+    } catch { /* fresh */ }
+  }
+
+  dir() { return this._dirOverride || paths.zapretDir(); }
+  setDirForTests(dir) { this._dirOverride = dir; }
+
+  isInstalled() {
+    return fs.existsSync(path.join(this.dir(), 'service.bat'));
+  }
+
+  /** List all strategy bat files (original files, unmodified). */
+  listStrategies() {
+    const dir = this.dir();
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir)
+      .filter((f) => /^general.*\.bat$/i.test(f) && !/^service/i.test(f))
+      .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+      .map((f) => {
+        const full = path.join(dir, f);
+        let stat = null;
+        try { stat = fs.statSync(full); } catch { /* ignore */ }
+        return {
+          file: f,
+          title: f.replace(/\.bat$/i, ''),
+          description: this.describeStrategy(full),
+          size: stat ? stat.size : 0,
+        };
+      });
+  }
+
+  /** Human description derived from actual bat content (techniques only, honest). */
+  describeStrategy(batPath) {
+    let text = '';
+    try {
+      text = fs.readFileSync(batPath, 'utf8').replace(/^\uFEFF/, '');
+    } catch {
+      return 'Описание недоступно';
+    }
+    const techniques = [];
+    if (/--lua-desync=fake/.test(text)) techniques.push('fake-пакеты');
+    if (/multisplit/.test(text)) techniques.push('multisplit');
+    if (/multidisorder/.test(text)) techniques.push('multidisorder');
+    if (/quic_initial/.test(text)) techniques.push('QUIC fake');
+    if (/discord/i.test(text)) techniques.push('Discord voice');
+    if (/FAKE TLS AUTO/i.test(batPath)) techniques.push('авто fake TLS');
+    if (/GameFilter/.test(text)) techniques.push('game filter');
+    if (/YouTube WS/i.test(batPath)) techniques.push('YouTube WS');
+    if (techniques.length === 0) techniques.push('базовая стратегия');
+    return techniques.join(', ');
+  }
+
+  /**
+   * Running state. Processes whose exe is inside HABZAP's zapret folder (or that
+   * HABZAP launched) are "ours"; anything else is reported as `external` and is
+   * never touched by stop().
+   *
+   * Windows hides ExecutablePath/CommandLine of an ELEVATED process from a
+   * non-elevated caller, so path checks alone cannot identify our own winws.
+   * Therefore: while a launch we initiated is pending (`_launchPending`), any
+   * winws process that was NOT present before the launch is treated as ours.
+   */
+  async isRunning() {
+    const all = (await listWinws()) || [];
+    const binDir = path.join(this.dir(), 'bin');
+    const binKey = path.resolve(binDir).toLowerCase();
+    const own = [], external = [];
+    for (const p of all) {
+      const inBin = p.exe ? sameDir(path.dirname(p.exe), binDir) : false;
+      const cmdOurs = p.cmd && p.cmd.includes(binKey);
+      const adopted = this._adoptedPids.has(p.pid) || (this._launchPending && !this._preLaunchPids.has(p.pid));
+      if (this.ownedPids.has(p.pid) || adopted || inBin || cmdOurs) {
+        if (adopted) this._adoptedPids.add(p.pid);
+        own.push(p);
+      } else external.push(p);
+    }
+    if (own.length && this._launchPending) { this._launchPending = false; this._preLaunchPids.clear(); }
+    this._lastSeen = { running: own.length > 0, processes: own, external: external.length > 0, externalProcesses: external };
+    if (own.length) {
+      this.startedAt = this.startedAt || Date.now();
+      // persist ownership across HABZAP restarts (elevated winws hides its path)
+      try { fs.writeFileSync(path.join(paths.userDataDir(), 'zapret-owned.json'), JSON.stringify({ pids: own.map((p) => p.pid), strategy: this.activeStrategy, at: Date.now() }), 'utf8'); } catch { /* ignore */ }
+    } else {
+      this.startedAt = null;
+      try { fs.unlinkSync(path.join(paths.userDataDir(), 'zapret-owned.json')); } catch { /* none */ }
+    }
+    return this._lastSeen;
+  }
+
+  /** Start a strategy by bat file name. Triggers standard UAC elevation. */
+  async start(strategyFile) {
+    const file = strategyFile || 'general.bat';
+    const bat = path.join(this.dir(), file);
+    if (!fs.existsSync(bat)) return { ok: false, error: `Стратегия не найдена: ${file}` };
+    if (!this.isInstalled()) return { ok: false, error: 'Zapret не установлен в resources/zapret' };
+    const before = await this.isRunning();
+    if (before.running) {
+      // already ours and running: switch strategy = restart with the new one
+      const stopRes = await this.stop();
+      if (!stopRes.ok) return stopRes;
+    } else if (before.external) {
+      return {
+        ok: false,
+        code: 'EXTERNAL_RUNNING',
+        error: 'Zapret уже запущен вне HABZAP (другая копия). Остановите его вручную или нажмите «Остановить всё» с подтверждением, чтобы HABZAP мог запустить свою стратегию.',
+      };
+    }
+    logger.info(`Zapret: starting strategy ${file}`);
+    // remember which winws processes exist BEFORE our launch; everything new is ours
+    this._preLaunchPids = new Set((await listWinws() || []).map((p) => p.pid));
+
+    // Preferred: run the ORIGINAL command line hidden (no console, no taskbar window).
+    let res = null;
+    let hidden = false;
+    try {
+      const launch = await buildLaunch(this.dir(), file);
+      if (launch.exe) {
+        logger.info(`Zapret: hidden launch of ${path.basename(launch.exe)} (${launch.args.length} args)`);
+        res = await runHiddenElevated(launch.exe, launch.args, { cwd: launch.cwd });
+        hidden = res.ok;
+      } else {
+        logger.warn(`Zapret: cannot parse ${file} (${launch.error}); falling back to .bat`);
+      }
+    } catch (e) {
+      logger.warn(`Zapret: hidden launch failed: ${e.message}; falling back to .bat`);
+    }
+    if (!res || !res.ok) {
+      // Fallback: the original .bat itself (visible minimized window, but always works)
+      res = await runBatchElevated(bat, { wait: false });
+    }
+    if (!res.ok) {
+      logger.error(`Zapret: launch failed (${res.code}): ${res.error}`);
+      if (res.code === 'cancelled') return { ok: false, code: 'UAC_CANCELLED', error: 'Запуск отменён: требуются права администратора (UAC отклонён)' };
+      return { ok: false, code: res.code, error: `Не удалось запустить: ${res.error}` };
+    }
+    this._launchPending = true;
+    this._hiddenLaunch = hidden;
+    // Hidden direct launch is fast (~3 s); .bat fallback may take longer (update check)
+    const attempts = hidden ? 40 : 80;
+    for (let i = 0; i < attempts; i++) {
+      await new Promise((r) => setTimeout(r, 500));
+      const st = await this.isRunning();
+      if (st.running) {
+        for (const p of st.processes) this.ownedPids.add(p.pid);
+        this.activeStrategy = file;
+        this.startedAt = Date.now();
+        this._notify();
+        logger.info(`Zapret: running (strategy ${file})`);
+        return { ok: true, strategy: file };
+      }
+    }
+    const tail = this._lastWinwsError();
+    logger.error(`Zapret: winws did not appear within 40 s${tail ? ' — ' + tail : ''}`);
+    this._launchPending = false;
+    this._preLaunchPids.clear();
+    return {
+      ok: false,
+      code: 'PROCESS_NOT_STARTED',
+      error: 'Zapret не запустился за 40 секунд. ' + (tail ? `Последняя строка журнала: ${tail}` : 'Возможные причины: антивирус удалил WinDivert или конфликт служб. Проверьте исключения антивируса для папки HABZAP.'),
+    };
+  }
+
+  /**
+   * Stop zapret. By default only processes HABZAP owns (launched itself or living in
+   * its zapret folder) are stopped. `force` also stops external zapret instances —
+   * the UI must ask for confirmation before using it.
+   */
+  async stop({ force = false } = {}) {
+    logger.info(`Zapret: stopping (force=${force})`);
+    const st = await this.isRunning();
+    if (!st.running && !(force && st.external)) {
+      this.activeStrategy = null;
+      this.ownedPids.clear(); this._adoptedPids.clear();
+      this._notify();
+      return { ok: true, alreadyStopped: true };
+    }
+    const targets = [...st.processes];
+    if (force) targets.push(...st.externalProcesses);
+    // Try non-elevated first (works for processes we spawned); fall back to UAC.
+    for (const p of targets) {
+      await exec_('taskkill.exe', ['/PID', String(p.pid), '/T']);
+    }
+    await new Promise((r) => setTimeout(r, 700));
+    let after = await this.isRunning();
+    const stillOwn = after.running;
+    const stillExt = force && after.external;
+    if (stillOwn || stillExt) {
+      // elevated attempt: kill by PID only (never by image name)
+      const res = await runElevated('powershell.exe', [
+        '-NoProfile', '-NonInteractive', '-Command',
+        `Get-Process -Name winws2,winws -ErrorAction SilentlyContinue | Where-Object { @(${targets.map((t) => t.pid).join(',')}) -contains $_.Id } | Stop-Process -Force`,
+      ]);
+      if (res.code === 'cancelled') {
+        return { ok: false, code: 'UAC_CANCELLED', error: 'Остановка отменена: требуются права администратора (UAC отклонён)' };
+      }
+      await new Promise((r) => setTimeout(r, 700));
+      after = await this.isRunning();
+      if ((force ? after.running || after.external : after.running)) {
+        return { ok: false, error: 'Не удалось остановить процессы zapret' };
+      }
+    }
+    this.activeStrategy = null;
+    this.startedAt = null;
+    this.ownedPids.clear(); this._adoptedPids.clear();
+    this._notify();
+    logger.info('Zapret: stopped');
+    return { ok: true };
+  }
+
+  async restart(strategyFile) {
+    const stopRes = await this.stop();
+    if (!stopRes.ok && !stopRes.alreadyStopped) return stopRes;
+    return this.start(strategyFile || this.activeStrategy || 'general.bat');
+  }
+
+  /** Game filter state, read from the original state file utils/game_filter.enabled */
+  getGameFilter() {
+    const file = path.join(this.dir(), 'utils', 'game_filter.enabled');
+    if (!fs.existsSync(file)) return { mode: 'disabled', tcp: null, udp: null };
+    const text = fs.readFileSync(file, 'utf8');
+    const map = {};
+    for (const line of text.split(/\r?\n/)) {
+      const m = line.match(/^([^=]+)=(.*)$/);
+      if (m) map[m[1].trim().toLowerCase()] = m[2].trim();
+    }
+    let mode = 'disabled';
+    if ('all' in map) mode = 'all';
+    else if ('mode' in map && map['mode']) mode = String(map['mode']).toLowerCase();
+    else if ('udp' in map) mode = 'udp';
+    else if ('tcp' in map) mode = 'tcp';
+    return { mode, tcp: map['tcp'] || null, udp: map['udp'] || null };
+  }
+
+  /** Toggle game filter by writing the original state file (service.bat format). */
+  setGameFilter(mode) {
+    if (!['disabled', 'tcp', 'udp', 'all'].includes(mode)) return { ok: false, error: 'Некорректный режим' };
+    const utilsDir = path.join(this.dir(), 'utils');
+    const file = path.join(utilsDir, 'game_filter.enabled');
+    try {
+      if (mode === 'disabled') {
+        if (fs.existsSync(file)) fs.unlinkSync(file);
+      } else {
+        fs.mkdirSync(utilsDir, { recursive: true });
+        const content = mode === 'all' ? 'mode=all\r\n' : `${mode}=\r\n`;
+        fs.writeFileSync(file, content, 'utf8');
+      }
+      this._notify();
+      logger.info(`Zapret: game filter -> ${mode}`);
+      return { ok: true, gameFilter: this.getGameFilter() };
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  }
+
+  /** IPSet filter status from ipset-all.txt semantics of the original project. */
+  getIpsetStatus() {
+    const file = path.join(this.dir(), 'lists', 'ipset-all.txt');
+    if (!fs.existsSync(file)) return 'none';
+    const raw = fs.readFileSync(file, 'utf8');
+    if (!raw.trim()) return 'any';
+    if (raw.includes('203.0.113.113/32')) return 'none';
+    return 'loaded';
+  }
+
+  /** Swap the ipset list keeping a backup (mirrors service.bat IPSet Filter semantics). */
+  setIpsetStatus(mode) {
+    const dir = path.join(this.dir(), 'lists');
+    const file = path.join(dir, 'ipset-all.txt');
+    const backup = path.join(dir, 'ipset-all.txt.habzap-backup');
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      if (mode === 'any') {
+        if (fs.existsSync(file)) fs.copyFileSync(file, backup);
+        fs.writeFileSync(file, '', 'utf8');
+      } else if (mode === 'none') {
+        if (fs.existsSync(file)) fs.copyFileSync(file, backup);
+        fs.writeFileSync(file, '203.0.113.113/32\r\n', 'utf8');
+      } else if (mode === 'loaded') {
+        if (fs.existsSync(backup)) fs.copyFileSync(backup, file);
+      } else {
+        return { ok: false, error: 'Некорректный режим' };
+      }
+      this._notify();
+      return { ok: true, ipset: this.getIpsetStatus() };
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  }
+
+  /** Restore the distribution's original ipset list from the pristine copy kept in
+   * resources/zapret-pristine (created at build time). User settings are untouched. */
+  restoreDefaults() {
+    const backup = path.join(this.dir(), 'lists', 'ipset-all.txt.habzap-backup');
+    const gf = path.join(this.dir(), 'utils', 'game_filter.enabled');
+    try {
+      if (fs.existsSync(gf)) fs.unlinkSync(gf);
+      const orig = path.join(paths.resourcesDir(), 'zapret-pristine', 'lists', 'ipset-all.txt');
+      const fallbackOrig = path.join(paths.resourcesDir(), 'zapret-original', 'lists', 'ipset-all.txt');
+      const src = fs.existsSync(orig) ? orig : fallbackOrig;
+      if (fs.existsSync(src)) fs.copyFileSync(src, path.join(this.dir(), 'lists', 'ipset-all.txt'));
+      if (fs.existsSync(backup)) fs.unlinkSync(backup);
+      this._notify();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  }
+
+  /** Last meaningful line from the distribution's own log, if it writes one. */
+  _lastWinwsError() {
+    for (const name of ['winws.log', 'zapret.log']) {
+      try {
+        const lines = fs.readFileSync(path.join(this.dir(), 'bin', name), 'utf8').split(/\r?\n/).filter(Boolean);
+        return lines.length ? lines[lines.length - 1].slice(0, 300) : null;
+      } catch { /* no such log */ }
+    }
+    return null;
+  }
+
+  onStatus(fn) { this.listeners.add(fn); }
+  _notify() {
+    for (const fn of this.listeners) { try { fn(this.snapshot()); } catch { /* ignore */ } }
+  }
+
+  snapshot() {
+    return { activeStrategy: this.activeStrategy, startedAt: this.startedAt, ...this._lastSeen };
+  }
+}
+
+module.exports = new ZapretManager();
+module.exports.ZapretManager = ZapretManager;
+module.exports.listWinws = listWinws;
+module.exports.WINWS_NAMES = WINWS_NAMES;

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://habeicm.github.io/HABZAP/sitemap.xml

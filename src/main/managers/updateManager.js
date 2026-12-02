@@ -1,0 +1,271 @@
+'use strict';
+// HABZAP UpdateManager: three INDEPENDENT update sources.
+//  1) HABZAP        - GitHub Releases of HABEICM/HABZAP (NSIS installer, re-run)
+//  2) Zapret        - Flowseal/zapret-discord-youtube zip -> userData/components/zapret
+//  3) TG WS Proxy   - Flowseal/tg-ws-proxy exe        -> userData/components/tgws
+// Updated components live in the user profile, so they override the bundled copies
+// without admin rights and work for installed AND portable builds. Bundled files are
+// never modified. Downloads are HTTPS-only from GitHub, SHA-256 verified when the
+// release provides a digest, a backup of the previous component is kept, and the
+// previous version is restored if an update fails. User settings are never touched.
+// Created by HABEICM.
+const fs = require('fs');
+const path = require('path');
+const { execFile, spawn } = require('child_process');
+const paths = require('../core/paths');
+const logger = require('../core/logger');
+const net = require('../core/net');
+
+const SOURCES = {
+  habzap: { repo: 'HABEICM/HABZAP', label: 'HABZAP' },
+  zapret: { repo: 'Flowseal/zapret-discord-youtube', label: 'Zapret' },
+  tgws: { repo: 'Flowseal/tg-ws-proxy', label: 'TG WS Proxy' },
+};
+
+const TRUSTED_HOSTS = ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com', 'raw.githubusercontent.com'];
+
+// known-good bundled versions (updated by build script / after each update)
+const BUNDLED = {
+  zapret: '1.10.4',
+  tgws: '1.12.0',
+  tgwsSha256: '859575ced24c65fadfa189bef8c75611f3f0a149633e553320434625fa84d67a',
+};
+
+function electronApp() {
+  try {
+    const e = require('electron');
+    return (e && typeof e === 'object' && e.app) ? e.app : null;
+  } catch { return null; }
+}
+
+class UpdateManager {
+  constructor() {
+    this.history = [];
+    this._inFlight = new Set();
+  }
+
+  _releaseApi(repo) {
+    return `https://api.github.com/repos/${repo}/releases/latest`;
+  }
+
+  isAdminAssembly() { return fs.existsSync(path.join(__dirname, 'adPublisher.js')); }
+
+  async checkSource(key) {
+    if (key === 'habzap' && this.isAdminAssembly()) return { source: key, label: SOURCES.habzap.label, current: paths.version(), latest: paths.version(), hasUpdate: false, url: '', notes: 'ADMIN-сборка: обновления приложения публикуются владельцем отдельно.', assets: [], checkedAt: new Date().toISOString() };
+    const src = SOURCES[key];
+    if (!src) throw new Error(`Unknown source ${key}`);
+    const rel = await net.fetchJson(this._releaseApi(src.repo));
+    return await this._toInfo(key, rel);
+  }
+
+  async checkAll() {
+    const out = {};
+    await Promise.all(Object.keys(SOURCES).map(async (key) => {
+      try { out[key] = await this.checkSource(key); }
+      catch (e) { out[key] = { source: key, label: SOURCES[key].label, error: String(e.message || e) }; }
+    }));
+    return out;
+  }
+
+  async _toInfo(key, rel) {
+    const current = key === 'habzap' ? paths.version()
+      : key === 'tgws' ? this._installedVersion('tgws')
+      : this._installedVersion('zapret');
+    const latest = String(rel.tag_name || '').replace(/^v/i, '');
+    return {
+      source: key,
+      label: SOURCES[key].label,
+      current: current || 'unknown',
+      latest,
+      hasUpdate: net.compareVersions(latest, current) > 0,
+      url: rel.html_url,
+      publishedAt: rel.published_at,
+      notes: rel.body ? String(rel.body).slice(0, 4000) : '',
+      assets: (rel.assets || []).map((a) => ({ name: a.name, url: a.browser_download_url, size: a.size, digest: a.digest || null })),
+      checkedAt: new Date().toISOString(),
+    };
+  }
+
+  _markerPath(key) { return path.join(paths.componentsDir(), key, '.habzap-version'); }
+
+  _installedVersion(key) {
+    try { return fs.readFileSync(this._markerPath(key), 'utf8').trim() || null; } catch { /* not updated yet */ }
+    // bundled
+    try { return fs.readFileSync(path.join(paths.resourcesDir(), key, '.habzap-version'), 'utf8').trim() || null; } catch { /* ignore */ }
+    return BUNDLED[key] || null;
+  }
+
+  _writeMarker(key, version) {
+    try {
+      fs.mkdirSync(path.join(paths.componentsDir(), key), { recursive: true });
+      fs.writeFileSync(this._markerPath(key), String(version).replace(/^v/i, ''), 'utf8');
+    } catch (e) { logger.warn(`marker write failed: ${e.message}`); }
+  }
+
+  /** Pick the GitHub asset for a component. Exported for tests. */
+  selectAsset(key, assets) {
+    const list = assets || [];
+    if (key === 'zapret') return list.find((a) => /\.zip$/i.test(a.name) && !/win7|32bit|arm/i.test(a.name)) || null;
+    if (key === 'tgws') return list.find((a) => a.name === 'TgWsProxy_windows.exe') || null;
+    if (key === 'habzap') return list.find((a) => /Setup.*\.exe$/i.test(a.name)) || list.find((a) => /\.exe$/i.test(a.name)) || null;
+    return null;
+  }
+
+  /** Validate an `info` object coming from the renderer: only trusted hosts and known repos. */
+  validateInfo(key, info) {
+    if (!info || typeof info !== 'object') return 'info: объект';
+    if (!SOURCES[key]) return 'неизвестный источник';
+    if (!Array.isArray(info.assets) || !info.assets.length) return 'assets: пусто';
+    for (const a of info.assets) {
+      if (!net.assertTrustedHttps(a.url, TRUSTED_HOSTS)) return `asset url не доверен: ${a.url}`;
+      if (!/^https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\//i.test(a.url)) return `asset url вне GitHub Releases: ${a.url}`;
+    }
+    if (!/^v?\d+\.\d+\.\d+/.test(String(info.latest))) return 'latest: некорректная версия';
+    return null;
+  }
+
+  async _downloadAsset(assetUrl, dest, digest) {
+    let expected = digest && digest.startsWith('sha256:') ? digest.slice(7) : null;
+    return net.downloadFile(assetUrl, dest, { sha256: expected, allowedHosts: TRUSTED_HOSTS });
+  }
+
+  _backupDir(key) {
+    const dir = path.join(paths.backupsDir(), `${key}-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+    fs.mkdirSync(dir, { recursive: true });
+    return dir;
+  }
+
+  _copyDir(src, dest) {
+    fs.mkdirSync(dest, { recursive: true });
+    for (const e of fs.readdirSync(src, { withFileTypes: true })) {
+      const s = path.join(src, e.name), d = path.join(dest, e.name);
+      if (e.isDirectory()) this._copyDir(s, d); else fs.copyFileSync(s, d);
+    }
+  }
+
+  async updateZapret(info, onProgress = () => {}) {
+    const asset = this.selectAsset('zapret', info.assets);
+    if (!asset) return { ok: false, error: 'В релизе нет zip-архива' };
+    onProgress({ stage: 'downloading', progress: 5 });
+    const zip = path.join(paths.cacheDir(), asset.name);
+    await this._downloadAsset(asset.url, zip, asset.digest);
+    onProgress({ stage: 'verifying', progress: 40 });
+    const tmp = path.join(paths.cacheDir(), 'zapret-new');
+    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.mkdirSync(tmp, { recursive: true });
+    await new Promise((resolve, reject) => {
+      execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+        `Expand-Archive -LiteralPath '${zip.replace(/'/g, "''")}' -DestinationPath '${tmp.replace(/'/g, "''")}' -Force`],
+        { windowsHide: true, timeout: 180000 }, (err) => err ? reject(new Error('Не удалось распаковать архив')) : resolve());
+    });
+    const inner = this._singleInnerDir(tmp);
+    // sanity: must look like zapret
+    if (!fs.existsSync(path.join(inner, 'service.bat')) || !fs.existsSync(path.join(inner, 'bin'))) {
+      return { ok: false, error: 'Архив не похож на дистрибутив zapret (нет service.bat / bin)' };
+    }
+    // licence must be preserved
+    if (!fs.existsSync(path.join(inner, 'LICENSE.txt'))) {
+      const lic = path.join(paths.zapretBundledDir(), 'LICENSE.txt');
+      if (fs.existsSync(lic)) fs.copyFileSync(lic, path.join(inner, 'LICENSE.txt'));
+    }
+    onProgress({ stage: 'installing', progress: 80 });
+    // backup the CURRENT active component (user settings inside it, if any)
+    const backup = this._backupDir('zapret');
+    this._copyDir(paths.zapretDir(), path.join(backup, 'zapret'));
+    const target = path.join(paths.componentsDir(), 'zapret');
+    const old = target + '.old';
+    try {
+      if (fs.existsSync(target)) fs.renameSync(target, old);
+      fs.renameSync(inner, target);
+      this._writeMarker('zapret', info.latest);
+      if (fs.existsSync(old)) fs.rmSync(old, { recursive: true, force: true });
+    } catch (e) {
+      // rollback
+      if (!fs.existsSync(target) && fs.existsSync(old)) fs.renameSync(old, target);
+      throw e;
+    }
+    fs.rmSync(tmp, { recursive: true, force: true });
+    onProgress({ stage: 'done', progress: 100 });
+    logger.info(`Zapret updated to ${info.latest}`);
+    return { ok: true, version: info.latest };
+  }
+
+  async updateTgws(info, onProgress = () => {}) {
+    const asset = this.selectAsset('tgws', info.assets);
+    if (!asset) return { ok: false, error: 'В релизе нет TgWsProxy_windows.exe' };
+    onProgress({ stage: 'stopping', progress: 5 });
+    const tgws = require('./tgwsManager');
+    await tgws.stop();
+    onProgress({ stage: 'downloading', progress: 20 });
+    const target = path.join(paths.componentsDir(), 'tgws');
+    fs.mkdirSync(target, { recursive: true });
+    const exe = path.join(target, 'TgWsProxy_windows.exe');
+    const backup = this._backupDir('tgws');
+    if (fs.existsSync(exe)) fs.copyFileSync(exe, path.join(backup, 'TgWsProxy_windows.exe'));
+    const tmpExe = exe + '.part';
+    try {
+      await this._downloadAsset(asset.url, tmpExe, asset.digest);
+      // sanity: a plausible PE file
+      const head = Buffer.alloc(2);
+      const fd = fs.openSync(tmpExe, 'r'); fs.readSync(fd, head, 0, 2, 0); fs.closeSync(fd);
+      if (head[0] !== 0x4d || head[1] !== 0x5a) throw new Error('Скачанный файл не является исполняемым файлом Windows');
+      fs.renameSync(tmpExe, exe);
+      this._writeMarker('tgws', info.latest);
+    } catch (e) {
+      try { fs.unlinkSync(tmpExe); } catch { /* ignore */ }
+      // restore previous
+      const prev = path.join(backup, 'TgWsProxy_windows.exe');
+      if (fs.existsSync(prev)) fs.copyFileSync(prev, exe);
+      throw e;
+    }
+    onProgress({ stage: 'done', progress: 100 });
+    logger.info(`TG WS Proxy updated to ${info.latest}`);
+    return { ok: true, version: info.latest };
+  }
+
+  async updateHabzap(info, onProgress = () => {}) {
+    const asset = this.selectAsset('habzap', info.assets);
+    if (!asset) return { ok: false, error: 'В релизе нет установщика HABZAP' };
+    onProgress({ stage: 'downloading', progress: 5 });
+    const dest = path.join(paths.cacheDir(), asset.name);
+    await this._downloadAsset(asset.url, dest, asset.digest);
+    onProgress({ stage: 'launching-installer', progress: 100 });
+    logger.info('HABZAP: launching installer');
+    spawn(dest, ['/S'], { detached: true, stdio: 'ignore' }).unref();
+    setTimeout(() => { if (electronApp()) electronApp().quit(); }, 800);
+    return { ok: true, restarting: true, version: info.latest };
+  }
+
+  async update(key, info, onProgress = () => {}) {
+    const fn = { zapret: this.updateZapret, tgws: this.updateTgws, habzap: this.updateHabzap }[key];
+    if (!fn) return { ok: false, error: `Unknown source ${key}` };
+    if (this._inFlight.has(key)) return { ok: false, error: 'Обновление уже выполняется' };
+    const invalid = this.validateInfo(key, info);
+    if (invalid) return { ok: false, error: `Недоверенные данные обновления: ${invalid}` };
+    this._inFlight.add(key);
+    try {
+      const res = await fn.call(this, info, onProgress);
+      if (res.ok) this.history.push({ key, version: info.latest, at: new Date().toISOString() });
+      return res;
+    } catch (e) {
+      logger.error(`Update ${key} failed: ${e.message}`);
+      return { ok: false, error: String(e.message || e), rollbackHint: 'Предыдущая версия сохранена в папке backups' };
+    } finally {
+      this._inFlight.delete(key);
+    }
+  }
+
+  _singleInnerDir(tmp) {
+    const entries = fs.readdirSync(tmp).filter((f) => { try { return fs.statSync(path.join(tmp, f)).isDirectory(); } catch { return false; } });
+    if (entries.length === 1) return path.join(tmp, entries[0]);
+    return tmp;
+  }
+
+  /** History of applied updates (this session + persisted). */
+  getHistory() { return this.history.slice(); }
+}
+
+module.exports = new UpdateManager();
+module.exports.UpdateManager = UpdateManager;
+module.exports.SOURCES = SOURCES;
+module.exports.BUNDLED = BUNDLED;

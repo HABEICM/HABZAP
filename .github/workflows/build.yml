@@ -1,0 +1,111 @@
+name: Build HABZAP
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm install --no-audit --no-fund
+      - name: Unit tests
+        run: npm test
+
+  build:
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm install --no-audit --no-fund
+
+      # Isolation gate: the public build must contain no administrative code.
+      - name: Verify no ADMIN components in source tree
+        shell: pwsh
+        run: |
+          $forbidden = @(
+            'src/main/managers/adPublisher.js',
+            'src/renderer/js/pages/admanager.js',
+            'HABZAP_OWNER_GUIDE.md',
+            'HABZAP_WEBSITE_GUIDE.md'
+          )
+          $found = $forbidden | Where-Object { Test-Path $_ }
+          if ($found) { throw "ADMIN files present in public tree: $($found -join ', ')" }
+          if (Select-String -Path src/main/main.js, src/preload/preload.js -Pattern "publisher:" -Quiet) {
+            throw "Administrative IPC endpoints found in public sources"
+          }
+          if (Select-String -Path src/renderer/js -Pattern "publisherSetToken|publisherPublish" -Quiet) {
+            throw "Administrative renderer calls found in public sources"
+          }
+          Write-Host "Isolation check passed: no ADMIN components"
+
+      - name: Build Windows x64 (Setup + Portable)
+        run: npm run dist:user
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Isolation gate #2: the built artifact must not contain ADMIN files
+      - name: Verify built app contains no ADMIN components
+        shell: pwsh
+        run: |
+          $check = @'
+          const asar = require('@electron/asar');
+          const list = asar.listPackage('dist/win-unpacked/resources/app.asar').map(String);
+          const bad = list.filter(p => /pages[\\\/]admanager\.js$/i.test(p) || /adPublisher\.js$/i.test(p) || /OWNER_GUIDE/i.test(p));
+          if (bad.length) { console.error('ADMIN files found in asar:', bad); process.exit(1); }
+          console.log('Built artifact isolation check passed:', list.length, 'files in asar');
+          '@
+          Set-Content -Path asar-check.cjs -Value $check
+          node asar-check.cjs
+          Remove-Item asar-check.cjs
+
+      - name: SHA-256 checksums
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem dist -File | Where-Object { $_.Name -match '^HABZAP-.*\.exe$' }
+          $lines = $files | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
+          $lines | Set-Content "dist/SHA256SUMS.txt"
+          Get-Content "dist/SHA256SUMS.txt"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: HABZAP-release
+          path: |
+            dist/HABZAP-Setup-x64.exe
+            dist/HABZAP-Portable-x64.exe
+            dist/SHA256SUMS.txt
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with: { name: HABZAP-release, path: release }
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/HABZAP-Setup-x64.exe
+            release/HABZAP-Portable-x64.exe
+            release/SHA256SUMS.txt
+          body: |
+            **HABZAP Public Beta**
+
+            Это открытая бета-версия: функция может работать не во всех сетях и со всеми играми.
+            Установка: скачайте `HABZAP-Setup-x64.exe`, запустите, нажмите «Установить».
+            Проверьте контрольные суммы файлом `SHA256SUMS.txt`.
+
+            Контакты и сообщения о проблемах: Telegram @hasimzq
+          generate_release_notes: true

@@ -1,0 +1,47 @@
+# Node
+node_modules/
+dist/
+release/
+release-beta/
+*.blockmap
+
+# Python
+__pycache__/
+*.pyc
+
+# Logs / temp
+logs/
+*.log
+*.tmp
+
+# Environment / IDE
+.env
+.env.*
+.idea/
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Local build/test outputs
+docs/assets/qa/
+docs/assets/site/
+
+# Local state of zapret (machine-local)
+resources/zapret/lists/*.backup
+resources/zapret-pristine/lists/*.backup
+resources/zapret/utils/test results/
+resources/zapret-pristine/utils/test results/
+resources/zapret/utils/game_filter.enabled
+resources/zapret-pristine/utils/game_filter.enabled
+resources/tgws/TgWsProxy_data/
+
+# Local junction for site testing
+HABZAP/
+
+# ADMIN (owner only, never public)
+admin/
+tools/tgws-engine-build/venv/
+tools/tgws-engine-build/build/
+tools/tgws-engine-build/testdata/

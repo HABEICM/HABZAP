@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: file:; media-src 'self' file:; connect-src 'none'; font-src 'self'" />
+  <title>HABZAP</title>
+  <link rel="icon" href="assets/brand/favicon-32.png" />
+  <link rel="stylesheet" href="styles/theme.css" />
+  <link rel="stylesheet" href="styles/layout.css" />
+</head>
+<body>
+  <div class="canvas-bg"></div>
+
+  <div class="splash" id="splash">
+    <img src="assets/brand/icon-512.png" alt="" draggable="false" />
+    <div class="w">HAB<b>ZAP</b></div>
+    <div class="s">BY HABEICM</div>
+    <div class="bar"><i></i></div>
+  </div>
+
+  <div class="app-shell" id="app">
+    <header class="titlebar" id="titlebar">
+      <div class="titlebar-brand">
+        <img src="assets/brand/icon-32.png" alt="" draggable="false" />
+        <span class="w">HAB<b>ZAP</b></span>
+      </div>
+      <div class="titlebar-controls">
+        <button id="btn-min" class="tb-btn" title="Свернуть" aria-label="Свернуть">&#x2500;</button>
+        <button id="btn-max" class="tb-btn" title="Развернуть" aria-label="Развернуть">&#x25A1;</button>
+        <button id="btn-close" class="tb-btn tb-close" title="Свернуть в трей" aria-label="Закрыть">&#x2715;</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <nav class="sidebar panel" id="sidebar" aria-label="Навигация">
+        <div class="brand">
+          <img src="assets/brand/icon-256.png" alt="HABZAP" draggable="false" />
+          <div class="w"><span class="n">HAB<b>ZAP</b></span><span class="s">BY HABEICM</span></div>
+        </div>
+        <div class="nav" id="nav-list"></div>
+        <div class="sidebar-footer">
+          <div class="status-line" id="sidebar-status"><span class="dot-live"></span><span class="txt">Проверка…</span></div>
+          <a href="#" id="link-community" class="community-link">Telegram-сообщество</a>
+          <div class="made-by">CREATED BY HABEICM</div>
+        </div>
+      </nav>
+
+      <main class="content" id="content"></main>
+    </div>
+
+    <div class="toasts" id="toasts"></div>
+  </div>
+
+  <script src="js/util.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/pages/home.js"></script>
+  <script src="js/pages/zapret.js"></script>
+  <script src="js/pages/tgproxy.js"></script>
+  <script src="js/pages/profiles.js"></script>
+  <script src="js/pages/testing.js"></script>
+  <script src="js/pages/ads.js"></script>
+  <script src="js/pages/updates.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/pages/about.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
