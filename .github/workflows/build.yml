@@ -28,25 +28,21 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm install --no-audit --no-fund
 
-      # Isolation gate: the public build must contain no administrative code.
+      # Isolation gate: the public build must contain no administrative code — recursive scan
       - name: Verify no ADMIN components in source tree
         shell: pwsh
         run: |
-          $forbidden = @(
-            'src/main/managers/adPublisher.js',
-            'src/renderer/js/pages/admanager.js',
-            'HABZAP_OWNER_GUIDE.md',
-            'HABZAP_WEBSITE_GUIDE.md'
-          )
-          $found = $forbidden | Where-Object { Test-Path $_ }
-          if ($found) { throw "ADMIN files present in public tree: $($found -join ', ')" }
-          if (Select-String -Path src/main/main.js, src/preload/preload.js -Pattern "publisher:" -Quiet) {
-            throw "Administrative IPC endpoints found in public sources"
+          $adminPatterns = @('adPublisher', 'publisherSetToken', 'publisherPublish', 'publisher:status', 'publisher:saveConfig', 'publisher:setToken', 'publisher:verify', 'publisher:publish', 'publisher:fetchPublished', 'publisher:pickAsset', 'HABZAP_OWNER_GUIDE', 'HABZAP_WEBSITE_GUIDE')
+          $hits = Get-ChildItem src, site, ads -Recurse -File -Include *.js, *.json, *.md, *.html, *.css | Where-Object {
+            $c = Get-Content $_.FullName -Raw
+            $adminPatterns | Where-Object { $c -match [regex]::Escape($_) }
           }
-          if (Select-String -Path src/renderer/js -Pattern "publisherSetToken|publisherPublish" -Quiet) {
-            throw "Administrative renderer calls found in public sources"
-          }
-          Write-Host "Isolation check passed: no ADMIN components"
+          if ($hits) { throw "ADMIN content found in: $($hits.FullName -join ', ')" }
+          # structural check: specific files must not exist
+          $forbidden = @('src/main/managers/adPublisher.js', 'src/renderer/js/pages/admanager.js', 'HABZAP_OWNER_GUIDE.md', 'HABZAP_WEBSITE_GUIDE.md')
+          $exists = $forbidden | Where-Object { Test-Path $_ }
+          if ($exists) { throw "ADMIN files present: $($exists -join ', ')" }
+          Write-Host "Isolation check passed: no ADMIN components found recursively"
 
       - name: Build Windows x64 (Setup + Portable)
         run: npm run dist:user

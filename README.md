@@ -74,7 +74,6 @@ npm install
 npm test             # unit-тесты
 npm run qa:ui        # UI-аудит: скриншоты + проверка наложений
 npm run dist:user    # публичная сборка → dist/
-npm run dist:admin   # административная сборка (только для владельца)
 ```
 
 ## Реклама
