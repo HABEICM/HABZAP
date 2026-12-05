@@ -95,6 +95,9 @@ class UpdateManager {
     return BUNDLED[key] || null;
   }
 
+  /** Installed version for a component: marker if present, else bundled version. */
+  currentVersion(key) { return this._installedVersion(key); }
+
   _writeMarker(key, version) {
     try {
       fs.mkdirSync(path.join(paths.componentsDir(), key), { recursive: true });
@@ -106,7 +109,7 @@ class UpdateManager {
   selectAsset(key, assets) {
     const list = assets || [];
     if (key === 'zapret') return list.find((a) => /\.zip$/i.test(a.name) && !/win7|32bit|arm/i.test(a.name)) || null;
-    if (key === 'tgws') return list.find((a) => a.name === 'TgWsProxy_windows.exe') || null;
+    if (key === 'tgws') return list.find((a) => a.name === 'TgWsProxy_windows.exe') || list.find((a) => /TgWsProxy.*\.exe$/i.test(a.name)) || null;
     if (key === 'habzap') return list.find((a) => /Setup.*\.exe$/i.test(a.name)) || list.find((a) => /\.exe$/i.test(a.name)) || null;
     return null;
   }

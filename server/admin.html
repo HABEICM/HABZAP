@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HABZAP Admin — Панель управления</title>
+<link rel="icon" href="/HABZAP/assets/ico/favicon-32.png">
+<style>
+:root {
+  --bg: #0B0F14; --bg2: #11161e; --bg3: #161d27; --bg4: #1e2632;
+  --line: #232d3b; --line2: #2c3846;
+  --txt: #eef2f7; --txt2: #94a3b8; --txt3: #64748b;
+  --lime: #c6f432; --lime2: #d9ff5c; --lime-dim: rgba(198,244,50,.12);
+  --err: #f2696b; --ok: #45c6d9; --warn: #f0b429;
+  --fd: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --r: 10px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--txt); font-family: var(--fd); font-size: 14px; line-height: 1.5; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+a { color: var(--lime); text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+input, select, textarea { font-family: inherit; }
+
+/* ===== layout ===== */
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 220px; background: var(--bg2); border-right: 1px solid var(--line); padding: 20px 0; position: fixed; top: 0; bottom: 0; left: 0; z-index: 10; }
+.sidebar .brand { display: flex; align-items: center; gap: 10px; padding: 0 20px 24px; font-weight: 700; letter-spacing: 2px; font-size: 15px; }
+.sidebar .brand img { width: 30px; height: 30px; border-radius: 8px; }
+.sidebar .brand b { color: var(--lime); }
+.nav { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
+.nav a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--r); color: var(--txt2); font-size: 13.5px; font-weight: 500; transition: all .15s; }
+.nav a svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nav a:hover { background: var(--bg3); color: var(--txt); }
+.nav a.on { background: var(--lime-dim); color: var(--lime); }
+.main { margin-left: 220px; flex: 1; padding: 24px 32px; min-width: 0; }
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; gap: 16px; }
+.topbar h1 { font-size: 20px; font-weight: 700; }
+.topbar .user { color: var(--txt2); font-size: 12.5px; display: flex; align-items: center; gap: 10px; }
+.topbar .user .dot { width: 8px; height: 8px; background: var(--ok); border-radius: 50%; }
+
+/* ===== cards ===== */
+.card { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+.card h3 { font-size: 13px; font-weight: 600; color: var(--txt2); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.stat { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--txt3); font-weight: 600; }
+.stat .v { font-family: var(--fd); font-size: 24px; font-weight: 700; margin-top: 4px; }
+.stat .v.lime { color: var(--lime); }
+.stat .d { font-size: 11.5px; color: var(--txt3); margin-top: 2px; }
+
+/* ===== table ===== */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--txt3); font-weight: 600; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.tbl td { padding: 10px 12px; border-bottom: 1px solid var(--bg3); }
+.tbl tr:hover td { background: var(--bg3); }
+.tbl .mono { font-family: 'Cascadia Code', 'Consolas', monospace; font-size: 12px; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.pill.ok { color: var(--ok); background: rgba(69,198,217,.1); border: 1px solid rgba(69,198,217,.3); }
+.pill.err { color: var(--err); background: rgba(242,105,107,.1); border: 1px solid rgba(242,105,107,.3); }
+.pill.warn { color: var(--warn); background: rgba(240,180,41,.1); border: 1px solid rgba(240,180,41,.3); }
+.pill.gray { color: var(--txt3); background: var(--bg3); border: 1px solid var(--line); }
+
+/* ===== buttons ===== */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--bg3); color: var(--txt); font-size: 13px; font-weight: 600; transition: all .15s; }
+.btn:hover { background: var(--bg4); border-color: var(--txt3); }
+.btn.primary { background: var(--lime); color: #0B0F14; border: none; font-weight: 700; }
+.btn.primary:hover { background: var(--lime2); }
+.btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+.btn.danger { color: var(--err); border-color: rgba(242,105,107,.4); background: transparent; }
+.btn.danger:hover { background: rgba(242,105,107,.1); }
+
+/* ===== forms ===== */
+.fld { margin-bottom: 12px; }
+.fld label { display: block; font-size: 12px; font-weight: 600; color: var(--txt2); margin-bottom: 5px; }
+.fld input, .fld select, .fld textarea { width: 100%; height: 38px; padding: 0 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line2); color: var(--txt); font-size: 13.5px; outline: none; transition: border .15s; }
+.fld input:focus, .fld select:focus, .fld textarea:focus { border-color: var(--lime); box-shadow: 0 0 0 3px var(--lime-dim); }
+.fld textarea { height: 72px; padding: 10px 12px; resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ===== login ===== */
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.login-box { width: 380px; background: var(--bg2); border: 1px solid var(--line); border-radius: 18px; padding: 40px 36px; }
+.login-box .logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 28px; }
+.login-box .logo img { width: 42px; height: 42px; border-radius: 10px; }
+.login-box .logo .t { font-size: 22px; font-weight: 700; letter-spacing: 3px; }
+.login-box .logo .t b { color: var(--lime); }
+.login-box .sub { text-align: center; color: var(--txt3); font-size: 12.5px; margin-bottom: 24px; }
+.login-box .err { color: var(--err); font-size: 12.5px; text-align: center; margin-top: 12px; min-height: 18px; }
+
+/* ===== charts ===== */
+.chart { width: 100%; height: 220px; position: relative; }
+.chart svg { width: 100%; height: 100%; overflow: visible; }
+.chart .bar { fill: var(--lime); opacity: .8; rx: 3; }
+.chart .bar:hover { opacity: 1; }
+.chart .line { stroke: var(--ok); stroke-width: 2; fill: none; }
+.chart .area { fill: var(--lime-dim); }
+.chart .axis { stroke: var(--line); }
+.chart .lbl { font-size: 10px; fill: var(--txt3); }
+
+/* ===== toast ===== */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg4); border: 1px solid var(--line2); border-radius: var(--r); padding: 12px 18px; font-size: 13px; color: var(--txt); z-index: 100; box-shadow: 0 8px 30px rgba(0,0,0,.4); animation: slideIn .3s ease; }
+.toast.ok { border-color: rgba(69,198,217,.4); }
+.toast.err { border-color: rgba(242,105,107,.4); }
+@keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ===== modal ===== */
+.modal-bk { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 50; display: flex; align-items: center; justify-content: center; }
+.modal { width: 520px; max-width: 94vw; max-height: 85vh; overflow-y: auto; background: var(--bg2); border: 1px solid var(--line2); border-radius: 16px; padding: 28px; }
+.modal h2 { font-size: 16px; font-weight: 700; margin-bottom: 18px; }
+
+/* ===== responsive ===== */
+@media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 800px) {
+  .sidebar { position: static; width: 100%; display: flex; align-items: center; overflow-x: auto; padding: 10px; }
+  .sidebar .brand { padding: 0 12px 0 0; }
+  .nav { flex-direction: row; }
+  .main { margin-left: 0; padding: 16px; }
+  .grid-4 { grid-template-columns: 1fr; }
+}
+.tab-btns { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.tab-btns button { padding: 10px 18px; border: none; background: transparent; color: var(--txt2); font-size: 13px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; }
+.tab-btns button.on { color: var(--lime); border-bottom-color: var(--lime); }
+.empty { text-align: center; padding: 32px; color: var(--txt3); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="scr-login">
+  <div class="login-box">
+    <div class="logo"><img src="https://habeicm.github.io/HABZAP/assets/img/icon-512.png" alt=""><span class="t">HAB<b>ZAP</b></span></div>
+    <div class="sub">Панель управления</div>
+    <div class="fld"><label>Логин</label><input id="lg-user" value="HABEICM" readonly style="opacity:.6"></div>
+    <div class="fld"><label>Пароль</label><input id="lg-pass" type="password" placeholder="Введите пароль" autocomplete="current-password"></div>
+    <button class="btn primary" style="width:100%;height:42px;justify-content:center" id="lg-btn">Войти</button>
+    <div class="err" id="lg-err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="layout" id="scr-app" style="display:none">
+  <aside class="sidebar">
+    <div class="brand"><img src="https://habeicm.github.io/HABZAP/assets/img/icon-512.png" alt="">HAB<b>ZAP</b></div>
+    <nav class="nav">
+      <a href="#" class="on" data-page="dashboard">📊 Обзор</a>
+      <a href="#" data-page="users">👥 Пользователи</a>
+      <a href="#" data-page="logs">📋 Логи</a>
+      <a href="#" data-page="campaigns">📢 Реклама</a>
+      <a href="#" data-page="settings">⚙ Настройки</a>
+      <a href="#" id="nav-logout" style="color:var(--txt3)">🚪 Выйти</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h1 id="page-title">Обзор</h1>
+      <div class="user"><span class="dot"></span> HABEICM <span style="color:var(--txt3)">·</span> онлайн</div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="pg-dashboard">
+      <div class="grid-4">
+        <div class="stat"><div class="k">Установок всего</div><div class="v lime" id="s-installs">—</div></div>
+        <div class="stat"><div class="k">Активных за 24ч</div><div class="v" id="s-active24">—</div></div>
+        <div class="stat"><div class="k">Активных за 7 дней</div><div class="v" id="s-active7">—</div></div>
+        <div class="stat"><div class="k">Ошибок за 24ч</div><div class="v" id="s-errors" style="color:var(--err)">—</div></div>
+      </div>
+      <div class="grid-4">
+        <div class="stat"><div class="k">Запусков приложения</div><div class="v" id="s-launches">—</div></div>
+        <div class="stat"><div class="k">Показов рекламы</div><div class="v lime" id="s-impressions">—</div></div>
+        <div class="stat"><div class="k">Кликов по рекламе</div><div class="v" id="s-clicks">—</div></div>
+        <div class="stat"><div class="k">Активных кампаний</div><div class="v" id="s-camps">—</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Активность (14 дней)</h3><div class="chart" id="ch-activity"></div></div>
+        <div class="card"><h3>Новые установки (14 дней)</h3><div class="chart" id="ch-installs"></div></div>
+      </div>
+      <div class="card"><h3>Версии приложения</h3><div id="pg-versions"></div></div>
+    </div>
+
+    <!-- USERS -->
+    <div id="pg-users" style="display:none">
+      <div class="card">
+        <div style="display:flex;gap:10px;margin-bottom:14px"><input id="usr-q" class="fld" style="flex:1;height:36px" placeholder="Поиск по ID или версии…"><button class="btn sm" id="usr-find">Найти</button></div>
+        <div style="overflow-x:auto"><table class="tbl" id="tbl-users"></table></div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div id="pg-logs" style="display:none">
+      <div class="card">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <input id="log-q" style="flex:1;min-width:160px;height:36px;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt)" placeholder="Поиск по сообщению или ID…">
+          <select id="log-level" style="height:36px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt);padding:0 8px">
+            <option value="">Все уровни</option><option value="info">info</option><option value="warn">warn</option><option value="error">error</option>
+          </select>
+          <button class="btn sm" id="log-find">Найти</button>
+          <a class="btn sm" href="/api/admin/events.csv" download>Экспорт CSV</a>
+        </div>
+        <div style="overflow-x:auto;max-height:600px;overflow-y:auto"><table class="tbl" id="tbl-logs"></table></div>
+      </div>
+    </div>
+
+    <!-- CAMPAIGNS -->
+    <div id="pg-campaigns" style="display:none">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3 style="margin:0">Рекламные кампании</h3>
+          <button class="btn primary" id="camp-new">+ Новая кампания</button>
+        </div>
+        <div style="overflow-x:auto"><table class="tbl" id="tbl-camps"></table></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="pg-settings" style="display:none">
+      <div class="card" style="max-width:480px">
+        <h3>Смена пароля</h3>
+        <div class="fld"><label>Текущий пароль</label><input id="pw-cur" type="password"></div>
+        <div class="fld"><label>Новый пароль (минимум 12 символов)</label><input id="pw-new" type="password"></div>
+        <button class="btn primary" id="pw-save">Сменить пароль</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+'use strict';
+(function() {
+const $ = (id) => document.getElementById(id);
+const API = '';
+
+function toast(msg, type) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type || '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+async function api(path, method, body) {
+  const r = await fetch(API + path, { method: method || 'GET', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' });
+  if (r.status === 401) { showLogin(); throw new Error('unauthorized'); }
+  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || 'HTTP ' + r.status); }
+  return r.json();
+}
+
+function showLogin() { $('scr-login').style.display = 'flex'; $('scr-app').style.display = 'none'; }
+function showApp() { $('scr-login').style.display = 'none'; $('scr-app').style.display = 'flex'; loadDashboard(); }
+
+// login
+$('lg-btn').addEventListener('click', async () => {
+  try {
+    await api('/api/admin/login', 'POST', { username: $('lg-user').value, password: $('lg-pass').value });
+    showApp();
+  } catch (e) { $('lg-err').textContent = e.message; }
+});
+$('lg-pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('lg-btn').click(); });
+$('nav-logout').addEventListener('click', async (e) => { e.preventDefault(); await api('/api/admin/logout', 'POST').catch(() => {}); showLogin(); });
+
+// nav
+document.querySelectorAll('.nav a[data-page]').forEach(a => {
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.nav a').forEach(x => x.classList.remove('on'));
+    a.classList.add('on');
+    document.querySelectorAll('[id^="pg-"]').forEach(p => p.style.display = 'none');
+    $('pg-' + a.dataset.page).style.display = 'block';
+    $('page-title').textContent = a.textContent.replace(/^\S+\s/, '');
+    const loaders = { dashboard: loadDashboard, users: loadUsers, logs: loadLogs, campaigns: loadCampaigns, settings: () => {} };
+    loaders[a.dataset.page]?.();
+  });
+});
+
+// ===== DASHBOARD =====
+async function loadDashboard() {
+  try {
+    const s = await api('/api/admin/stats/overview');
+    $('s-installs').textContent = s.installs;
+    $('s-active24').textContent = s.active24h;
+    $('s-active7').textContent = s.active7d;
+    $('s-errors').textContent = s.errors24h;
+    $('s-launches').textContent = s.launches;
+    $('s-impressions').textContent = s.impressions;
+    $('s-clicks').textContent = s.clicks;
+    $('s-camps').textContent = `${s.campaignsActive}/${s.campaignsTotal}`;
+    const [act, ver] = await Promise.all([api('/api/admin/stats/activity?days=14'), api('/api/admin/stats/versions')]);
+    drawBars('ch-activity', act.activity.map(r => [r.d, r.users]), 'пользователей');
+    drawBars('ch-installs', act.installs.map(r => [r.d, r.c]), 'установок');
+    const vBox = $('pg-versions');
+    vBox.innerHTML = '';
+    if (!ver.length) { vBox.innerHTML = '<div class="empty">Нет данных</div>'; return; }
+    const max = Math.max(...ver.map(v => v.c));
+    ver.forEach(v => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:12px;margin-bottom:8px';
+      row.innerHTML = `<span style="width:120px;font-size:12.5px;color:var(--txt2)">${v.v || '(не указана)'}</span>
+        <div style="flex:1;height:8px;background:var(--bg3);border-radius:4px;overflow:hidden">
+          <div style="height:100%;width:${(v.c / max * 100).toFixed(1)}%;background:var(--lime);border-radius:4px"></div></div>
+        <span style="font-size:12px;font-weight:700">${v.c}</span>`;
+      vBox.appendChild(row);
+    });
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, 'err'); }
+}
+
+function drawBars(elId, data, label) {
+  const box = $(elId);
+  box.innerHTML = '';
+  if (!data || !data.length) { box.innerHTML = '<div class="empty">Нет данных</div>'; return; }
+  const max = Math.max(...data.map(d => d[1]), 1);
+  const W = box.offsetWidth || 400, H = 180, n = data.length;
+  const bw = Math.max(4, Math.min(28, (W - 40) / n - 6));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
+  data.forEach((d, i) => {
+    const h = (d[1] / max) * (H - 40);
+    const x = 20 + i * ((W - 40) / n) + 2;
+    svg += `<rect class="bar" x="${x}" y="${H - 24 - h}" width="${bw}" height="${h}"><title>${d[0]}: ${d[1]} ${label}</title></rect>`;
+    if (n <= 14 || i % Math.ceil(n / 14) === 0) {
+      svg += `<text class="lbl" x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${d[0].slice(5)}</text>`;
+    }
+  });
+  svg += '</svg>';
+  box.innerHTML = svg;
+}
+
+// ===== USERS =====
+$('usr-find').addEventListener('click', loadUsers);
+$('usr-q').addEventListener('keydown', e => { if (e.key === 'Enter') loadUsers(); });
+async function loadUsers() {
+  try {
+    const q = $('usr-q').value;
+    const rows = await api('/api/admin/installs?q=' + encodeURIComponent(q));
+    const t = $('tbl-users');
+    if (!rows.length) { t.innerHTML = '<tr><td colspan="6" class="empty">Пользователи не найдены</td></tr>'; return; }
+    t.innerHTML = '<tr><th>Install ID</th><th>Версия</th><th>Zapret</th><th>Запусков</th><th>Первый запуск</th><th>Активность</th></tr>';
+    rows.forEach(u => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="mono" style="color:var(--txt2)">${u.install_id.slice(0, 12)}…</td>
+        <td><span class="pill gray">${u.app_version || '?'}</span></td>
+        <td>${u.zapret_version || '—'}</td>
+        <td>${u.launches}</td>
+        <td>${(u.first_seen || '').slice(0, 16)}</td>
+        <td>${(u.last_seen || '').slice(0, 16)}</td>`;
+      t.appendChild(tr);
+    });
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, 'err'); }
+}
+
+// ===== LOGS =====
+$('log-find').addEventListener('click', loadLogs);
+$('log-q').addEventListener('keydown', e => { if (e.key === 'Enter') loadLogs(); });
+async function loadLogs() {
+  try {
+    const q = $('log-q').value, lvl = $('log-level').value;
+    const rows = await api(`/api/admin/events?q=${encodeURIComponent(q)}&level=${lvl}&limit=300`);
+    const t = $('tbl-logs');
+    if (!rows.length) { t.innerHTML = '<tr><td colspan="5" class="empty">Событий не найдено</td></tr>'; return; }
+    t.innerHTML = '<tr><th>Время</th><th>Установка</th><th>Событие</th><th>Компонент</th><th>Сообщение</th></tr>';
+    rows.forEach(ev => {
+      const pill = ev.level === 'error' ? 'err' : ev.level === 'warn' ? 'warn' : 'ok';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td style="white-space:nowrap;font-size:12px;color:var(--txt2)">${(ev.ts || '').slice(0, 19)}</td>
+        <td class="mono" style="color:var(--txt3)">${(ev.install_id || '').slice(0, 10)}</td>
+        <td><span class="pill ${pill}">${ev.type}</span></td>
+        <td>${ev.component || '—'}</td>
+        <td style="max-width:400px;overflow:hidden;text-overflow:ellipsis" title="${(ev.message || '').replace(/"/g, '&quot;')}">${ev.message || ''}</td>`;
+      t.appendChild(tr);
+    });
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, 'err'); }
+}
+
+// ===== CAMPAIGNS =====
+$('camp-new').addEventListener('click', () => showCampaignModal(null));
+async function loadCampaigns() {
+  try {
+    const rows = await api('/api/admin/campaigns');
+    const t = $('tbl-camps');
+    if (!rows.length) { t.innerHTML = '<tr><td colspan="7" class="empty">Кампаний нет. Создайте первую!</td></tr>'; return; }
+    t.innerHTML = '<tr><th>Название</th><th>Рекламодатель</th><th>Статус</th><th>Показы</th><th>Клики</th><th>CTR</th><th></th></tr>';
+    rows.forEach(c => {
+      const ctr = c.impressions ? ((c.clicks / c.impressions) * 100).toFixed(1) + '%' : '—';
+      const st = c.active ? '<span class="pill ok">активна</span>' : '<span class="pill gray">пауза</span>';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><b>${c.name}</b></td><td>${c.advertiser}</td><td>${st}</td>
+        <td>${c.impressions}</td><td>${c.clicks}</td><td>${ctr}</td>
+        <td style="white-space:nowrap">
+          <button class="btn sm" onclick="window._editCamp(${c.id})">✎</button>
+          <button class="btn sm danger" onclick="window._delCamp(${c.id})">✕</button>
+        </td>`;
+      t.appendChild(tr);
+    });
+  } catch (e) { if (e.message !== 'unauthorized') toast(e.message, 'err'); }
+}
+
+window._delCamp = async (id) => {
+  if (!confirm('Удалить кампанию?')) return;
+  await api('/api/admin/campaigns/' + id, 'DELETE');
+  toast('Удалено', 'ok');
+  loadCampaigns();
+};
+window._editCamp = (id) => { loadCampaigns().then(() => showCampaignModal(id)); };
+
+async function showCampaignModal(id) {
+  let camp = null;
+  if (id) { const all = await api('/api/admin/campaigns'); camp = all.find(c => c.id === id); }
+  const bk = document.createElement('div');
+  bk.className = 'modal-bk';
+  bk.innerHTML = `
+    <div class="modal">
+      <h2>${camp ? 'Редактировать кампанию' : 'Новая кампания'}</h2>
+      <div class="fld"><label>Название кампании</label><input id="mc-name" value="${camp?.name || ''}" placeholder="Например: Летняя акция"></div>
+      <div class="fld"><label>Рекламодатель</label><input id="mc-adv" value="${camp?.advertiser || ''}" placeholder="Название компании"></div>
+      <div class="form-row">
+        <div class="fld"><label>Заголовок</label><input id="mc-head" value="${camp?.headline || ''}"></div>
+        <div class="fld"><label>Приоритет</label><input id="mc-pri" type="number" value="${camp?.priority ?? 10}"></div>
+      </div>
+      <div class="fld"><label>Описание</label><textarea id="mc-desc">${camp?.description || ''}</textarea></div>
+      <div class="fld"><label>Ссылка перехода</label><input id="mc-url" value="${camp?.click_url || ''}" placeholder="https://…"></div>
+      <div class="form-row">
+        <div class="fld"><label>Начало</label><input id="mc-start" type="date" value="${camp?.starts_at ? camp.starts_at.slice(0, 10) : ''}"></div>
+        <div class="fld"><label>Окончание</label><input id="mc-end" type="date" value="${camp?.ends_at ? camp.ends_at.slice(0, 10) : ''}"></div>
+      </div>
+      <div class="fld"><label>Баннер ${camp?.banner_path ? '(заменить)' : ''}</label>
+        <input type="file" id="mc-file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.mp4,.webm" style="width:100%;height:36px;padding:6px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;color:var(--txt)">
+        ${camp?.banner_path ? `<img src="${camp.banner_path}" style="max-height:80px;margin-top:8px;border-radius:8px">` : ''}
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn primary" id="mc-save">${camp ? 'Сохранить' : 'Создать'}</button>
+        <button class="btn" id="mc-cancel" style="margin-left:auto">Отмена</button>
+      </div>
+    </div>`;
+  document.body.appendChild(bk);
+  bk.querySelector('#mc-cancel').addEventListener('click', () => bk.remove());
+  bk.querySelector('#mc-save').addEventListener('click', async () => {
+    try {
+      const body = {
+        name: bk.querySelector('#mc-name').value,
+        advertiser: bk.querySelector('#mc-adv').value,
+        headline: bk.querySelector('#mc-head').value,
+        description: bk.querySelector('#mc-desc').value,
+        click_url: bk.querySelector('#mc-url').value,
+        priority: Number(bk.querySelector('#mc-pri').value) || 10,
+        starts_at: bk.querySelector('#mc-start').value || null,
+        ends_at: bk.querySelector('#mc-end').value ? bk.querySelector('#mc-end').value + 'T23:59:59Z' : null,
+      };
+      if (!body.name || !body.advertiser) { toast('Заполните название и рекламодателя', 'err'); return; }
+      // upload banner if selected
+      const fileInput = bk.querySelector('#mc-file');
+      if (fileInput.files[0]) {
+        const fd = fileInput.files[0];
+        const up = await fetch('/api/admin/banners', { method: 'POST', headers: { 'Content-Type': fd.type }, body: fd, credentials: 'same-origin' });
+        if (!up.ok) { const e = await up.json().catch(() => ({})); throw new Error(e.error || 'upload failed'); }
+        const j = await up.json();
+        body.banner_path = j.path;
+        body.format = j.format;
+      }
+      if (camp) await api('/api/admin/campaigns/' + camp.id, 'PUT', body);
+      else await api('/api/admin/campaigns', 'POST', body);
+      bk.remove();
+      toast(camp ? 'Сохранено' : 'Создано', 'ok');
+      loadCampaigns();
+    } catch (e) { toast(e.message, 'err'); }
+  });
+}
+
+// settings
+$('pw-save').addEventListener('click', async () => {
+  try {
+    await api('/api/admin/password', 'POST', { current: $('pw-cur').value, next: $('pw-new').value });
+    toast('Пароль изменён. Войдите заново.', 'ok');
+    setTimeout(() => { showLogin(); }, 1500);
+  } catch (e) { toast(e.message, 'err'); }
+});
+
+// init: check session
+api('/api/admin/me').then(() => showApp()).catch(() => showLogin());
+})();
+</script>
+</body>
+</html>

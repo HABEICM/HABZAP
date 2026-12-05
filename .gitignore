@@ -45,3 +45,6 @@ admin/
 tools/tgws-engine-build/venv/
 tools/tgws-engine-build/build/
 tools/tgws-engine-build/testdata/
+
+server/data/
+server/node_modules/

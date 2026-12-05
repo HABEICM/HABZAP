@@ -247,7 +247,7 @@ function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array
 function patchOk(patch) {
   if (!isPlainObject(patch)) return false;
   const allowed = ['theme', 'autostart', 'autostartMinimized', 'startMinimized', 'closeToTray', 'checkUpdates', 'updateIntervalHours',
-    'autoUpdateConfirm', 'restoreStateOnStart', 'disableAnimations', 'notifications', 'adsEnabled', 'adManifestUrl', 'lastStrategy',
+    'autoUpdateConfirm', 'restoreStateOnStart', 'disableAnimations', 'notifications', 'adsEnabled', 'adManifestUrl', 'lastStrategy', 'season',
     'lastGameProfile', 'restoreComponents', 'language', 'adContacts', 'lastNotifiedVersion'];
   for (const k of Object.keys(patch)) if (!allowed.includes(k)) return false;
   if ('theme' in patch && !['light', 'dark', 'system'].includes(patch.theme)) return false;
@@ -391,10 +391,40 @@ function registerIpc() {
   });
 
   ipcMain.handle('settings:get', () => settings.all());
+  // telemetry: anonymous install registration + events (opt-out via settings)
+  const HABZAP_SERVER = process.env.HABZAP_API_URL || 'https://habzap-api.onrender.com';
+  function telemetryHello() {
+    if (!settings.get('notifications')) return; // notifications toggle doubles as telemetry opt-out for now
+    const installId = settings.get('installId') || (() => { const id = crypto.randomBytes(16).toString('hex'); settings.set({ installId: id }); return id; })();
+    net.postJson(`${HABZAP_SERVER}/api/client/hello`, {
+      installId, appVersion: paths.version(),
+      zapretVersion: updateManager.currentVersion('zapret') || '',
+      tgwsVersion: updateManager.currentVersion('tgws') || '',
+      osVersion: os.release(),
+      telemetryEnabled: true,
+    }).catch(() => { /* silent: server may be offline */ });
+  }
+
+  function telemetryEvent(type, component, level, message) {
+    if (!settings.get('notifications')) return;
+    const installId = settings.get('installId');
+    if (!installId) return;
+    net.postJson(`${HABZAP_SERVER}/api/client/event`, {
+      installId, type, component: component || '', level: level || 'info',
+      message: String(message || '').slice(0, 400), appVersion: paths.version(),
+    }).catch(() => { /* silent */ });
+  }
+
+  if (settings.get('checkUpdates') !== false) {
+    setTimeout(telemetryHello, 15_000);
+    setInterval(telemetryHello, 6 * 3600 * 1000);
+  }
+
   ipcMain.handle('settings:set', (e, patch) => {
     if (!patchOk(patch)) throw new Error('Недопустимый набор настроек');
     settings.set(patch);
     if ('updateIntervalHours' in patch) scheduleUpdateChecks();
+    if ('adsEnabled' in patch && adManager) adManager.setEnabled(patch.adsEnabled === true);
     return settings.all();
   });
   ipcMain.handle('settings:reset', () => { const d = settings.reset(); scheduleUpdateChecks(); return d; });

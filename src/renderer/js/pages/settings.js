@@ -58,7 +58,16 @@ Pages.settings = {
       b.addEventListener('click', async () => { await habzap.settingsSet({ theme: v }); await app.refreshSettings(); this.render(document.getElementById('page-settings'), app); });
       seg.appendChild(b);
     }
-    return el('div', { class: 'row-t' }, el('div', {}, el('div', { class: 't', text: 'Тема' }), el('div', { class: 'd', text: 'Оформление интерфейса' })), seg);
+    // season selector
+    const seg2 = el('div', { class: 'seg', style: 'margin-top:8px' });
+    for (const [v, l] of [['auto', 'Авто'], ['winter', '❄ Зима'], ['spring', '🌱 Весна'], ['summer', '☀ Лето'], ['autumn', '🍂 Осень']]) {
+      const b = el('button', { class: s.season === v ? 'active' : '', text: l });
+      b.addEventListener('click', async () => { await habzap.settingsSet({ season: v }); await app.refreshSettings(); app.applyTheme(); this.render(document.getElementById('page-settings'), app); });
+      seg2.appendChild(b);
+    }
+    return el('div', {},
+      el('div', { class: 'row-t' }, el('div', {}, el('div', { class: 't', text: 'Тема' }), el('div', { class: 'd', text: 'Оформление интерфейса' })), seg),
+      el('div', { class: 'row-t' }, el('div', {}, el('div', { class: 't', text: 'Сезон' }), el('div', { class: 'd', text: 'Сезонное оформление или авто по календарю' })), seg2));
   },
 
   intervalRow(s) {

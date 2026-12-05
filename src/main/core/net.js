@@ -121,4 +121,31 @@ function compareVersions(a, b) {
   return cmpPre(pa.pre, pb.pre);
 }
 
-module.exports = { request, fetchJson, assertTrustedHttps, downloadFile, sha256File, parseVersion, compareVersions };
+/** POST JSON with a short timeout; resolves {ok, status, json}. Never throws. */
+function postJson(url, data, timeoutMs = 8000) {
+  return new Promise((resolve) => {
+    try {
+      const u = new URL(url);
+      const payload = JSON.stringify(data);
+      const req = https.request({
+        hostname: u.hostname, port: u.port || 443, path: u.pathname + u.search, method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload), 'User-Agent': 'HABZAP' },
+        timeout: timeoutMs,
+      }, (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => {
+          let json = null;
+          try { json = JSON.parse(Buffer.concat(chunks).toString()); } catch { /* ignore */ }
+          resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, json });
+        });
+      });
+      req.on('error', () => resolve({ ok: false, status: 0, json: null }));
+      req.on('timeout', () => { req.destroy(); resolve({ ok: false, status: 0, json: null }); });
+      req.write(payload);
+      req.end();
+    } catch { resolve({ ok: false, status: 0, json: null }); }
+  });
+}
+
+module.exports = { request, fetchJson, assertTrustedHttps, downloadFile, sha256File, parseVersion, compareVersions, postJson };

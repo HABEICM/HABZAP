@@ -158,6 +158,29 @@ const app = {
     if (theme === 'system') theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
     document.body.classList.toggle('no-anim', !!this.settings.disableAnimations);
+    // seasonal theme
+    const season = this.seasonFor(this.settings.season);
+    if (season) {
+      document.documentElement.setAttribute('data-season', season);
+      if (season === 'winter' && !this.settings.disableAnimations && !document.querySelector('.snow-layer')) {
+        document.body.insertBefore(el('div', { class: 'snow-layer' }), document.body.firstChild);
+      } else if (season !== 'winter') {
+        const sl = document.querySelector('.snow-layer');
+        if (sl) sl.remove();
+      }
+    }
+  },
+
+  seasonFor(setting) {
+    if (setting === 'auto' || !setting) {
+      const m = new Date().getMonth() + 1;
+      if (m === 12 || m <= 2) return 'winter';
+      if (m <= 5) return 'spring';
+      if (m <= 8) return 'summer';
+      return 'autumn';
+    }
+    if (['winter', 'spring', 'summer', 'autumn'].includes(setting)) return setting;
+    return null;
   },
 
   renderAd(ad) {

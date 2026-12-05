@@ -1,0 +1,152 @@
+/* HABZAP seasonal themes — appended to theme.css. Created by HABEICM. */
+
+/* ===== WINTER (Dec, Jan, Feb) ===== */
+[data-season="winter"] {
+  --bg: #0a0e1a;
+  --ink: #0a0e1a;
+  --ink-2: #0e1524;
+  --ink-3: #141d30;
+  --ink-4: #1a2540;
+  --line: #1c2848;
+  --line-2: #2a3a60;
+  --lime: #6EC6E8;
+  --lime-2: #8FD8F5;
+  --lime-dim: rgba(110, 198, 232, .13);
+  --txt: #E8F0F8;
+  --txt-2: #8E9EB8;
+  --txt-3: #5A6A85;
+}
+[data-season="winter"] .canvas-bg {
+  background:
+    radial-gradient(900px 600px at 80% -5%, rgba(110, 198, 232, .12), transparent 60%),
+    radial-gradient(700px 500px at -5% 105%, rgba(140, 160, 220, .08), transparent 55%),
+    var(--bg);
+}
+[data-season="winter"] .btn-primary {
+  background: linear-gradient(135deg, #6EC6E8, #4a9fcf);
+  box-shadow: 0 8px 28px rgba(110, 198, 232, .3);
+}
+[data-season="winter"] .badge.ok { color: #6EC6E8; border-color: rgba(110, 198, 232, .4); background: rgba(110, 198, 232, .1); }
+[data-season="winter"] .badge.ok .dot { background: #6EC6E8; box-shadow: 0 0 8px #6EC6E8; }
+
+/* snow particles */
+[data-season="winter"] .snow-layer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+[data-season="winter"] .snow-layer::before,
+[data-season="winter"] .snow-layer::after {
+  content: ""; position: absolute; top: -50%; left: 0; right: 0; height: 200%;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,.4) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 30% 60%, rgba(255,255,255,.3) 50%, transparent 50%),
+    radial-gradient(2px 2px at 50% 30%, rgba(255,255,255,.35) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 70% 80%, rgba(255,255,255,.3) 50%, transparent 50%),
+    radial-gradient(2px 2px at 90% 50%, rgba(255,255,255,.4) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 20% 90%, rgba(255,255,255,.25) 50%, transparent 50%);
+  background-size: 200px 200px;
+  animation: snowfall 25s linear infinite;
+}
+[data-season="winter"] .snow-layer::after {
+  background-size: 300px 300px;
+  animation-duration: 40s;
+  animation-direction: reverse;
+  opacity: .6;
+}
+@keyframes snowfall {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(50%); }
+}
+
+/* ===== SPRING (Mar, Apr, May) ===== */
+[data-season="spring"] {
+  --bg: #0a120e;
+  --ink: #0a120e;
+  --ink-2: #0e1a14;
+  --ink-3: #142420;
+  --ink-4: #1a302a;
+  --line: #1c3a2c;
+  --line-2: #2a5040;
+  --lime: #4AE88A;
+  --lime-2: #6AF5AA;
+  --lime-dim: rgba(74, 232, 138, .12);
+  --txt: #E8F5EE;
+  --txt-2: #8EA898;
+  --txt-3: #5A7A68;
+}
+[data-season="spring"] .canvas-bg {
+  background:
+    radial-gradient(900px 600px at 75% -5%, rgba(74, 232, 138, .1), transparent 60%),
+    radial-gradient(700px 500px at 0% 100%, rgba(140, 220, 180, .06), transparent 55%),
+    var(--bg);
+}
+[data-season="spring"] .btn-primary {
+  background: linear-gradient(135deg, #4AE88A, #2aC868);
+  box-shadow: 0 8px 28px rgba(74, 232, 138, .25);
+}
+
+/* ===== SUMMER (Jun, Jul, Aug) ===== */
+[data-season="summer"] {
+  --bg: #121008;
+  --ink: #121008;
+  --ink-2: #1a180e;
+  --ink-3: #242014;
+  --ink-4: #302a1a;
+  --line: #3a301c;
+  --line-2: #504028;
+  --lime: #F5C542;
+  --lime-2: #FFD966;
+  --lime-dim: rgba(245, 197, 66, .12);
+  --txt: #F5F0E0;
+  --txt-2: #A89878;
+  --txt-3: #6B5E40;
+}
+[data-season="summer"] .canvas-bg {
+  background:
+    radial-gradient(900px 600px at 80% -5%, rgba(245, 197, 66, .12), transparent 60%),
+    radial-gradient(700px 500px at -5% 105%, rgba(240, 150, 60, .06), transparent 55%),
+    var(--bg);
+}
+[data-season="summer"] .btn-primary {
+  background: linear-gradient(135deg, #F5C542, #E8A020);
+  box-shadow: 0 8px 28px rgba(245, 197, 66, .28);
+}
+
+/* ===== AUTUMN (Sep, Oct, Nov) ===== */
+[data-season="autumn"] {
+  --bg: #120e08;
+  --ink: #120e08;
+  --ink-2: #1a140e;
+  --ink-3: #241c14;
+  --ink-4: #30251a;
+  --line: #3a2c1c;
+  --line-2: #504028;
+  --lime: #E8964A;
+  --lime-2: #F5B566;
+  --lime-dim: rgba(232, 150, 74, .12);
+  --txt: #F0E8E0;
+  --txt-2: #A89880;
+  --txt-3: #6B5E48;
+}
+[data-season="autumn"] .canvas-bg {
+  background:
+    radial-gradient(900px 600px at 80% -5%, rgba(232, 150, 74, .1), transparent 60%),
+    radial-gradient(700px 500px at -5% 105%, rgba(200, 120, 50, .06), transparent 55%),
+    var(--bg);
+}
+[data-season="autumn"] .btn-primary {
+  background: linear-gradient(135deg, #E8964A, #D07830);
+  box-shadow: 0 8px 28px rgba(232, 150, 74, .28);
+}
+[data-season="autumn"] .badge.ok { color: #E8964A; border-color: rgba(232, 150, 74, .4); background: rgba(232, 150, 74, .1); }
+[data-season="autumn"] .badge.ok .dot { background: #E8964A; box-shadow: 0 0 8px #E8964A; }
+
+/* season transition */
+html[data-season] { transition: --bg .5s ease, --ink .5s ease; }
+[data-season="winter"] .snow-layer,
+[data-season="winter"] .snow-layer::before,
+[data-season="winter"] .snow-layer::after {
+  display: none;
+}
+body.no-anim [data-season="winter"] .snow-layer::before,
+body.no-anim [data-season="winter"] .snow-layer::after { animation: none !important; }
+body.no-anim [data-season="winter"] .snow-layer { display: none !important; }
