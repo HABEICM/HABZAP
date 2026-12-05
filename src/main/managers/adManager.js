@@ -17,7 +17,7 @@ const MAX_VIDEO_BYTES = 25 * 1024 * 1024;  // 25 MB
 const MAX_VIDEO_SECONDS = 30;
 const DEFAULT_MANIFEST_URL = 'https://raw.githubusercontent.com/HABEICM/HABZAP/main/ads/manifest.json';
 const REFRESH_INTERVAL_MS = 60 * 60 * 1000; // hourly
-const TRUSTED_HOSTS = ['github.com', 'raw.githubusercontent.com', 'githubusercontent.com', 'github.io', 'pages.dev', 'habzap.app'];
+const TRUSTED_HOSTS = ['github.com', 'raw.githubusercontent.com', 'githubusercontent.com', 'github.io', 'pages.dev', 'habzap.app', 'hhqoebmchqmmjkwbvfsb.supabase.co', 'supabase.co'];
 
 function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }
 
@@ -97,8 +97,8 @@ class AdManager {
 
   manifestUrl() {
     if (this._manifestOverride) return this._manifestOverride; // test hook only, never set by user settings
-    // adManifestUrl was removed from user settings in 2.0: manifest comes from the official repo only
-    return DEFAULT_MANIFEST_URL;
+    // since 2.0: the manifest comes from the production backend (see core/backend.js)
+    return require('../core/backend').rpc('ads_manifest');
   }
 
   adsDir() { return paths.adsDir(); }
@@ -150,7 +150,8 @@ class AdManager {
     const url = this.manifestUrl();
     try {
       if (!net.assertTrustedHttps(url, TRUSTED_HOSTS)) throw new Error(`Недоверенный источник манифеста: ${url}`);
-      const raw = await net.request(url, { timeoutMs: 15000 });
+      const backend = require('../core/backend');
+      const raw = await net.request(url, { timeoutMs: 15000, headers: backend.headers() });
       if (raw.status !== 200) throw new Error(`HTTP ${raw.status}`);
       const manifest = JSON.parse(raw.body.toString('utf8').replace(/^\uFEFF/, ''));
       const v = validateManifest(manifest);

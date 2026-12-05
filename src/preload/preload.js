@@ -62,6 +62,7 @@ contextBridge.exposeInMainWorld('habzap', {
   adsSetEnabled: (en) => invoke('ads:setEnabled', en),
   adsRefresh: () => invoke('ads:refresh'),
   adsNext: () => invoke('ads:next'),
+  adPing: (srvId, kind) => invoke('ad:ping', String(srvId), String(kind)),
 
 
   winMinimize: () => invoke('window:minimize'),

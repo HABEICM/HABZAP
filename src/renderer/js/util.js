@@ -86,7 +86,12 @@ function renderAdInto(canvas, ad) {
     ? el('video', { src, autoplay: '', muted: '', loop: '', playsinline: '' })
     : el('img', { src, alt: 'Реклама', draggable: 'false' });
   canvas.appendChild(node);
-  canvas.onclick = () => { if (ad.clickUrl) habzap.shellOpen(ad.clickUrl); };
+  // server-side metrics: impression on render, click before navigation (ids like 'srv1')
+  if (String(ad.id).startsWith('srv')) habzap.adPing(ad.id, 'impression');
+  canvas.onclick = () => {
+    if (String(ad.id).startsWith('srv')) habzap.adPing(ad.id, 'click');
+    if (ad.clickUrl) habzap.shellOpen(ad.clickUrl);
+  };
 }
 
 // pointer-following light on buttons

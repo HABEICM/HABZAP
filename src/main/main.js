@@ -393,36 +393,51 @@ function registerIpc() {
   });
 
   ipcMain.handle('settings:get', () => settings.all());
-  // telemetry: anonymous install registration + events. Never crashes the app: all errors swallowed.
-  const HABZAP_SERVER = process.env.HABZAP_API_URL || '';
+  // telemetry: anonymous install registration + events via the production backend (backend.js).
+  // Opt-out: the "Уведомления Windows" toggle doubles as the analytics opt-out for now.
+  const backend = require('./core/backend');
   function telemetryHello() {
     try {
-      if (!HABZAP_SERVER) return; // backend not configured — telemetry disabled
-      if (!settings.get('notifications')) return; // notifications toggle doubles as telemetry opt-out for now
+      if (!backend.enabled) return;
+      if (!settings.get('notifications')) return;
       let installId = settings.get('installId');
       if (!installId) { installId = nodeCrypto.randomBytes(16).toString('hex'); settings.set({ installId }); }
-      net.postJson(`${HABZAP_SERVER}/api/client/hello`, {
-        installId, appVersion: paths.version(),
-        zapretVersion: updateManager.currentVersion('zapret') || '',
-        tgwsVersion: updateManager.currentVersion('tgws') || '',
-        osVersion: nodeOs.release(),
-        telemetryEnabled: true,
-      }).catch(() => { /* silent: server may be offline */ });
+      net.postJson(backend.rpc('client_hello'), {
+        p_install_id: installId, p_app_version: paths.version(),
+        p_zapret_version: updateManager.currentVersion('zapret') || '',
+        p_tgws_version: updateManager.currentVersion('tgws') || '',
+        p_os_version: nodeOs.release(), p_telemetry: true,
+      }, 8000, backend.headers()).catch(() => { /* silent: offline is fine */ });
     } catch { /* telemetry must never break the app */ }
   }
 
   function telemetryEvent(type, component, level, message) {
     try {
-      if (!HABZAP_SERVER) return;
+      if (!backend.enabled) return;
       if (!settings.get('notifications')) return;
       const installId = settings.get('installId');
       if (!installId) return;
-      net.postJson(`${HABZAP_SERVER}/api/client/event`, {
-        installId, type, component: component || '', level: level || 'info',
-        message: String(message || '').slice(0, 400), appVersion: paths.version(),
-      }).catch(() => { /* silent */ });
+      net.postJson(backend.rpc('client_event'), {
+        p_install_id: installId, p_type: String(type).slice(0, 48), p_component: String(component || '').slice(0, 32),
+        p_level: ['info', 'warn', 'error'].includes(level) ? level : 'info',
+        p_message: String(message || '').slice(0, 400), p_app_version: paths.version(),
+      }, 8000, backend.headers()).catch(() => { /* silent */ });
     } catch { /* never break the app */ }
   }
+
+  // ad metrics: impression/click pings from the renderer
+  ipcMain.handle('ad:ping', (e, srvId, kind) => {
+    try {
+      if (!backend.enabled) return { ok: false };
+      const id = parseInt(String(srvId).replace(/^srv/, ''), 10);
+      if (!id || !['impression', 'click'].includes(kind)) return { ok: false };
+      const installId = settings.get('installId') || 'anon-' + nodeCrypto.randomBytes(8).toString('hex');
+      const fn = kind === 'impression' ? 'client_impression' : 'client_click';
+      const body = kind === 'impression' ? { p_campaign_id: id, p_install_id: installId } : { p_campaign_id: id };
+      net.postJson(backend.rpc(fn), body, 8000, backend.headers()).catch(() => { });
+      return { ok: true };
+    } catch { return { ok: false }; }
+  });
 
   if (settings.get('checkUpdates') !== false) {
     setTimeout(telemetryHello, 15_000);

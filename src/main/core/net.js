@@ -122,14 +122,14 @@ function compareVersions(a, b) {
 }
 
 /** POST JSON with a short timeout; resolves {ok, status, json}. Never throws. */
-function postJson(url, data, timeoutMs = 8000) {
+function postJson(url, data, timeoutMs = 8000, extraHeaders = {}) {
   return new Promise((resolve) => {
     try {
       const u = new URL(url);
       const payload = JSON.stringify(data);
       const req = https.request({
         hostname: u.hostname, port: u.port || 443, path: u.pathname + u.search, method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload), 'User-Agent': 'HABZAP' },
+        headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload), 'User-Agent': UA, ...extraHeaders },
         timeout: timeoutMs,
       }, (res) => {
         const chunks = [];

@@ -22,7 +22,7 @@ const SOURCES = {
   tgws: { repo: 'Flowseal/tg-ws-proxy', label: 'TG WS Proxy' },
 };
 
-const TRUSTED_HOSTS = ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com', 'raw.githubusercontent.com'];
+const TRUSTED_HOSTS = ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com', 'raw.githubusercontent.com', 'hhqoebmchqmmjkwbvfsb.supabase.co'];
 
 // known-good bundled versions (updated by build script / after each update)
 const BUNDLED = {
