@@ -1,5 +1,19 @@
 # Развертывание
 
+> **СТАТУС: BACKEND РАЗВЁРНУТ И РАБОТАЕТ (2026-12-06).**
+> Провайдер: **Supabase** (бесплатный тариф, постоянный Postgres, HTTPS).
+> API: `https://hhqoebmchqmmjkwbvfsb.supabase.co`
+> Админ-панель: **https://habeicm.github.io/HABZAP/admin.html**
+> Регион: eu-west-1 · Расходы: **0 ₽/мес** (Free tier; при росте >500МБ БД — Pro $25/мес)
+
+Живые компоненты: Postgres (таблицы installs/events/campaigns/impressions), RPC-API
+(анонимные: client_hello/event/impression/click, ads_decision, ads_manifest; админские:
+login/logout/password/stats/installs/events/campaigns/banners/settings — по HMAC-сессиям),
+Edge Function `banner` (отдача баннеров двоично), RLS deny-by-default.
+Миграции: SQL-файлы `server/supabase/0*.sql` применены (apply2/apply3/patch/fix);
+повторное применение идемпотентно.
+
+
 ## Сайт (уже работает — обновляется автоматически)
 
 - Хостинг: GitHub Pages, репозиторий `HABEICM/HABZAP`.

@@ -16,7 +16,7 @@
 | Backend (локально) | login 200, unauthorized 401, кампании/баннеры/decision — проверено |
 | Безопасность | публичное дерево/история без ADMIN и секретов |
 
-## РАЗВЕРНУТО (2026-12-06): backend LIVE на Supabase (постоянный Postgres, HTTPS, RLS). Телеметрия работает: реальная установка зарегистрирована, реклама идёт с сервера (манифест + баннеры через Edge Function + показы/клики). Админка: https://habeicm.github.io/HABZAP/admin.html
+## РАЗВЕРНУТО И ПРОВЕРЕНО (2026-12-06, вечер): Zapret 2.0.0 запущен ПРИЛОЖЕНИЕМ из components (winws2.exe, скрыто, ALT11) — подтверждено логом и процессом. TG Proxy listening. Счётчики прода: installs=1, impressions=1 (реальные данные приложения).: backend LIVE на Supabase (постоянный Postgres, HTTPS, RLS). Телеметрия работает: реальная установка зарегистрирована, реклама идёт с сервера (манифест + баннеры через Edge Function + показы/клики). Админка: https://habeicm.github.io/HABZAP/admin.html
 
 ## Историческое (до развертывания)
 
