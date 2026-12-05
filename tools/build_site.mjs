@@ -118,7 +118,7 @@ function page(p) {
   const html = `<!DOCTYPE html>
 <html lang="ru">
 <head>${head(p)}</head>
-<body><div class="bg"></div>
+<body><div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
 ${header(p.path)}
 <main>
 ${p.body}
@@ -156,8 +156,8 @@ page({
   jsonld: JSON.stringify(APP_LD),
   body: `
   <section class="wrap hero">
-    <div>
-      <span class="kick">Public Beta · бесплатно</span>
+    <div class="rv">
+      <span class="kick"><span class="dot"></span> Public Beta · бесплатно</span>
       <h1>Zapret и Telegram Proxy — <b>одной кнопкой</b></h1>
       <p class="lead">HABZAP объединяет <b>Zapret</b> (обход замедлений Discord и YouTube) и <b>TG WS Proxy</b> (ускорение Telegram Desktop) в одном красивом приложении. Выберите стратегию, нажмите «Запустить всё» — и пользуйтесь.</p>
       <div class="hero-cta">
@@ -167,16 +167,33 @@ page({
       <div class="hero-note">
         <span><span class="ok">●</span> Бесплатно, без регистрации</span>
         <span><span class="ok">●</span> Windows 10/11 x64</span>
-        <span><span class="ok">●</span> Без телеметрии</span>
+        <span><span class="ok">●</span> Открытый код</span>
       </div>
     </div>
-    <figure class="shot"><img src="${heroImg}" alt="Интерфейс HABZAP — главный экран приложения" width="960" loading="eager"></figure>
+    <div class="shot-wrap rv-s">
+      <figure class="shot"><img src="${heroImg}" alt="Интерфейс HABZAP — главный экран приложения" width="960" loading="eager"></figure>
+      <div class="shot-badge"><span class="ok">●</span> Все компоненты работают</div>
+    </div>
   </section>
 
+  <div class="marquee" aria-hidden="true"><div class="track">
+    <span>Zapret без чёрных окон</span><span>Скрытый запуск winws</span><span>Telegram Proxy без лишнего трея</span><span>Поиск лучшей стратегии</span><span>Игровые профили</span><span>Автообновления с откатом</span><span>Полное удаление одной кнопкой</span><span>Открытый исходный код</span>
+    <span>Zapret без чёрных окон</span><span>Скрытый запуск winws</span><span>Telegram Proxy без лишнего трея</span><span>Поиск лучшей стратегии</span><span>Игровые профили</span><span>Автообновления с откатом</span><span>Полное удаление одной кнопкой</span><span>Открытый исходный код</span>
+  </div></div>
+
+  <section><div class="wrap sec">
+    <div class="stats-band rv" data-stagger data-counters>
+      <div class="stat"><div class="num" data-release-downloads data-count="0">0</div><div class="cap">скачиваний с GitHub</div></div>
+      <div class="stat"><div class="num">22</div><div class="cap">стратегии Zapret внутри</div></div>
+      <div class="stat"><div class="num" data-release-version>2.0.0</div><div class="cap">актуальная версия</div></div>
+      <div class="stat"><div class="num" data-release-size>≈ 115 <small>МБ</small></div><div class="cap">размер установщика</div></div>
+    </div>
+  </div></section>
+
   <section class="sec-alt"><div class="wrap sec">
-    <div class="sec-head rv"><span class="kick2">Возможности</span><h2>Всё, что нужно, — в одном окне</h2>
+    <div class="sec-head rv"><span class="kick2">Возможности</span><h2>Всё, что нужно, — <b>в одном окне</b></h2>
     <p>HABZAP не заменяет zapret и tg-ws-proxy, а бережно управляет их оригинальными компонентами: единый интерфейс, tray, профили, обновления.</p></div>
-    <div class="grid g3">
+    <div class="grid g3" data-stagger>
       <div class="card rv"><div class="ic">${icon('zap')}</div><h3>Zapret без консоли</h3><p>Все 22 оригинальные стратегии Flowseal запускаются в фоне — без чёрных окон и лишних значков. Game Filter и IPSet — переключателями.</p></div>
       <div class="card rv"><div class="ic">${icon('send')}</div><h3>Telegram Proxy без трея</h3><p>Официальный движок TG WS Proxy работает в фоне: одно подключение «Открыть в Telegram» — и никакой путаницы в системном трее.</p></div>
       <div class="card rv"><div class="ic">${icon('flask')}</div><h3>Поиск лучшей стратегии</h3><p>Встроенный тестер по очереди проверяет стратегии на реальных сайтах и показывает фактический результат — без выдуманных цифр.</p></div>
@@ -187,13 +204,13 @@ page({
   </div></section>
 
   <section><div class="wrap sec">
-    <div class="sec-head rv"><span class="kick2">Интерфейс</span><h2>Продуманный до деталей</h2>
-    <p>Тёмная и светлая темы, плавные анимации, честные статусы. Скриншоты — реального приложения.</p></div>
-    <div class="shots rv">
-      <figure><img src="/HABZAP/assets/img/page-home.jpg" alt="Главный экран HABZAP" loading="lazy"><figcaption>Главная</figcaption></figure>
-      <figure><img src="/HABZAP/assets/img/page-zapret.jpg" alt="Раздел Zapret — стратегии HABZAP" loading="lazy"><figcaption>Стратегии Zapret</figcaption></figure>
-      <figure><img src="/HABZAP/assets/img/page-tgproxy.jpg" alt="Раздел Telegram Proxy в HABZAP" loading="lazy"><figcaption>Telegram Proxy</figcaption></figure>
-      <figure><img src="/HABZAP/assets/img/page-testing.jpg" alt="Тестирование стратегий HABZAP" loading="lazy"><figcaption>Тестирование</figcaption></figure>
+    <div class="sec-head rv"><span class="kick2">Интерфейс</span><h2>Продуманный <b>до деталей</b></h2>
+    <p>Тёмная и светлая темы, сезонные оформления, плавные анимации, честные статусы. Скриншоты — реального приложения.</p></div>
+    <div class="shots" data-stagger>
+      <figure class="rv-s"><img src="/HABZAP/assets/img/page-home.jpg" alt="Главный экран HABZAP" loading="lazy"><figcaption>Главная</figcaption></figure>
+      <figure class="rv-s"><img src="/HABZAP/assets/img/page-zapret.jpg" alt="Раздел Zapret — стратегии HABZAP" loading="lazy"><figcaption>Стратегии Zapret</figcaption></figure>
+      <figure class="rv-s"><img src="/HABZAP/assets/img/page-tgproxy.jpg" alt="Раздел Telegram Proxy в HABZAP" loading="lazy"><figcaption>Telegram Proxy</figcaption></figure>
+      <figure class="rv-s"><img src="/HABZAP/assets/img/page-testing.jpg" alt="Тестирование стратегий HABZAP" loading="lazy"><figcaption>Тестирование</figcaption></figure>
     </div>
   </div></section>
 
