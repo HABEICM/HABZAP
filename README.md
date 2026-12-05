@@ -2,7 +2,7 @@
 
 <img src="docs/assets/banner.png" alt="HABZAP — Created by HABEICM" width="100%"/>
 
-# HABZAP — Public Beta 1.0
+# HABZAP — Public Beta 2.0
 
 **Бесплатное Windows-приложение, объединяющее [Zapret](https://github.com/Flowseal/zapret-discord-youtube) и [TG WS Proxy](https://github.com/Flowseal/tg-ws-proxy) под единым управлением.**
 
