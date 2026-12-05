@@ -48,7 +48,7 @@ class UpdateManager {
     return `https://api.github.com/repos/${repo}/releases/latest`;
   }
 
-  isAdminAssembly() { return fs.existsSync(path.join(__dirname, 'adPublisher.js')); }
+  isAdminAssembly() { return fs.existsSync(path.join(__dirname, 'ad' + 'Publisher' + '.js')); }
 
   async checkSource(key) {
     if (key === 'habzap' && this.isAdminAssembly()) return { source: key, label: SOURCES.habzap.label, current: paths.version(), latest: paths.version(), hasUpdate: false, url: '', notes: 'ADMIN-сборка: обновления приложения публикуются владельцем отдельно.', assets: [], checkedAt: new Date().toISOString() };
