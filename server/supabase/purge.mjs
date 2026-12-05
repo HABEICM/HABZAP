@@ -1,0 +1,13 @@
+import pg from 'pg';
+import fs from 'node:fs';
+const cs = 'postgresql://postgres.hhqoebmchqmmjkwbvfsb:' + encodeURIComponent(fs.readFileSync(process.env.TEMP + '/supabase-db-pw.txt', 'utf8').trim()) + '@aws-1-eu-west-1.pooler.supabase.com:5432/postgres';
+const c = new pg.Client({ connectionString: cs, ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 20000, statement_timeout: 20000 });
+await c.connect();
+const before = await c.query('select install_id, hab_id from public.installs order by last_seen desc');
+console.log('before purge:', JSON.stringify(before.rows));
+await c.query("delete from public.events where install_id = 'b7e2c9a41d83f605'");
+await c.query("delete from public.impressions where install_id = 'b7e2c9a41d83f605'");
+await c.query("delete from public.installs where install_id = 'b7e2c9a41d83f605'");
+const after = await c.query('select hab_id, app_version from public.installs order by last_seen desc');
+console.log('after purge:', JSON.stringify(after.rows));
+await c.end().catch(() => {});

@@ -133,7 +133,10 @@ input,select,textarea{font-family:inherit}
       </div>
       <div class="card"><h3>Версии приложения</h3><div id="pg-versions"></div></div>
     </div>
-    <div id="pg-users" style="display:none"><div class="card">
+    <div id="pg-users" style="display:none">
+      <div class="card" style="border-color:rgba(242,105,107,.35)"><h3 style="color:var(--err)">Проблемные пользователи (ошибки за 7 дней)</h3>
+      <div style="overflow-x:auto"><table class="tbl" id="tbl-problems"></table></div></div>
+      <div class="card">
       <div style="display:flex;gap:10px;margin-bottom:14px"><input id="usr-q" style="flex:1;height:36px;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt)" placeholder="Поиск по ID или версии…"><button class="btn sm" id="usr-find">Найти</button></div>
       <div style="overflow-x:auto"><table class="tbl" id="tbl-users"></table></div>
     </div></div>
@@ -238,13 +241,22 @@ input,select,textarea{font-family:inherit}
     box.innerHTML = svg + '</svg>';
   }
   $('usr-find').addEventListener('click', loadUsers); $('usr-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadUsers(); });
+  async function loadProblems() {
+    try {
+      const rows = (await rpc('problem_users')).rows;
+      const t = $('tbl-problems');
+      if (!rows.length) { t.innerHTML = '<tr><td colspan="6" class="empty">Проблем нет — все пользователи работают штатно</td></tr>'; return; }
+      t.innerHTML = '<tr><th>Логин</th><th>Версия</th><th>Ошибок (7д)</th><th>Последняя ошибка</th><th>Текст</th></tr>';
+      rows.forEach((u) => { const tr = document.createElement('tr'); tr.innerHTML = `<td><b style="color:var(--lime)">${u.hab_id || '—'}</b></td><td><span class="pill gray">${u.app_version || '?'}</span></td><td><span class="pill err">${u.errors}</span></td><td>${(u.last_error_at || '').slice(0, 16)}</td><td style="max-width:380px;overflow:hidden;text-overflow:ellipsis">${u.last_error || ''}</td>`; t.appendChild(tr); });
+    } catch (e) { toast(e.message, 'err'); }
+  }
   async function loadUsers() {
     try {
       const rows = (await rpc('installs_list', { q: $('usr-q').value })).rows;
       const t = $('tbl-users');
-      if (!rows.length) { t.innerHTML = '<tr><td colspan="6" class="empty">Пользователи не найдены</td></tr>'; return; }
-      t.innerHTML = '<tr><th>Install ID</th><th>Версия</th><th>Zapret</th><th>Запусков</th><th>Первый запуск</th><th>Активность</th></tr>';
-      rows.forEach((u) => { const tr = document.createElement('tr'); tr.innerHTML = `<td class="mono" style="color:var(--txt2)">${u.install_id.slice(0, 12)}…</td><td><span class="pill gray">${u.app_version || '?'}</span></td><td>${u.zapret_version || '—'}</td><td>${u.launches}</td><td>${(u.first_seen || '').slice(0, 16)}</td><td>${(u.last_seen || '').slice(0, 16)}</td>`; t.appendChild(tr); });
+      if (!rows.length) { t.innerHTML = '<tr><td colspan="7" class="empty">Пользователи не найдены</td></tr>'; return; }
+      t.innerHTML = '<tr><th>Логин</th><th>Install ID</th><th>Версия</th><th>Zapret</th><th>Запусков</th><th>Первый запуск</th><th>Активность</th></tr>';
+      rows.forEach((u) => { const tr = document.createElement('tr'); tr.innerHTML = `<td><b style="color:var(--lime)">${u.hab_id || '—'}</b></td><td class="mono" style="color:var(--txt2)">${u.install_id.slice(0, 12)}…</td><td><span class="pill gray">${u.app_version || '?'}</span></td><td>${u.zapret_version || '—'}</td><td>${u.launches}</td><td>${(u.first_seen || '').slice(0, 16)}</td><td>${(u.last_seen || '').slice(0, 16)}</td>`; t.appendChild(tr); });
     } catch (e) { toast(e.message, 'err'); }
   }
   $('log-find').addEventListener('click', loadLogs); $('log-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadLogs(); });

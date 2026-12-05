@@ -10,4 +10,5 @@ module.exports = {
   enabled: true,
   headers: () => ({ apikey: SUPABASE_ANON_KEY }),
   rpc: (fn) => `${SUPABASE_URL}/rest/v1/rpc/${fn}`,
+  fn: (name) => `${SUPABASE_URL}/functions/v1/${name}`,
 };

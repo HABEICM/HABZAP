@@ -16,6 +16,15 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm install --no-audit --no-fund
+      - name: Version consistency (tag == package.json)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}" -replace '^v', ''
+          $pkg = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($tag -ne $pkg) { throw "Version mismatch: tag v$tag vs package.json $pkg — релиз не публикуется" }
+          Write-Host "Version consistent: $pkg"
+
       - name: Unit tests
         run: npm test
 
@@ -64,13 +73,27 @@ jobs:
           node asar-check.cjs
           Remove-Item asar-check.cjs
 
-      - name: SHA-256 checksums
+      - name: SHA-256 checksums + release manifest
         shell: pwsh
         run: |
           $files = Get-ChildItem dist -File | Where-Object { $_.Name -match '^HABZAP-.*\.exe$' }
           $lines = $files | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name }
           $lines | Set-Content "dist/SHA256SUMS.txt"
           Get-Content "dist/SHA256SUMS.txt"
+          $pkg = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $assets = @()
+          foreach ($f in $files) {
+            $assets += @{ name = $f.Name; sha256 = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower(); size = $f.Length }
+          }
+          $manifest = @{
+            version = $pkg
+            channel = 'beta'
+            releasedAt = (Get-Date).ToUniversalTime().ToString('o')
+            assets = $assets
+            components = @{ habzap = $pkg }
+          }
+          $manifest | ConvertTo-Json -Depth 5 | Set-Content "dist/release-manifest.json"
+          Write-Host "release-manifest.json written"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -80,6 +103,7 @@ jobs:
             dist/HABZAP-Setup-x64.exe
             dist/HABZAP-Portable-x64.exe
             dist/SHA256SUMS.txt
+            dist/release-manifest.json
 
   release:
     needs: build
@@ -96,6 +120,7 @@ jobs:
             release/HABZAP-Setup-x64.exe
             release/HABZAP-Portable-x64.exe
             release/SHA256SUMS.txt
+            release/release-manifest.json
           body: |
             **HABZAP Public Beta**
 

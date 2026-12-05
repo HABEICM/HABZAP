@@ -249,7 +249,7 @@ function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array
 function patchOk(patch) {
   if (!isPlainObject(patch)) return false;
   const allowed = ['theme', 'autostart', 'autostartMinimized', 'startMinimized', 'closeToTray', 'checkUpdates', 'updateIntervalHours',
-    'autoUpdateConfirm', 'restoreStateOnStart', 'disableAnimations', 'notifications', 'lastStrategy', 'season',
+    'autoUpdateConfirm', 'restoreStateOnStart', 'disableAnimations', 'notifications', 'lastStrategy', 'season', 'telemetry',
     'lastGameProfile', 'restoreComponents', 'language', 'adContacts', 'lastNotifiedVersion'];
   for (const k of Object.keys(patch)) if (!allowed.includes(k)) return false;
   if ('theme' in patch && !['light', 'dark', 'system'].includes(patch.theme)) return false;
@@ -281,16 +281,30 @@ function registerIpc() {
     const ud = paths.userDataDir();
     const script = [
       '@echo off',
+      // stop HABZAP components so files are not locked
+      'taskkill /f /im winws.exe > nul 2>&1',
+      'taskkill /f /im winws2.exe > nul 2>&1',
+      'taskkill /f /im TgWsProxy-engine.exe > nul 2>&1',
+      'taskkill /f /im TgWsProxy_windows.exe > nul 2>&1',
       'timeout /t 2 /nobreak > nul',
       `reg delete "HKCU\\${RUN_KEY}" /v HABZAP /f > nul 2>&1`,
       `start "" "${un}" /S`,
-      // NSIS uninstaller re-execs itself; wait until the install dir is gone
-      `:wait`,
-      `timeout /t 1 /nobreak > nul`,
-      `if exist "${dir}\\HABZAP.exe" goto wait`,
+      // NSIS uninstaller re-execs itself; wait until the install dir is gone (max 60s)
+      ':wait',
+      `if not exist "${dir}\\HABZAP.exe" goto done`,
+      'timeout /t 1 /nobreak > nul',
+      'set /a n+=1',
+      'if %n% GEQ 60 goto done',
+      'goto wait',
+      ':done',
+      // shortcuts
+      `del /q "%USERPROFILE%\\Desktop\\HABZAP.lnk" > nul 2>&1`,
+      `del /q "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\HABZAP.lnk" > nul 2>&1`,
+      `rd /s /q "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\HABZAP" > nul 2>&1`,
       full ? `rd /s /q "${ud}"` : '',
+      `del /q "${helper}" > nul 2>&1`,
       'exit 0',
-    ].filter(Boolean).join('\r\n');
+    ].join('\r\n');
     fs.writeFileSync(helper, script, 'utf8');
     logger.info(`Uninstall requested (full=${full})`);
     spawn('cmd.exe', ['/c', helper], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
@@ -304,6 +318,7 @@ function registerIpc() {
   ipcMain.handle('zapret:start', async (e, strategy) => {
     if (strategy !== undefined && strategy !== null && !validStrategy(strategy)) return { ok: false, error: 'Некорректное имя стратегии' };
     const res = await zapret.start(strategy);
+    telemetryEvent(res && res.ok ? 'zapret.start' : 'zapret.error', 'zapret', res && res.ok ? 'info' : 'error', res && res.ok ? ('Стратегия: ' + strategy) : ((res && res.error) || 'неизвестная ошибка'));
     if (res.ok) settings.set({ lastStrategy: res.strategy, restoreComponents: { ...settings.get('restoreComponents'), zapret: true } });
     broadcast('components:status', await fullStatus());
     refreshTray();
@@ -312,6 +327,7 @@ function registerIpc() {
   ipcMain.handle('zapret:stop', async (e, opts) => {
     const force = isPlainObject(opts) && opts.force === true;
     const res = await zapret.stop({ force });
+    telemetryEvent('zapret.stop', 'zapret', 'info', 'Остановка zapret');
     if (res.ok) settings.set({ restoreComponents: { ...settings.get('restoreComponents'), zapret: false } });
     broadcast('components:status', await fullStatus());
     refreshTray();
@@ -339,6 +355,7 @@ function registerIpc() {
 
   ipcMain.handle('tgws:start', async () => {
     const res = await tgws.start();
+    telemetryEvent(res && res.ok ? 'tgws.start' : 'tgws.error', 'tgws', res && res.ok ? 'info' : 'error', res && res.ok ? 'Proxy запущен' : ((res && res.error) || 'неизвестная ошибка'));
     if (res.ok) settings.set({ restoreComponents: { ...settings.get('restoreComponents'), tgproxy: true } });
     broadcast('components:status', await fullStatus());
     refreshTray();
@@ -346,7 +363,8 @@ function registerIpc() {
   });
   ipcMain.handle('tgws:stop', async () => {
     const res = await tgws.stop();
-    if (res.ok) settings.set({ restoreComponents: { ...settings.get('restoreComponents'), tgproxy: false } });
+    telemetryEvent('tgws.stop', 'tgws', 'info', 'Остановка Telegram Proxy');
+ settings.set({ restoreComponents: { ...settings.get('restoreComponents'), tgproxy: false } });
     broadcast('components:status', await fullStatus());
     refreshTray();
     return res;
@@ -387,19 +405,23 @@ function registerIpc() {
   });
 
   ipcMain.handle('updates:check', () => updateManager.checkAll());
-  ipcMain.handle('updates:apply', (e, key, info) => {
+  ipcMain.handle('updates:apply', async (e, key, info) => {
     if (!['habzap', 'zapret', 'tgws'].includes(key)) return Promise.resolve({ ok: false, error: 'Неизвестный источник' });
-    return updateManager.update(key, info, (p) => broadcast('updates:progress', { key, ...p }));
+    const res = await updateManager.update(key, info, (p) => broadcast('updates:progress', { key, ...p }));
+    telemetryEvent(res && res.ok ? 'update.success' : 'update.fail', key, res && res.ok ? 'info' : 'error', res && res.ok ? ('Обновлено до ' + res.version) : ((res && res.error) || 'ошибка'));
+    return res;
   });
 
+  ipcMain.handle('zapret:diagnose', () => zapret.diagnose());
   ipcMain.handle('settings:get', () => settings.all());
-  // telemetry: anonymous install registration + events via the production backend (backend.js).
-  // Opt-out: the "Уведомления Windows" toggle doubles as the analytics opt-out for now.
+  // telemetry: anonymous install registration + central event queue (offline-safe).
+  // The dedicated "Анонимная статистика" setting (telemetry) gates everything; default ON.
   const backend = require('./core/backend');
+  const telemetry = require('./core/telemetry');
   function telemetryHello() {
     try {
       if (!backend.enabled) return;
-      if (!settings.get('notifications')) return;
+      if (!settings.get('telemetry')) return;
       let installId = settings.get('installId');
       if (!installId) { installId = nodeCrypto.randomBytes(16).toString('hex'); settings.set({ installId }); }
       net.postJson(backend.rpc('client_hello'), {
@@ -407,21 +429,18 @@ function registerIpc() {
         p_zapret_version: updateManager.currentVersion('zapret') || '',
         p_tgws_version: updateManager.currentVersion('tgws') || '',
         p_os_version: nodeOs.release(), p_telemetry: true,
-      }, 8000, backend.headers()).catch(() => { /* silent: offline is fine */ });
+      }, 10000, backend.headers()).then((r) => {
+        if (r.ok && r.json && r.json.hab_id && settings.get('habId') !== r.json.hab_id) settings.set({ habId: r.json.hab_id });
+      }).catch(() => { /* offline is fine */ });
+      telemetry.start(installId, paths.version());
     } catch { /* telemetry must never break the app */ }
   }
 
   function telemetryEvent(type, component, level, message) {
     try {
       if (!backend.enabled) return;
-      if (!settings.get('notifications')) return;
-      const installId = settings.get('installId');
-      if (!installId) return;
-      net.postJson(backend.rpc('client_event'), {
-        p_install_id: installId, p_type: String(type).slice(0, 48), p_component: String(component || '').slice(0, 32),
-        p_level: ['info', 'warn', 'error'].includes(level) ? level : 'info',
-        p_message: String(message || '').slice(0, 400), p_app_version: paths.version(),
-      }, 8000, backend.headers()).catch(() => { /* silent */ });
+      if (!settings.get('telemetry')) return;
+      telemetry.send(type, component, level, message, paths.version());
     } catch { /* never break the app */ }
   }
 
@@ -440,7 +459,8 @@ function registerIpc() {
   });
 
   if (settings.get('checkUpdates') !== false) {
-    setTimeout(telemetryHello, 15_000);
+    telemetryEvent('app.start', 'main', 'info', 'Запуск приложения');
+    setTimeout(telemetryHello, 8_000);
     setInterval(telemetryHello, 6 * 3600 * 1000);
   }
 

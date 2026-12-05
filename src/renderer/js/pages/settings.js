@@ -21,7 +21,8 @@ Pages.settings = {
       sw('Проверять обновления', 'HABZAP, Zapret и TG WS Proxy', 'checkUpdates'),
       sw('Спрашивать перед установкой', 'Подтверждение перед обновлением', 'autoUpdateConfirm'),
       this.intervalRow(s),
-      sw('Уведомления Windows', 'Системные уведомления об обновлениях', 'notifications'));
+      sw('Уведомления Windows', 'Системные уведомления об обновлениях', 'notifications'),
+      sw('Анонимная статистика', 'Помогает автору видеть ошибки и сбои. Без личных данных.', 'telemetry'));
     const secFx = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Эффекты' }), el('div', { class: 'hr' }),
       sw('Отключить анимации', 'Для слабых ПК и экономии батареи', 'disableAnimations'));
 

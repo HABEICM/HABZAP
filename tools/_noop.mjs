@@ -1,0 +1,1 @@
+import fs = require('fs')  as never; void (0);

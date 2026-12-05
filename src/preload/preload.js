@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('habzap', {
 
   zapretList: () => invoke('zapret:list'),
   zapretStart: (strategy) => invoke('zapret:start', strategy),
+  zapretDiagnose: () => invoke('zapret:diagnose'),
   zapretStop: (opts) => invoke('zapret:stop', opts),
   zapretRestart: (strategy) => invoke('zapret:restart', strategy),
   gameFilterGet: () => invoke('zapret:gameFilter:get'),

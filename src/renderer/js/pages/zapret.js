@@ -26,7 +26,17 @@ Pages.zapret = {
       el('div', { class: 'hr', style: 'margin:14px 0' }),
       el('div', { class: 'row-between' },
         el('span', { class: 't-sm muted', text: 'Вернуть Game Filter и IPSet к состоянию дистрибутива' }),
-        el('button', { class: 'btn btn-sm', onclick: async () => { const r = await habzap.zapretRestore(); toast(r.ok ? 'Стандартные настройки восстановлены' : r.error, r.ok ? 'ok' : 'err'); this.refresh(app); } }, 'Восстановить стандартные настройки')));
+        el('button', { class: 'btn btn-sm', onclick: async () => { const r = await habzap.zapretRestore(); toast(r.ok ? 'Стандартные настройки восстановлены' : r.error, r.ok ? 'ok' : 'err'); 
+    const diagBtn = el('button', { class: 'btn btn-sm', onclick: async (e) => busy(e.currentTarget, async () => {
+      const d = await habzap.zapretDiagnose();
+      const rows = d.checks.map((c) => el('div', { class: 'row', style: 'gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)' },
+        el('span', { style: 'color:' + (c.ok ? 'var(--lime)' : 'var(--err)') + ';font-weight:800;flex:none', text: c.ok ? '●' : '●' }),
+        el('div', { style: 'min-width:0' },
+          el('div', { style: 'font-weight:600', text: c.name }),
+          el('div', { class: 't-xs muted', text: c.detail }))));
+      app.modal('Диагностика Zapret' + (d.version ? ' — v' + d.version : ''), el('div', { class: 'col', style: 'gap:4px' }, rows), { width: 620 });
+    }) }, icon('flask'), 'Диагностика Zapret');
+this.refresh(app); } }, 'Восстановить стандартные настройки')));
 
     page.appendChild(control);
     page.appendChild(el('div', { class: 'gap' }));
