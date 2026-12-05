@@ -181,8 +181,20 @@ class ZapretManager {
       logger.warn(`Zapret: hidden launch failed: ${e.message}; falling back to .bat`);
     }
     if (!res || !res.ok) {
-      // Fallback: the original .bat itself (visible minimized window, but always works)
-      res = await runBatchElevated(bat, { wait: false });
+      // Fallback: run a modified .bat without check_updates (prevents browser popups)
+      const batDir = path.dirname(bat);
+      const batName = path.basename(bat);
+      const safeBat = path.join(batDir, '_habzap_' + batName);
+      try {
+        const batText = fs.readFileSync(bat, 'utf8');
+        const cleaned = batText.split(/\r?\n/).filter(l => !/check_updates/i.test(l)).join('\r\n');
+        fs.writeFileSync(safeBat, cleaned, 'utf8');
+        res = await runBatchElevated(safeBat, { wait: false });
+        try { fs.unlinkSync(safeBat); } catch { /* ignore */ }
+      } catch (e2) {
+        logger.warn(`Zapret: safe-bat creation failed: ${e2.message}`);
+        res = await runBatchElevated(bat, { wait: false });
+      }
     }
     if (!res.ok) {
       logger.error(`Zapret: launch failed (${res.code}): ${res.error}`);

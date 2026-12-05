@@ -71,8 +71,12 @@ async function buildLaunch(zapretDir, strategyFile) {
   if (!cmdline) return { error: 'parse' };
 
   // which service.bat subcommands does this strategy call before winws?
+  // skip check_updates — it may open a browser and slows down startup
   const subs = [];
-  for (const m of text.matchAll(/^\s*call\s+service\.bat\s+(\S+)/gim)) subs.push(m[1]);
+  for (const m of text.matchAll(/^\s*call\s+service\.bat\s+(\S+)/gim)) {
+    if (/check_updates/i.test(m[1])) continue;
+    subs.push(m[1]);
+  }
 
   const env = await runServiceForEnv(path.join(zapretDir, 'service.bat'), subs);
   env.BIN = path.join(zapretDir, 'bin') + path.sep;

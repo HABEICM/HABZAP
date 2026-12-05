@@ -165,10 +165,13 @@ const app = {
     if (!slot) return;
     if (ad) this.ad = ad;
     const cur = ad || this.ad;
-    const enabled = this.settings && this.settings.adsEnabled;
-    slot.hidden = !enabled || !cur;
-    if (slot.hidden) return;
-    renderAdInto(document.getElementById('ad-canvas'), cur);
+    // authoritative check: always read fresh from settings (never stale cache)
+    const enabled = this.settings && this.settings.adsEnabled === true;
+    const empty = !cur || !cur.local;
+    slot.hidden = !enabled || empty;
+    const canvas = document.getElementById('ad-canvas');
+    if (slot.hidden) { if (canvas) { canvas.innerHTML = ''; canvas.classList.add('empty'); } return; }
+    if (canvas) renderAdInto(canvas, cur);
   },
 
   modal(title, body, { width } = {}) {
