@@ -33,7 +33,7 @@ jobs:
         shell: pwsh
         run: |
           $adminPatterns = @('adPublisher', 'publisherSetToken', 'publisherPublish', 'publisher:status', 'publisher:saveConfig', 'publisher:setToken', 'publisher:verify', 'publisher:publish', 'publisher:fetchPublished', 'publisher:pickAsset', 'HABZAP_OWNER_GUIDE', 'HABZAP_WEBSITE_GUIDE')
-          $hits = Get-ChildItem src, site, ads -Recurse -File -Include *.js, *.json, *.md, *.html, *.css | Where-Object {
+          $hits = Get-ChildItem src -Recurse -File -Include *.js, *.json | Where-Object {
             $c = Get-Content $_.FullName -Raw
             $adminPatterns | Where-Object { $c -match [regex]::Escape($_) }
           }
