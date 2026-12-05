@@ -18,6 +18,7 @@ const NAV = [
   ['/faq.html', 'Вопросы'],
   ['/advertisers.html', 'Рекламодателям'],
   ['/contacts.html', 'Контакты'],
+  ['/versions.html', 'Версии'],
 ];
 
 const ICONS = {
@@ -564,8 +565,42 @@ page({
   </div></section>`,
 });
 
+// ---------------- versions (changelog) ----------------
+function mdToHtml(md) {
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const out = [];
+  for (const raw of md.split(/\r?\n/)) {
+    const line = raw.trimEnd();
+    if (/^##\s/.test(line)) { if (out.length) out.push('</section>'); out.push(`<section class="panel card" style="margin-bottom:16px"><h2 style="font-family:var(--fd);font-size:19px;font-weight:700;margin-bottom:10px">${esc(line.replace(/^##\s/, ''))}</h2>`); continue; }
+    if (/^###\s/.test(line)) { out.push(`<h3 style="font-family:var(--fd);font-size:14.5px;font-weight:600;margin:14px 0 6px">${esc(line.replace(/^###\s/, ''))}</h3>`); continue; }
+    if (/^[-*]\s/.test(line)) { out.push(`<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px">${esc(line.replace(/^[-*]\s/, '')).replace(/\*\*(.+?)\*\*/g, '<b style="color:var(--txt)">$1</b>').replace(/`(.+?)`/g, '<code style="font-family:var(--mono);font-size:12px">$1</code>')}</li>`); continue; }
+    if (/^\s*$/.test(line)) continue;
+    out.push(`<p style="color:var(--txt2);font-size:13.5px;margin:6px 0">${esc(line)}</p>`);
+  }
+  if (out.length) out.push('</section>');
+  return out.join('\n');
+}
+const changelog = mdToHtml(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'));
+page({
+  path: '/versions.html',
+  title: 'История версий HABZAP — все изменения по релизам',
+  description: 'Changelog HABZAP: что нового в каждой версии — исправления, новые функции, изменения в Zapret и Telegram Proxy.',
+  keywords: 'HABZAP changelog, история версий, обновления',
+  jsonld: { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Главная', item: BASE + '/' }, { '@type': 'ListItem', position: 2, name: 'История версий', item: BASE + '/versions.html' }] },
+  body: `
+  <section class="wrap hero"><div>
+    <span class="kick">Changelog</span>
+    <h1>История версий <b>HABZAP</b></h1>
+    <p class="lead">Все изменения — от первого публичного релиза до текущей сборки. Приложение обновляется автоматически, но здесь можно всегда посмотреть, что именно изменилось.</p>
+    <div class="hero-cta"><a class="btn btn-primary" href="/HABZAP/download.html">Скачать последнюю версию</a><a class="btn btn-ghost" href="https://github.com/HABEICM/HABZAP/releases">Все релизы на GitHub</a></div>
+  </div></section>
+  <section class="wrap"><div style="max-width:860px">
+    ${changelog}
+  </div></section>`,
+});
+
 // ---------------- sitemap / robots / 404 ----------------
-const urls = ['/', '/download.html', '/zapret.html', '/telegram-proxy.html', '/game-profiles.html', '/updates.html', '/faq.html', '/advertisers.html', '/contacts.html'];
+const urls = ['/', '/download.html', '/zapret.html', '/telegram-proxy.html', '/game-profiles.html', '/updates.html', '/faq.html', '/advertisers.html', '/contacts.html', '/versions.html'];
 fs.writeFileSync(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${BASE}${u === '/' ? '/' : u}</loc><changefreq>weekly</changefreq><priority>${u === '/' ? '1.0' : '0.8'}</priority></url>`).join('\n')}

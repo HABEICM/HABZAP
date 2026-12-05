@@ -1,76 +1,168 @@
-/* HABZAP seasonal theme picker + toast positioning + ad slot polish. Created by HABEICM. */
+/* HABZAP seasonal design system. Created by HABEICM.
+   Seasons override ACCENTS for both themes, and SURFACES only in dark theme,
+   so the user's light/dark choice always stays intact.
+   Specificity: :root[data-season=...] = (0,2,0) beats :root / [data-theme] (0,1,0). */
 
-/* ===== season preview cards ===== */
-.season-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
+/* =================== WINTER =================== */
+:root[data-season="winter"] {
+  --lime: #6EC6E8;
+  --lime-2: #8FD8F5;
+  --lime-dim: rgba(110, 198, 232, .14);
+  --ok: #6EC6E8;
+  --info: #8FB7E8;
 }
+[data-theme="dark"][data-season="winter"] {
+  --ink: #0A0E18;
+  --ink-2: #0E1524;
+  --ink-3: #141D30;
+  --ink-4: #1A2540;
+  --line: #1C2848;
+  --line-2: #2A3A60;
+  --txt-2: #8E9EB8;
+  --txt-3: #5A6A85;
+  --shadow-1: 0 1px 0 rgba(160, 200, 255, .05) inset, 0 10px 30px rgba(0, 0, 20, .45);
+}
+[data-theme="dark"][data-season="winter"] .canvas-bg {
+  background:
+    radial-gradient(1100px 700px at 100% -10%, rgba(110, 198, 232, .13), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(140, 160, 220, .07), transparent 55%),
+    var(--ink);
+}
+[data-theme="light"][data-season="winter"] {
+  --ink: #F0F6FB;
+  --ink-2: #FDFEFF;
+  --ink-3: #F3F8FC;
+  --lime: #2E9CC7;
+  --lime-2: #2385AB;
+  --lime-dim: rgba(46, 156, 199, .12);
+  --info: #2E7DA8;
+}
+
+/* snow particles (winter only, disabled with animations off) */
+.snow-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; display: none; }
+[data-season="winter"] .snow-layer { display: block; }
+.snow-layer::before, .snow-layer::after {
+  content: ""; position: absolute; top: -50%; left: 0; right: 0; height: 200%;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, rgba(255,255,255,.45) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 30% 60%, rgba(255,255,255,.32) 50%, transparent 50%),
+    radial-gradient(2px 2px at 50% 30%, rgba(255,255,255,.38) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 70% 80%, rgba(255,255,255,.32) 50%, transparent 50%),
+    radial-gradient(2px 2px at 90% 50%, rgba(255,255,255,.42) 50%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 20% 90%, rgba(255,255,255,.28) 50%, transparent 50%);
+  background-size: 220px 220px;
+  animation: snowfall 26s linear infinite;
+}
+.snow-layer::after { background-size: 320px 320px; animation-duration: 42s; animation-direction: reverse; opacity: .6; }
+@keyframes snowfall { from { transform: translateY(0); } to { transform: translateY(50%); } }
+body.no-anim .snow-layer { display: none !important; }
+
+/* =================== SPRING =================== */
+:root[data-season="spring"] {
+  --lime: #4AE88A;
+  --lime-2: #6AF5AA;
+  --lime-dim: rgba(74, 232, 138, .13);
+  --ok: #4AE88A;
+}
+[data-theme="dark"][data-season="spring"] {
+  --ink: #0A120E;
+  --ink-2: #0E1A14;
+  --ink-3: #142420;
+  --ink-4: #1A302A;
+  --line: #1C3A2C;
+  --line-2: #2A5040;
+}
+[data-theme="dark"][data-season="spring"] .canvas-bg {
+  background:
+    radial-gradient(1100px 700px at 100% -10%, rgba(74, 232, 138, .11), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(140, 220, 180, .06), transparent 55%),
+    var(--ink);
+}
+[data-theme="light"][data-season="spring"] {
+  --lime: #1FA85C;
+  --lime-2: #178A4A;
+  --lime-dim: rgba(31, 168, 92, .12);
+}
+
+/* =================== SUMMER =================== */
+:root[data-season="summer"] {
+  --lime: #F5C542;
+  --lime-2: #FFD966;
+  --lime-dim: rgba(245, 197, 66, .14);
+  --ok: #F5C542;
+  --warn: #F5A623;
+}
+[data-theme="dark"][data-season="summer"] {
+  --ink: #12100A;
+  --ink-2: #1A180E;
+  --ink-3: #242014;
+  --ink-4: #302A1A;
+  --line: #3A301C;
+  --line-2: #504028;
+}
+[data-theme="dark"][data-season="summer"] .canvas-bg {
+  background:
+    radial-gradient(1100px 700px at 100% -10%, rgba(245, 197, 66, .13), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(240, 150, 60, .07), transparent 55%),
+    var(--ink);
+}
+[data-theme="light"][data-season="summer"] {
+  --lime: #B8860B;
+  --lime-2: #9A6F08;
+  --lime-dim: rgba(184, 134, 11, .13);
+}
+
+/* =================== AUTUMN =================== */
+:root[data-season="autumn"] {
+  --lime: #E8964A;
+  --lime-2: #F5B566;
+  --lime-dim: rgba(232, 150, 74, .14);
+  --ok: #E8964A;
+}
+[data-theme="dark"][data-season="autumn"] {
+  --ink: #120E08;
+  --ink-2: #1A140E;
+  --ink-3: #241C14;
+  --ink-4: #30251A;
+  --line: #3A2C1C;
+  --line-2: #504028;
+}
+[data-theme="dark"][data-season="autumn"] .canvas-bg {
+  background:
+    radial-gradient(1100px 700px at 100% -10%, rgba(232, 150, 74, .12), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(200, 120, 50, .07), transparent 55%),
+    var(--ink);
+}
+[data-theme="light"][data-season="autumn"] {
+  --lime: #C06A18;
+  --lime-2: #A85810;
+  --lime-dim: rgba(192, 106, 24, .13);
+}
+
+/* =================== season picker cards =================== */
+.season-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .season-card {
-  position: relative;
-  background: var(--ink-2);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 0 0 10px;
-  cursor: pointer;
-  overflow: hidden;
-  text-align: left;
-  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
-  color: inherit;
+  position: relative; background: var(--ink-2); border: 1px solid var(--line);
+  border-radius: 12px; padding: 0 0 10px; cursor: pointer; overflow: hidden;
+  text-align: left; color: inherit; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
 }
 .season-card:hover { border-color: var(--line-2); transform: translateY(-2px); }
-.season-card.active {
-  border-color: var(--lime);
-  box-shadow: 0 0 0 3px var(--lime-dim);
-}
-.season-prev {
-  height: 64px;
-  position: relative;
-  overflow: hidden;
-}
-.season-window {
-  position: absolute; left: 12%; right: 12%; top: 16px; bottom: 0;
-  background: rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.14);
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
-  backdrop-filter: blur(2px);
-}
-.season-line {
-  position: absolute; left: 18%; right: 18%; bottom: 8px; height: 3px;
-  background: rgba(255,255,255,.35);
-  border-radius: 2px;
-}
+.season-card.active { border-color: var(--lime); box-shadow: 0 0 0 3px var(--lime-dim); }
+.season-prev { height: 64px; position: relative; overflow: hidden; }
+.season-window { position: absolute; left: 12%; right: 12%; top: 16px; bottom: 0; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); border-bottom: none; border-radius: 8px 8px 0 0; }
+.season-line { position: absolute; left: 18%; right: 18%; bottom: 8px; height: 3px; background: rgba(255,255,255,.4); border-radius: 2px; }
 .season-meta { padding: 8px 10px 0; }
 .season-name { font-size: 12px; font-weight: 700; color: var(--txt); }
 .season-desc { font-size: 10.5px; color: var(--txt-3); margin-top: 1px; }
-.season-check {
-  position: absolute; top: 6px; right: 6px;
-  width: 20px; height: 20px; border-radius: 50%;
-  background: var(--lime); color: #0B0F14;
-  display: flex; align-items: center; justify-content: center;
-}
+.season-check { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--lime); color: #0B0F14; display: flex; align-items: center; justify-content: center; }
 .season-check svg { width: 11px; height: 11px; }
+@media (max-width: 900px) { .season-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 620px) { .season-grid { grid-template-columns: repeat(2, 1fr); } }
 
-@media (max-width: 900px) {
-  .season-grid { grid-template-columns: repeat(3, 1fr); }
-}
-@media (max-width: 620px) {
-  .season-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-/* ===== toasts: top-right below titlebar, never over buttons/ads ===== */
+/* =================== toasts: top-right, never over buttons/ads =================== */
 #toasts, .toasts {
-  position: fixed !important;
-  top: 46px !important;
-  right: 14px !important;
-  bottom: auto !important;
-  left: auto !important;
-  z-index: 95 !important;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: min(360px, 80vw);
-  pointer-events: none;
+  position: fixed !important; top: 46px !important; right: 14px !important;
+  bottom: auto !important; left: auto !important; z-index: 95 !important;
+  display: flex; flex-direction: column; gap: 8px; max-width: min(360px, 80vw); pointer-events: none;
 }
 #toasts .toast, .toasts .toast { pointer-events: auto; }
