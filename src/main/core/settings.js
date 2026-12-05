@@ -16,6 +16,7 @@ const DEFAULTS = {
   restoreStateOnStart: false,
   disableAnimations: false,
   notifications: true,
+  telemetry: true,            // anonymous install stats (HAB-XXXX id, versions, errors) — no personal data
   adsEnabled: true,
   adManifestUrl: '',          // remote manifest (HTTPS only), empty = built-in fallback banner
   lastStrategy: 'general.bat',

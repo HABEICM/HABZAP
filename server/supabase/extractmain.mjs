@@ -1,0 +1,10 @@
+import { execSync } from 'node:child_process';
+import fs from 'node:fs';
+const out = process.env.TEMP + '/installed-main';
+fs.rmSync(out, { recursive: true, force: true });
+const asar = process.env.LOCALAPPDATA + '/Programs/HABZAP/resources/app.asar';
+execSync(`npx --yes @electron/asar extract "${asar}" "${out}"`, { stdio: 'pipe' });
+const t = fs.readFileSync(out + '/src/main/main.js', 'utf8');
+const i = t.indexOf('function telemetryHello');
+console.log('--- telemetry block as shipped ---');
+console.log(t.slice(Math.max(0, i - 250), i + 950));

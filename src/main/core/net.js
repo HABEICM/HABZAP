@@ -121,29 +121,22 @@ function compareVersions(a, b) {
   return cmpPre(pa.pre, pb.pre);
 }
 
-/** POST JSON with a short timeout; resolves {ok, status, json}. Never throws. */
+/** POST JSON via fetch() with an abort timeout; resolves {ok, status, json}. Never throws.
+ * fetch() (unlike the https module in Electron main) reliably resolves even when the
+ * underlying socket hangs — proven against Supabase from the packaged app. */
 function postJson(url, data, timeoutMs = 8000, extraHeaders = {}) {
   return new Promise((resolve) => {
     try {
-      const u = new URL(url);
-      const payload = JSON.stringify(data);
-      const req = https.request({
-        hostname: u.hostname, port: u.port || 443, path: u.pathname + u.search, method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload), 'User-Agent': UA, ...extraHeaders },
-        timeout: timeoutMs,
-      }, (res) => {
-        const chunks = [];
-        res.on('data', (c) => chunks.push(c));
-        res.on('end', () => {
-          let json = null;
-          try { json = JSON.parse(Buffer.concat(chunks).toString()); } catch { /* ignore */ }
-          resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, json });
-        });
-      });
-      req.on('error', () => resolve({ ok: false, status: 0, json: null }));
-      req.on('timeout', () => { req.destroy(); resolve({ ok: false, status: 0, json: null }); });
-      req.write(payload);
-      req.end();
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': UA, ...extraHeaders },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(timeoutMs),
+      }).then(async (res) => {
+        let json = null;
+        try { json = await res.json(); } catch { /* non-json body */ }
+        resolve({ ok: res.status >= 200 && res.status < 300, status: res.status, json });
+      }).catch((e) => resolve({ ok: false, status: 0, json: null }));
     } catch { resolve({ ok: false, status: 0, json: null }); }
   });
 }

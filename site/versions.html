@@ -56,6 +56,19 @@
     <p style="color:var(--txt2);font-size:13.5px;margin:6px 0"># Changelog HABZAP</p>
 <p style="color:var(--txt2);font-size:13.5px;margin:6px 0">Created by HABEICM.</p>
 </section>
+<section class="panel card" style="margin-bottom:16px"><h2 style="font-family:var(--fd);font-size:19px;font-weight:700;margin-bottom:10px">[2.0.0-beta.5] — 2026-12-06</h2>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px">Телеметрия: версии компонентов (Zapret/TG WS Proxy) теперь передаются вместе с установкой.</li>
+</section>
+<section class="panel card" style="margin-bottom:16px"><h2 style="font-family:var(--fd);font-size:19px;font-weight:700;margin-bottom:10px">[2.0.0-beta.4] — 2026-12-06</h2>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Централизованная проверка версий</b>: приложение больше не завит от лимитов GitHub API (60/час на IP) — единый серверный кэш на всех пользователей; при недоступности показываются последние известные данные с пометкой времени.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">HAB-логины</b>: каждой установке назначается постоянный псевдоним HAB-XXXX — видно в админке рядом с анонимным ID.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Централизованные логи</b>: события запуска, Zapret, Telegram Proxy, обновлений и ошибок отправляются на сервер через офлайн-очередь (500 событий / 7 дней, без дублей).</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Диагностика Zapret</b>: кнопка «Диагностика» на странице Zapret — проверка файлов, версии, стратегий, прав и процессов с понятным отчётом.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Анонимная статистика</b>: отдельный переключатель в настройках (вкл/выкл телеметрии).</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Удаление</b>: остановка компонентов перед деинсталляцией, лимит ожидания, очистка ярлыков и очереди телеметрии.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Профили игр</b>: поиск, фильтры «Все/Встроенные/Мои», дублирование профилей.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">CI</b>: проверка совпадения версии тега и package.json; в релиз добавляется release-manifest.json.</li>
+</section>
 <section class="panel card" style="margin-bottom:16px"><h2 style="font-family:var(--fd);font-size:19px;font-weight:700;margin-bottom:10px">[2.0.0-beta.3] — 2026-12-06</h2>
 <li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px">Backend развёрнут на Supabase: постоянный Postgres, HTTPS, RLS. Телеметрия установок, ошибок и обновлений — живая.</li>
 <li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px">Реклама управляется сервером: манифест, баннеры (Edge Function), показы и клики с защитой от дублей.</li>

@@ -418,23 +418,6 @@ function registerIpc() {
   // The dedicated "Анонимная статистика" setting (telemetry) gates everything; default ON.
   const backend = require('./core/backend');
   const telemetry = require('./core/telemetry');
-  function telemetryHello() {
-    try {
-      if (!backend.enabled) return;
-      if (!settings.get('telemetry')) return;
-      let installId = settings.get('installId');
-      if (!installId) { installId = nodeCrypto.randomBytes(16).toString('hex'); settings.set({ installId }); }
-      net.postJson(backend.rpc('client_hello'), {
-        p_install_id: installId, p_app_version: paths.version(),
-        p_zapret_version: updateManager.currentVersion('zapret') || '',
-        p_tgws_version: updateManager.currentVersion('tgws') || '',
-        p_os_version: nodeOs.release(), p_telemetry: true,
-      }, 10000, backend.headers()).then((r) => {
-        if (r.ok && r.json && r.json.hab_id && settings.get('habId') !== r.json.hab_id) settings.set({ habId: r.json.hab_id });
-      }).catch(() => { /* offline is fine */ });
-      telemetry.start(installId, paths.version());
-    } catch { /* telemetry must never break the app */ }
-  }
 
   function telemetryEvent(type, component, level, message) {
     try {
@@ -460,7 +443,11 @@ function registerIpc() {
 
   if (settings.get('checkUpdates') !== false) {
     telemetryEvent('app.start', 'main', 'info', 'Запуск приложения');
-    setTimeout(telemetryHello, 8_000);
+    // tick driven by the renderer's reliable interval (proven working timer)
+    setInterval(() => { try { telemetry.tick(settings, paths.version()); } catch { /* never break */ } }, 30000);
+    telemetry.tick(settings, paths.version(), updateManager.currentVersion('zapret'), updateManager.currentVersion('tgws'));
+    logger.info('Telemetry: scheduled (checkUpdates=' + settings.get('checkUpdates') + ')');
+    setTimeout(() => { logger.info('Telemetry: timer fired'); telemetryHello(); }, 8_000);
     setInterval(telemetryHello, 6 * 3600 * 1000);
   }
 
