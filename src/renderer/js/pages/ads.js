@@ -51,14 +51,13 @@ Pages.ads = {
     app.adStatus = st;
     const box = document.getElementById('ads-state'); if (!box) return;
     box.innerHTML = '';
-    const cb = el('input', { type: 'checkbox' }); cb.checked = !!st.enabled;
-    cb.addEventListener('change', async () => { await habzap.adsSetEnabled(cb.checked); await app.refreshSettings(); this.refresh(app); });
     const refresh = el('button', { class: 'btn btn-sm' }, icon('refresh'), 'Обновить сейчас');
     refresh.addEventListener('click', (e) => busy(e.currentTarget, async () => { const r = await habzap.adsRefresh(); toast(r.ok ? (r.updated ? `Манифест обновлён (${r.count})` : 'Манифест актуален') : 'Ошибка: ' + r.error, r.ok ? 'ok' : 'err', 6000); this.refresh(app); }));
     const clear = el('button', { class: 'btn btn-sm btn-ghost', onclick: async () => { await habzap.clearCache(); toast('Кэш очищен', 'ok'); this.refresh(app); } }, 'Очистить кэш');
+    // since 2.0 ads are server-controlled: no user toggle
     box.appendChild(el('div', { class: 'row-between' },
       el('div', {}, el('div', { class: 't-title', text: 'Состояние' }), el('div', { class: 't-sm muted', text: 'Манифест проверяется каждый час и при запуске' })),
-      el('label', { class: 'switch', title: 'Показывать рекламу' }, cb, el('span', { class: 'track' }))));
+      el('div', { class: 'row' }, refresh, clear)));
     box.appendChild(el('div', { class: 'hr' }));
     const grid = el('div', { class: 'grid-3', style: 'gap:10px' });
     for (const [k, v, on] of [

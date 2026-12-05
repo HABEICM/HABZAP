@@ -85,7 +85,6 @@ const app = {
 
     // background activity
     setInterval(async () => {
-      if (!this.settings.adsEnabled) return;
       const st = await withTimeout(habzap.adsStatus(), 8000, null);
       if (st && (st.banners || []).filter((b) => b.active).length > 1) this.renderAd(await habzap.adsNext());
     }, 20000);
@@ -188,10 +187,9 @@ const app = {
     if (!slot) return;
     if (ad) this.ad = ad;
     const cur = ad || this.ad;
-    // authoritative check: always read fresh from settings (never stale cache)
-    const enabled = this.settings && this.settings.adsEnabled === true;
+    // ads are server-controlled since 2.0: always shown, no user toggle
     const empty = !cur || !cur.local;
-    slot.hidden = !enabled || empty;
+    slot.hidden = empty;
     const canvas = document.getElementById('ad-canvas');
     if (slot.hidden) { if (canvas) { canvas.innerHTML = ''; canvas.classList.add('empty'); } return; }
     if (canvas) renderAdInto(canvas, cur);

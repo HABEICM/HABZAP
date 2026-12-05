@@ -4,132 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>HABZAP Admin</title>
+  <title>HABZAP — Панель управления</title>
   <link rel="icon" href="/HABZAP/assets/ico/favicon-32.png">
   <link rel="stylesheet" href="/HABZAP/assets/css/site.css">
   <style>
-    .adm-wrap { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
-    .adm-login { max-width: 380px; margin: 80px auto; padding: 36px; background: var(--ink2); border: 1px solid var(--line2); border-radius: 16px; }
-    .adm-login h2 { font-family: var(--fd); font-size: 22px; font-weight: 700; margin-bottom: 20px; text-align: center; }
-    .adm-login .fld { margin-bottom: 14px; }
-    .adm-login label { display: block; font-size: 12px; font-weight: 600; color: var(--txt2); margin-bottom: 5px; }
-    .adm-login input { width: 100%; height: 40px; padding: 0 12px; border-radius: 8px; background: var(--ink); border: 1px solid var(--line2); color: var(--txt); font-size: 14px; outline: none; }
-    .adm-login input:focus { border-color: var(--lime); box-shadow: 0 0 0 3px var(--lime-dim); }
-    .adm-login .btn { width: 100%; height: 44px; margin-top: 8px; }
-    .adm-login .err { color: #F2696B; font-size: 12.5px; margin-top: 10px; text-align: center; min-height: 18px; }
-    .adm-panel { display: none; }
-    .adm-panel.active { display: block; }
-    .adm-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 0; }
-    .adm-tabs button { padding: 10px 20px; border: none; background: transparent; color: var(--txt2); font-size: 13.5px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; transition: all .2s; }
-    .adm-tabs button.on { color: var(--lime); border-bottom-color: var(--lime); }
-    .adm-tab { display: none; }
-    .adm-tab.active { display: block; }
-    .adm-card { background: var(--ink2); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 14px; }
-    .adm-card h3 { font-family: var(--fd); font-size: 15px; font-weight: 600; margin-bottom: 12px; }
-    .adm-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-    .adm-row input, .adm-row select { flex: 1; min-width: 120px; }
-    .adm-camp { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; background: var(--ink); }
-    .adm-camp .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .adm-camp .name { font-weight: 600; font-size: 14px; }
-    .adm-camp .meta { font-size: 11.5px; color: var(--txt2); margin-top: 3px; }
-    .adm-camp .actions { display: flex; gap: 6px; }
-    .adm-stat { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
-    .adm-stat .box { background: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
-    .adm-stat .box .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--txt3); font-weight: 600; }
-    .adm-stat .box .v { font-family: var(--fd); font-size: 22px; font-weight: 700; margin-top: 4px; color: var(--lime); }
-    .adm-stat .box .v.gray { color: var(--txt); }
-    .btn-lime { background: var(--lime); color: #0B0F14; border: none; font-weight: 700; }
-    .btn-lime:hover { background: #D9FF5C; }
-    .btn-red { background: transparent; border: 1px solid rgba(242,105,107,.4); color: var(--err); }
-    .btn-red:hover { background: rgba(242,105,107,.1); }
-    .adm-msg { padding: 10px 14px; border-radius: 8px; font-size: 12.5px; margin: 10px 0; display: none; }
-    .adm-msg.ok { display: block; background: rgba(69,198,217,.1); border: 1px solid rgba(69,198,217,.3); color: #8FE7F1; }
-    .adm-msg.err { display: block; background: rgba(242,105,107,.1); border: 1px solid rgba(242,105,107,.3); color: #F2696B; }
-    .adm-prev-box { width: 100%; max-width: 400px; height: 70px; border-radius: 8px; border: 1px dashed var(--line2); display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 8px 0; background: var(--ink); }
-    .adm-prev-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .logout { color: var(--txt3); font-size: 12px; cursor: pointer; margin-left: auto; }
-    .logout:hover { color: var(--err); }
+    .box { max-width: 520px; margin: 100px auto; padding: 40px; background: var(--ink2); border: 1px solid var(--line2); border-radius: 16px; text-align: center; }
+    .box h2 { font-family: var(--fd); font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+    .box p { color: var(--txt2); font-size: 13.5px; line-height: 1.7; margin-bottom: 20px; }
+    .box .btn { display: inline-block; }
   </style>
 </head>
 <body>
 <div class="bg"></div>
-
-<!-- LOGIN SCREEN -->
-<div class="adm-wrap" id="adm-login-screen">
-  <div class="adm-login">
-    <h2>HABZAP Admin</h2>
-    <div class="fld"><label>Логин</label><input id="adm-user" value="HABEICM" readonly style="opacity:.6"></div>
-    <div class="fld"><label>Пароль</label><input id="adm-pass" type="password" placeholder="Введите пароль" autocomplete="off"></div>
-    <button class="btn btn-primary" id="adm-login-btn">Войти</button>
-    <div class="err" id="adm-login-err"></div>
-  </div>
+<div class="box">
+  <h2>Панель управления HABZAP</h2>
+  <p>Административная панель переехала на выделенный backend-сервер с полноценной
+  серверной авторизацией. Доступ есть только у владельца проекта.</p>
+  <p>Если вы владелец — адрес панели указан в документации развертывания
+  (server/DEPLOY.md в приватной копии проекта).</p>
+  <a class="btn btn-primary" href="/HABZAP/">На главный сайт</a>
 </div>
-
-<!-- ADMIN PANEL -->
-<div class="adm-wrap" id="adm-panel-screen" style="display:none">
-  <div class="row-between" style="margin-bottom:24px">
-    <div class="brand"><img src="/HABZAP/assets/img/icon-512.png" width="34" height="34" style="border-radius:9px"><span class="w" style="font-family:var(--fd);font-size:16px;font-weight:700;letter-spacing:2px">HAB<b style="color:var(--lime)">ZAP</b> Admin</span></div>
-    <span class="logout" id="adm-logout">Выйти</span>
-  </div>
-
-  <div class="adm-tabs">
-    <button class="on" data-tab="campaigns">Кампании</button>
-    <button data-tab="stats">Статистика</button>
-    <button data-tab="settings">Настройки</button>
-  </div>
-
-  <!-- CAMPAIGNS TAB -->
-  <div class="adm-tab active" id="tab-campaigns">
-    <div id="adm-msg" class="adm-msg"></div>
-    <div class="adm-card">
-      <h3>Добавить кампанию</h3>
-      <div class="form-grid" style="grid-template-columns:1fr 1fr;gap:12px">
-        <div class="field"><label>Рекламодатель</label><input class="input" id="nc-advertiser" placeholder="Название"></div>
-        <div class="field"><label>Ссылка перехода</label><input class="input" id="nc-click" placeholder="https://…"></div>
-        <div class="field"><label>Приоритет</label><input class="input" id="nc-priority" type="number" value="1"></div>
-        <div class="field"><label>Порядок</label><input class="input" id="nc-order" type="number" value="0"></div>
-        <div class="field"><label>Начало</label><input class="input" id="nc-start" type="date"></div>
-        <div class="field"><label>Окончание</label><input class="input" id="nc-end" type="date"></div>
-      </div>
-      <div class="field" style="margin-top:12px"><label>Баннер (PNG, JPG, GIF, WebP, SVG, MP4, WebM)</label>
-        <div class="drop" id="nc-drop" style="padding:16px;text-align:center;border:1px dashed var(--line2);border-radius:8px;cursor:pointer;color:var(--txt2)">
-          Нажмите или перетащите файл
-        </div>
-        <input type="file" id="nc-file" style="display:none" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.mp4,.webm">
-      </div>
-      <div class="row" style="margin-top:14px">
-        <button class="btn btn-lime" id="nc-add">Добавить кампанию</button>
-        <button class="btn btn-primary" id="nc-publish" style="margin-left:auto">ОПУБЛИКОВАТЬ РЕКЛАМУ</button>
-      </div>
-    </div>
-    <div id="nc-list"></div>
-  </div>
-
-  <!-- STATS TAB -->
-  <div class="adm-tab" id="tab-stats">
-    <div class="adm-card">
-      <div class="row-between"><h3>Статистика приложения</h3><button class="btn btn-sm" id="stats-refresh">Обновить</button></div>
-      <div class="adm-stat" id="stats-grid"></div>
-    </div>
-  </div>
-
-  <!-- SETTINGS TAB -->
-  <div class="adm-tab" id="tab-settings">
-    <div class="adm-card">
-      <h3>Контакты в манифесте</h3>
-      <div class="field"><label>Telegram</label><input class="input" id="set-tg" placeholder="@hasimzq"></div>
-      <div class="field" style="margin-top:10px"><label>E-mail (опционально)</label><input class="input" id="set-email" placeholder="не указан"></div>
-      <button class="btn btn-sm" id="set-save" style="margin-top:12px">Сохранить контакты</button>
-    </div>
-    <div class="adm-card" style="margin-top:14px">
-      <h3>GitHub токен</h3>
-      <div class="t-sm muted" id="token-status">Не настроен</div>
-      <div class="field" style="margin-top:10px"><label>Personal Access Token (Contents: Read and write)</label><input class="input" id="set-token" type="password" placeholder="github_pat_…"></div>
-      <button class="btn btn-sm btn-lime" id="set-token-save" style="margin-top:8px">Сохранить токен</button>
-    </div>
-  </div>
-</div>
-
-<script src="/HABZAP/assets/js/admin.js"></script>
+<script>console.log('HABZAP admin: server-based only. No credentials are accepted on this static page.');</script>
 </body>
 </html>

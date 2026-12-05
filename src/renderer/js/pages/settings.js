@@ -11,7 +11,7 @@ Pages.settings = {
     const set = async (patch) => { await habzap.settingsSet(patch); await app.refreshSettings(); };
     const sw = (title, desc, key) => this.switchRow(title, desc, !!s[key], async (v) => set({ [key]: v }));
 
-    const secTheme = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Оформление' }), el('div', { class: 'hr' }), this.themeRow(app, s));
+    const secTheme = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Оформление' }), el('div', { class: 'hr' }), this.themeRow(app, s), this.seasonRow(app, s));
     const secBehavior = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Поведение' }), el('div', { class: 'hr' }),
       this.autostartRow(),
       sw('Запускать свёрнутым (в трей)', 'Окно не показывается при старте', 'autostartMinimized'),
@@ -22,15 +22,12 @@ Pages.settings = {
       sw('Спрашивать перед установкой', 'Подтверждение перед обновлением', 'autoUpdateConfirm'),
       this.intervalRow(s),
       sw('Уведомления Windows', 'Системные уведомления об обновлениях', 'notifications'));
-    const secAds = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Реклама' }), el('div', { class: 'hr' }),
-      sw('Показывать рекламу', 'Компактная полоса внизу главного окна', 'adsEnabled'),
-      this.manifestRow(s));
     const secFx = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Эффекты' }), el('div', { class: 'hr' }),
       sw('Отключить анимации', 'Для слабых ПК и экономии батареи', 'disableAnimations'));
 
     page.appendChild(el('div', { class: 'grid-2' },
       el('div', { class: 'col', style: 'gap:12px' }, secTheme, secBehavior, secFx),
-      el('div', { class: 'col', style: 'gap:12px' }, secUpdates, secAds)));
+      el('div', { class: 'col', style: 'gap:12px' }, secUpdates)));
     page.appendChild(el('div', { class: 'gap' }));
 
     const reload = el('button', { class: 'icon-btn', title: 'Обновить', onclick: () => this.logs() }, icon('refresh'));
@@ -58,16 +55,41 @@ Pages.settings = {
       b.addEventListener('click', async () => { await habzap.settingsSet({ theme: v }); await app.refreshSettings(); this.render(document.getElementById('page-settings'), app); });
       seg.appendChild(b);
     }
-    // season selector
-    const seg2 = el('div', { class: 'seg', style: 'margin-top:8px' });
-    for (const [v, l] of [['auto', 'Авто'], ['winter', '❄ Зима'], ['spring', '🌱 Весна'], ['summer', '☀ Лето'], ['autumn', '🍂 Осень']]) {
-      const b = el('button', { class: s.season === v ? 'active' : '', text: l });
-      b.addEventListener('click', async () => { await habzap.settingsSet({ season: v }); await app.refreshSettings(); app.applyTheme(); this.render(document.getElementById('page-settings'), app); });
-      seg2.appendChild(b);
+    return el('div', { class: 'row-t' }, el('div', {}, el('div', { class: 't', text: 'Тема' }), el('div', { class: 'd', text: 'Оформление интерфейса' })), seg);
+  },
+
+  seasonRow(app, s) {
+    const cur = s.season || 'auto';
+    const seasons = [
+      { id: 'auto', name: 'Автоматически', desc: 'По календарю', css: 'linear-gradient(135deg,#39485e,#6EC6E8 45%,#4AE88A 70%,#F5C542 100%)', icon: 'refresh' },
+      { id: 'winter', name: 'Зима', desc: 'Морозное стекло', css: 'linear-gradient(160deg,#0d1424 10%,#1b2c4d 45%,#6EC6E8 130%)', icon: 'clock' },
+      { id: 'spring', name: 'Весна', desc: 'Свежесть и свет', css: 'linear-gradient(160deg,#0a1410 10%,#123528 45%,#4AE88A 130%)', icon: 'check' },
+      { id: 'summer', name: 'Лето', desc: 'Тёплые дни', css: 'linear-gradient(160deg,#141006 10%,#3a2c08 45%,#F5C542 130%)', icon: 'zap' },
+      { id: 'autumn', name: 'Осень', desc: 'Янтарь и золото', css: 'linear-gradient(160deg,#140e06 10%,#3a2408 45%,#E8964A 130%)', icon: 'activity' },
+    ];
+    const wrap = el('div', { class: 'season-grid' });
+    for (const se of seasons) {
+      const active = cur === se.id;
+      const card = el('button', { class: 'season-card' + (active ? ' active' : ''), title: se.name },
+        el('div', { class: 'season-prev', style: 'background:' + se.css },
+          el('div', { class: 'season-window' }),
+          el('div', { class: 'season-line' })),
+        el('div', { class: 'season-meta' },
+          el('div', { class: 'season-name', text: se.name }),
+          el('div', { class: 'season-desc', text: se.desc })),
+        active ? el('div', { class: 'season-check' }, icon('check')) : null);
+      card.addEventListener('click', async () => {
+        await habzap.settingsSet({ season: se.id });
+        await app.refreshSettings();
+        app.applyTheme();
+        this.render(document.getElementById('page-settings'), app);
+      });
+      wrap.appendChild(card);
     }
-    return el('div', {},
-      el('div', { class: 'row-t' }, el('div', {}, el('div', { class: 't', text: 'Тема' }), el('div', { class: 'd', text: 'Оформление интерфейса' })), seg),
-      el('div', { class: 'row-t' }, el('div', {}, el('div', { class: 't', text: 'Сезон' }), el('div', { class: 'd', text: 'Сезонное оформление или авто по календарю' })), seg2));
+    return el('div', { style: 'margin-top:14px' },
+      el('div', { class: 't-h3', text: 'Сезонное оформление' }),
+      el('div', { class: 'd', text: 'Полноценные сезонные концепции. Авто — по календарю.', style: 'margin:4px 0 12px;color:var(--txt-2);font-size:12.5px' }),
+      wrap);
   },
 
   intervalRow(s) {
@@ -79,12 +101,8 @@ Pages.settings = {
   },
 
   manifestRow(s) {
-    const url = el('input', { class: 'input', value: s.adManifestUrl || '', placeholder: 'По умолчанию: github.com/HABEICM/HABZAP → ads/manifest.json' });
-    const save = el('button', { class: 'btn btn-sm', text: 'Сохранить' });
-    save.addEventListener('click', async () => { await habzap.settingsSet({ adManifestUrl: url.value.trim() }); toast('Сохранено', 'ok'); });
-    return el('div', { class: 'row-t', style: 'align-items:flex-start' },
-      el('div', { style: 'flex:1;min-width:0' }, el('div', { class: 't', text: 'URL манифеста рекламы' }), el('div', { class: 'd', text: 'Только HTTPS. Пусто — манифест по умолчанию.' }), el('div', { style: 'margin-top:8px' }, url)),
-      save);
+    // removed: ad manifest is server-controlled, users cannot change it
+    return el('div');
   },
 
   autostartRow() {

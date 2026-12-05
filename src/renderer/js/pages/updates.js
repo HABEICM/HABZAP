@@ -4,9 +4,25 @@ window.Pages = window.Pages || {};
 
 const SRC_LABEL = { habzap: 'HABZAP', zapret: 'Zapret', tgws: 'TG WS Proxy' };
 const SRC_REPO = { habzap: 'HABEICM/HABZAP', zapret: 'Flowseal/zapret-discord-youtube', tgws: 'Flowseal/tg-ws-proxy' };
+const FRIENDLY_ERR = {
+  'ENOENT': 'Не удалось завершить установку. Проверьте свободное место и повторите попытку.',
+  'EBUSY': 'Файлы заняты другим процессом. Закройте приложения и повторите.',
+  'EPERM': 'Недостаточно прав. Запустите HABZAP от имени администратора.',
+  'ENOSPC': 'Недостаточно места на диске.',
+  'sha256': 'Файл обновления повреждён при загрузке. Попробуйте ещё раз.',
+};
+
+function friendlyError(err) {
+  const s = String(err || '');
+  for (const k of Object.keys(FRIENDLY_ERR)) if (s.includes(k)) return FRIENDLY_ERR[k];
+  if (/распаковать архив/.test(s)) return 'Архив повреждён. Повторите попытку.';
+  if (/недоверен/i.test(s)) return 'Источник обновления не прошёл проверку безопасности.';
+  return 'Не удалось завершить обновление. Попробуйте позже.';
+}
 
 Pages.updates = {
   res: null,
+  state: {}, // key -> { stage, progress, error, done }
 
   render(page, app) {
     page.innerHTML = '';
@@ -24,7 +40,7 @@ Pages.updates = {
   async check(app) {
     const grid0 = document.getElementById('upd-grid'); if (!grid0) return;
     grid0.innerHTML = '';
-    // render each source card as soon as its check resolves — no eternal spinner
+    this.state = {};
     const placeholders = [];
     for (const key of ['habzap', 'zapret', 'tgws']) {
       const ph = el('div', { class: 'upd panel', 'data-ph': key }, el('div', { class: 'row muted t-sm' }, spinner(), 'Проверка…'));
@@ -46,41 +62,63 @@ Pages.updates = {
     if (!r || r.error) {
       return el('section', { class: 'upd panel' },
         el('div', { class: 'row-between' }, el('div', { class: 't-h3', text: name }), badge('недоступно', 'warn')),
-        el('div', { class: 't-sm muted', style: 'word-break:break-word', text: r ? r.error : 'нет данных' }),
-        key === 'habzap' ? el('div', { class: 't-xs muted-2', text: 'Репозиторий ещё не опубликован или нет сети.' }) : null);
+        el('div', { class: 't-sm muted', text: 'Не удалось проверить обновления. Проверьте подключение к интернету.' }),
+        (() => { const b = el('button', { class: 'btn btn-sm', style: 'margin-top:8px' }, icon('refresh'), 'Повторить'); b.addEventListener('click', (e) => busy(e.currentTarget, () => this.check(app))); return b; })());
     }
+    const size = r.assets && r.assets[0] && r.assets[0].size ? fmtBytes(r.assets[0].size) : '';
     const card = el('section', { class: `upd panel${r.hasUpdate ? ' edge' : ''}` },
       el('div', { class: 'row-between' }, el('div', { class: 't-h3', text: name }), r.hasUpdate ? badge('доступно', 'ok') : badge('актуально', '')),
       el('div', { class: 'ver' },
         el('b', { text: r.current || '?' }),
         r.hasUpdate ? el('span', { class: 'arrow', text: '→' }) : null,
         r.hasUpdate ? el('b', { class: 'new', text: r.latest }) : null),
-      el('div', { class: 't-xs muted-2', text: (r.publishedAt ? new Date(r.publishedAt).toLocaleDateString('ru-RU') + ' · ' : '') + SRC_REPO[key] }),
+      el('div', { class: 't-xs muted-2', text: (r.publishedAt ? new Date(r.publishedAt).toLocaleDateString('ru-RU') + ' · ' : '') + SRC_REPO[key] + (size ? ' · ' + size : '') }),
       el('div', { class: 'row wrap', style: 'gap:6px;margin-top:4px' },
         r.hasUpdate ? (() => { const b = el('button', { class: 'btn btn-sm btn-primary' }, icon('upload'), 'Обновить'); b.addEventListener('click', (e) => this.apply(app, key, r, e.currentTarget)); return b; })() : null,
         (() => { const b = el('button', { class: 'btn btn-sm btn-ghost' }, 'Список изменений'); b.addEventListener('click', () => app.modal(`${name} ${r.latest} — изменения`, el('div', { class: 'logbox', style: 'max-height:420px', text: r.notes || 'Описание изменений в релизе отсутствует.' }), { width: 720 })); return b; })(),
         (() => { const b = el('button', { class: 'icon-btn', title: 'Страница релиза', onclick: () => habzap.shellOpen(r.url) }, icon('ext')); return b; })()),
-      el('div', { class: 'progress', id: 'updp-' + key, style: 'display:none;margin-top:8px' }, el('div')),
+      el('div', { class: 'progress', id: 'updp-' + key, style: 'display:none;margin-top:8px' }, el('div', { style: 'width:0%' })),
       el('div', { class: 't-xs muted', id: 'upds-' + key, style: 'min-height:16px' }));
     return card;
   },
 
   async apply(app, key, r, btn) {
-    const extra = key === 'habzap' ? ' Приложение перезапустится.' : key === 'tgws' ? ' Прокси будет остановлен на время обновления.' : '';
+    const extra = key === 'habzap' ? ' Приложение перезапустится.' : key === 'zapret' ? ' Zapret будет остановлен и запущен заново.' : ' Прокси будет остановлен на время обновления.';
     if (!(await app.confirm(`Обновить ${SRC_LABEL[key]}?`, `${r.current} → ${r.latest}. Будет создана резервная копия.${extra}`, 'Обновить'))) return;
     const bar = document.getElementById('updp-' + key); const lab = document.getElementById('upds-' + key);
-    if (bar) bar.style.display = '';
-    const map = { downloading: 'Загрузка…', verifying: 'Проверка…', stopping: 'Остановка прокси…', extracting: 'Распаковка…', installing: 'Установка…', 'launching-installer': 'Запуск установщика…', done: 'Готово' };
+    if (bar) { bar.style.display = ''; bar.querySelector('div').style.width = '0%'; }
+    if (lab) { lab.textContent = 'Подготовка…'; lab.style.color = ''; }
+    const map = { stopping: 'Остановка компонента…', downloading: 'Загрузка…', verifying: 'Проверка целостности…', extracting: 'Распаковка…', installing: 'Установка…', restarting: 'Перезапуск…', 'launching-installer': 'Запуск установщика…', restoring: 'Восстановление предыдущей версии…', done: 'Готово' };
+    let lastStage = '';
     const unsub = habzap.on('updates:progress', (p) => {
       if (p.key !== key) return;
+      lastStage = p.stage;
       const l = document.getElementById('upds-' + key); if (l) l.textContent = map[p.stage] || p.stage;
-      const b = document.getElementById('updp-' + key); if (b && p.progress != null) b.querySelector('div').style.width = p.progress + '%';
+      const b = document.getElementById('updp-' + key);
+      if (b && p.progress != null) b.querySelector('div').style.width = Math.max(2, p.progress) + '%';
     });
     await busy(btn, async () => {
-      const res = await habzap.updatesApply(key, r);
-      const l = document.getElementById('upds-' + key); if (l) l.textContent = res.ok ? `Установлено: ${res.version}` : 'Ошибка: ' + res.error;
-      toast(res.ok ? `${SRC_LABEL[key]} обновлён до ${res.version}` : 'Ошибка обновления: ' + res.error, res.ok ? 'ok' : 'err', 8000);
-      if (res.ok && key !== 'habzap') setTimeout(() => this.check(app), 1500);
+      let res;
+      try { res = await habzap.updatesApply(key, r); }
+      catch (e) { res = { ok: false, error: String(e.message || e) }; }
+      if (res.ok) {
+        if (bar) { bar.querySelector('div').style.width = '100%'; setTimeout(() => { bar.style.display = 'none'; }, 600); }
+        if (lab) lab.textContent = `Установлено: ${res.version}`;
+        toast(`${SRC_LABEL[key]} обновлён до ${res.version}`, 'ok', 6000);
+        if (key !== 'habzap') setTimeout(() => this.check(app), 1500);
+      } else {
+        if (bar) { if (lastStage === 'installing') { bar.querySelector('div').style.width = '100%'; } setTimeout(() => { bar.style.display = 'none'; }, 1500); }
+        console.error('[update:' + key + ']', res.error); // full details go to the log
+        if (lab) { lab.textContent = friendlyError(res.error); lab.style.color = 'var(--err)'; }
+        toast(`Обновление ${SRC_LABEL[key]} не удалось`, 'err', 6000);
+        // retry button in the card
+        const card = btn.closest('.upd');
+        if (card && !card.querySelector('.retry-btn')) {
+          const retry = el('button', { class: 'btn btn-sm retry-btn' }, icon('refresh'), 'Повторить');
+          retry.addEventListener('click', (e) => { card.querySelectorAll('.retry-btn').forEach((x) => x.remove()); this.apply(app, key, r, e.currentTarget); });
+          btn.after(retry);
+        }
+      }
     });
     unsub();
   },
@@ -89,9 +127,9 @@ Pages.updates = {
     const box = document.getElementById('upd-history'); if (!box) return;
     box.innerHTML = '';
     for (const [ver, text] of [
-      [app.info && app.info.version || '3.0.0', 'Новая айдентика «Signal», дизайн-система, рекламные шаблоны, акцент на аккуратной композиции'],
-      ['2.0.0', 'Рекламная система с публикацией в GitHub, безопасная остановка Zapret, offline-кэш рекламы'],
-      ['1.0.0', 'Первый релиз: Zapret + TG WS Proxy, трей, профили, обновления'],
+      ['2.0.0-beta.8', 'Сезонные темы, веб-админка, backend, исправление обновлений Zapret (ENOENT), реклама под управлением сервера'],
+      ['1.0.0-beta.2', 'Рекламная система с публикацией в GitHub, безопасная остановка Zapret, offline-кэш рекламы'],
+      ['1.0.0-beta.1', 'Первый публичный релиз: Zapret + TG WS Proxy, трей, профили, обновления'],
     ]) box.appendChild(el('div', { class: 'row', style: 'align-items:flex-start;gap:12px' }, el('span', { class: 'tag lime', text: 'v' + ver }), el('span', { class: 't-sm muted', text })));
   },
 };

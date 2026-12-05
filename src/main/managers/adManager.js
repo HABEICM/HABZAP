@@ -91,12 +91,14 @@ class AdManager {
     this._loadCacheIndex();
     // restore the last shown banner from cache so offline start shows real ads, not the fallback
     if (this.banners.length) this.current = this.pickBanner(undefined, { advance: false });
-    if (settings.get('adsEnabled')) this.startBackground();
+    // ads are server-controlled: always on for users (adsEnabled was removed in 2.0)
+    this.startBackground();
   }
 
   manifestUrl() {
-    const u = this.settings.get('adManifestUrl');
-    return (u && isHttps(u)) ? u : DEFAULT_MANIFEST_URL;
+    if (this._manifestOverride) return this._manifestOverride; // test hook only, never set by user settings
+    // adManifestUrl was removed from user settings in 2.0: manifest comes from the official repo only
+    return DEFAULT_MANIFEST_URL;
   }
 
   adsDir() { return paths.adsDir(); }
@@ -139,7 +141,6 @@ class AdManager {
   }
 
   async refresh() {
-    if (!this.settings.get('adsEnabled')) return { ok: false, disabled: true };
     if (this.refreshing) return this.refreshing;
     this.refreshing = this._refresh().finally(() => { this.refreshing = null; });
     return this.refreshing;
@@ -262,22 +263,21 @@ class AdManager {
     this.banners = [];
     this.state.manifestVersion = 0;
     this.state.rotationIndex = 0;
-    this.current = this.settings.get('adsEnabled') ? this.fallbackBanner() : null;
+    this.current = this.fallbackBanner();
     this._saveState();
     this._notify();
     return { ok: true };
   }
 
-  setEnabled(enabled) {
-    this.settings.set({ adsEnabled: !!enabled });
-    if (enabled) this.startBackground(); else { this.stopBackground(); this.current = null; }
-    this._notify();
-    return { ok: true };
+  setEnabled() {
+    // no-op since 2.0: ads are server-controlled and cannot be disabled by the user
+    return { ok: true, serverControlled: true };
   }
 
   status() {
     return {
-      enabled: this.settings.get('adsEnabled'),
+      enabled: true,
+      serverControlled: true,
       manifestVersion: this.state.manifestVersion,
       lastFetch: this.state.lastFetch,
       lastGoodFetch: this.state.lastGoodFetch,

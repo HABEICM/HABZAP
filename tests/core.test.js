@@ -195,8 +195,10 @@ test('ad banner selection by priority, order and schedule', () => {
 test('ad manager keeps cached banners when refresh fails (offline)', async () => {
   const dir = tmpDir();
   paths.setUserDataForTests(dir);
-  const s = new SettingsManager(); s.init(path.join(dir, 'settings.json')); s.set({ adsEnabled: true, adManifestUrl: 'https://127.0.0.1:9/none.json' });
-  const m = new ads.AdManager(); m.init(s);
+  const s = new SettingsManager(); s.init(path.join(dir, 'settings.json')); s.set({ adsEnabled: true });
+  const m = new ads.AdManager();
+  m._manifestOverride = 'https://127.0.0.1:9/none.json'; // test-only hook (user manifest URL was removed in 2.0)
+  m.init(s);
   // simulate a previously cached banner written by an earlier session
   const dirAds = paths.adsDir();
   const f = path.join(dirAds, 'ad-old-abcdef.png');
@@ -210,7 +212,9 @@ test('ad manager keeps cached banners when refresh fails (offline)', async () =>
   m.current = m.pickBanner(undefined, { advance: false });
   assert.equal(m.getCurrent().id, 'old');
   // new session restores from cache index and shows the cached banner immediately
-  const m2 = new ads.AdManager(); m2.init(s); m2.stopBackground();
+  const m2 = new ads.AdManager();
+  m2._manifestOverride = 'https://127.0.0.1:9/none.json';
+  m2.init(s); m2.stopBackground();
   assert.equal(m2.banners.length, 1);
   assert.equal(m2.getCurrent().id, 'old');
 });

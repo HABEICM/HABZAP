@@ -3,6 +3,8 @@
 const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, dialog, shell, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const nodeCrypto = require('crypto');
+const nodeOs = require('os');
 
 app.setName('HABZAP');
 
@@ -247,7 +249,7 @@ function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array
 function patchOk(patch) {
   if (!isPlainObject(patch)) return false;
   const allowed = ['theme', 'autostart', 'autostartMinimized', 'startMinimized', 'closeToTray', 'checkUpdates', 'updateIntervalHours',
-    'autoUpdateConfirm', 'restoreStateOnStart', 'disableAnimations', 'notifications', 'adsEnabled', 'adManifestUrl', 'lastStrategy', 'season',
+    'autoUpdateConfirm', 'restoreStateOnStart', 'disableAnimations', 'notifications', 'lastStrategy', 'season',
     'lastGameProfile', 'restoreComponents', 'language', 'adContacts', 'lastNotifiedVersion'];
   for (const k of Object.keys(patch)) if (!allowed.includes(k)) return false;
   if ('theme' in patch && !['light', 'dark', 'system'].includes(patch.theme)) return false;
@@ -391,28 +393,35 @@ function registerIpc() {
   });
 
   ipcMain.handle('settings:get', () => settings.all());
-  // telemetry: anonymous install registration + events (opt-out via settings)
-  const HABZAP_SERVER = process.env.HABZAP_API_URL || 'https://habzap-api.onrender.com';
+  // telemetry: anonymous install registration + events. Never crashes the app: all errors swallowed.
+  const HABZAP_SERVER = process.env.HABZAP_API_URL || '';
   function telemetryHello() {
-    if (!settings.get('notifications')) return; // notifications toggle doubles as telemetry opt-out for now
-    const installId = settings.get('installId') || (() => { const id = crypto.randomBytes(16).toString('hex'); settings.set({ installId: id }); return id; })();
-    net.postJson(`${HABZAP_SERVER}/api/client/hello`, {
-      installId, appVersion: paths.version(),
-      zapretVersion: updateManager.currentVersion('zapret') || '',
-      tgwsVersion: updateManager.currentVersion('tgws') || '',
-      osVersion: os.release(),
-      telemetryEnabled: true,
-    }).catch(() => { /* silent: server may be offline */ });
+    try {
+      if (!HABZAP_SERVER) return; // backend not configured — telemetry disabled
+      if (!settings.get('notifications')) return; // notifications toggle doubles as telemetry opt-out for now
+      let installId = settings.get('installId');
+      if (!installId) { installId = nodeCrypto.randomBytes(16).toString('hex'); settings.set({ installId }); }
+      net.postJson(`${HABZAP_SERVER}/api/client/hello`, {
+        installId, appVersion: paths.version(),
+        zapretVersion: updateManager.currentVersion('zapret') || '',
+        tgwsVersion: updateManager.currentVersion('tgws') || '',
+        osVersion: nodeOs.release(),
+        telemetryEnabled: true,
+      }).catch(() => { /* silent: server may be offline */ });
+    } catch { /* telemetry must never break the app */ }
   }
 
   function telemetryEvent(type, component, level, message) {
-    if (!settings.get('notifications')) return;
-    const installId = settings.get('installId');
-    if (!installId) return;
-    net.postJson(`${HABZAP_SERVER}/api/client/event`, {
-      installId, type, component: component || '', level: level || 'info',
-      message: String(message || '').slice(0, 400), appVersion: paths.version(),
-    }).catch(() => { /* silent */ });
+    try {
+      if (!HABZAP_SERVER) return;
+      if (!settings.get('notifications')) return;
+      const installId = settings.get('installId');
+      if (!installId) return;
+      net.postJson(`${HABZAP_SERVER}/api/client/event`, {
+        installId, type, component: component || '', level: level || 'info',
+        message: String(message || '').slice(0, 400), appVersion: paths.version(),
+      }).catch(() => { /* silent */ });
+    } catch { /* never break the app */ }
   }
 
   if (settings.get('checkUpdates') !== false) {
@@ -424,7 +433,6 @@ function registerIpc() {
     if (!patchOk(patch)) throw new Error('Недопустимый набор настроек');
     settings.set(patch);
     if ('updateIntervalHours' in patch) scheduleUpdateChecks();
-    if ('adsEnabled' in patch && adManager) adManager.setEnabled(patch.adsEnabled === true);
     return settings.all();
   });
   ipcMain.handle('settings:reset', () => { const d = settings.reset(); scheduleUpdateChecks(); return d; });

@@ -149,9 +149,20 @@ class UpdateManager {
   async updateZapret(info, onProgress = () => {}) {
     const asset = this.selectAsset('zapret', info.assets);
     if (!asset) return { ok: false, error: 'В релизе нет zip-архива' };
-    onProgress({ stage: 'downloading', progress: 5 });
+
+    // 1) stop the running zapret to release file locks (winws.exe)
+    onProgress({ stage: 'stopping', progress: 5 });
+    const zapretManager = require('./zapretManager');
+    let wasRunning = false;
+    try { wasRunning = (await zapretManager.isRunning()).running === true; } catch { /* ignore */ }
+    if (wasRunning) { try { await zapretManager.stop(); } catch { /* ignore */ } }
+
+    // 2) download + verify SHA-256
+    onProgress({ stage: 'downloading', progress: 10 });
     const zip = path.join(paths.cacheDir(), asset.name);
     await this._downloadAsset(asset.url, zip, asset.digest);
+
+    // 3) extract to a fresh temp dir
     onProgress({ stage: 'verifying', progress: 40 });
     const tmp = path.join(paths.cacheDir(), 'zapret-new');
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -162,32 +173,38 @@ class UpdateManager {
         { windowsHide: true, timeout: 180000 }, (err) => err ? reject(new Error('Не удалось распаковать архив')) : resolve());
     });
     const inner = this._singleInnerDir(tmp);
-    // sanity: must look like zapret
+
+    // 4) validate the distribution structure
     if (!fs.existsSync(path.join(inner, 'service.bat')) || !fs.existsSync(path.join(inner, 'bin'))) {
+      fs.rmSync(tmp, { recursive: true, force: true });
       return { ok: false, error: 'Архив не похож на дистрибутив zapret (нет service.bat / bin)' };
     }
-    // licence must be preserved
     if (!fs.existsSync(path.join(inner, 'LICENSE.txt'))) {
       const lic = path.join(paths.zapretBundledDir(), 'LICENSE.txt');
       if (fs.existsSync(lic)) fs.copyFileSync(lic, path.join(inner, 'LICENSE.txt'));
     }
-    onProgress({ stage: 'installing', progress: 80 });
-    // backup the CURRENT active component (user settings inside it, if any)
+
+    // 5) backup the current active copy
+    onProgress({ stage: 'installing', progress: 70 });
     const backup = this._backupDir('zapret');
-    this._copyDir(paths.zapretDir(), path.join(backup, 'zapret'));
+    try { this._copyDir(paths.zapretDir(), path.join(backup, 'zapret')); } catch { /* backup best-effort */ }
+
+    // 6) safe swap: parent MUST exist (ENOENT fix), rename with copy fallback, verify, rollback
     const target = path.join(paths.componentsDir(), 'zapret');
-    const old = target + '.old';
-    try {
-      if (fs.existsSync(target)) fs.renameSync(target, old);
-      fs.renameSync(inner, target);
-      this._writeMarker('zapret', info.latest);
-      if (fs.existsSync(old)) fs.rmSync(old, { recursive: true, force: true });
-    } catch (e) {
-      // rollback
-      if (!fs.existsSync(target) && fs.existsSync(old)) fs.renameSync(old, target);
-      throw e;
-    }
+    await this._installSwap(inner, target, 'service.bat');
+    this._writeMarker('zapret', info.latest);
     fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(zip, { force: true });
+
+    // 7) restart if it was running before the update
+    if (wasRunning) {
+      onProgress({ stage: 'restarting', progress: 95 });
+      try {
+        const settings = require('../core/settings');
+        const strategy = settings.get('lastStrategy') || null;
+        await zapretManager.start(strategy);
+      } catch { /* user can start manually from the main screen */ }
+    }
     onProgress({ stage: 'done', progress: 100 });
     logger.info(`Zapret updated to ${info.latest}`);
     return { ok: true, version: info.latest };
@@ -262,6 +279,43 @@ class UpdateManager {
     const entries = fs.readdirSync(tmp).filter((f) => { try { return fs.statSync(path.join(tmp, f)).isDirectory(); } catch { return false; } });
     if (entries.length === 1) return path.join(tmp, entries[0]);
     return tmp;
+  }
+
+  /**
+   * Safely replace `target` with the directory `inner`.
+   * - creates the parent dir (fixes ENOENT when components/ never existed)
+   * - keeps a .old copy; if anything fails, restores it
+   * - falls back to copy+verify when rename is impossible (locks / cross-volume)
+   * Exported for tests.
+   */
+  _installSwap(inner, target, verifyFile = 'service.bat') {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    const old = target + '.old';
+    try {
+      try { fs.rmSync(old, { recursive: true, force: true }); } catch { /* ignore */ }
+      if (fs.existsSync(target)) fs.renameSync(target, old);
+      try {
+        fs.renameSync(inner, target);
+      } catch (re) {
+        // rename can fail across volumes or on AV/executor locks: copy+verify instead
+        this._copyDir(inner, target);
+        fs.rmSync(inner, { recursive: true, force: true });
+      }
+      if (!fs.existsSync(path.join(target, verifyFile))) {
+        throw new Error('Проверка после установки не пройдена');
+      }
+      if (fs.existsSync(old)) fs.rmSync(old, { recursive: true, force: true });
+      return true;
+    } catch (e) {
+      // rollback: restore the previous working copy
+      if (!fs.existsSync(path.join(target, verifyFile)) && fs.existsSync(old)) {
+        try { fs.rmSync(target, { recursive: true, force: true }); } catch { /* ignore */ }
+        try { fs.renameSync(old, target); } catch {
+          try { this._copyDir(old, target); fs.rmSync(old, { recursive: true, force: true }); } catch { /* ignore */ }
+        }
+      }
+      throw e;
+    }
   }
 
   /** History of applied updates (this session + persisted). */

@@ -48,7 +48,7 @@ function prefer(...candidates) {
   return candidates[0];
 }
 
-function componentsDir() { return path.join(userDataDir(), 'components'); }
+function componentsDir() { return ensureDir(path.join(userDataDir(), 'components')); }
 
 const HABZAP = {
   isPackaged: () => isPackaged,
