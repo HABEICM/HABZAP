@@ -17,8 +17,8 @@
   --maxw: 1140px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body { font-family: var(--f); font-size: 15px; line-height: 1.65; color: var(--txt); background: var(--ink); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body { font-family: var(--f); font-size: 15px; line-height: 1.65; color: var(--txt); background: var(--ink); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
 ::selection { background: var(--lime); color: #0B0F14; }
