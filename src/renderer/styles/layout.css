@@ -117,7 +117,7 @@
 
 /* ---------- ad slot: lives INSIDE the content column, below the scroll area,
    so it never covers controls. Fixed-height row; page scrolls above it. ---------- */
-.ad-slot { flex: none; margin: 0 16px 14px; display: flex; align-items: stretch; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: var(--ink-2); box-shadow: var(--shadow-1); max-height: 244px; }
+.ad-slot { flex: none; align-self: center; width: fit-content; max-width: calc(100% - 32px); margin: 0 auto 14px; display: inline-flex; align-items: stretch; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: var(--ink-2); box-shadow: var(--shadow-1); max-height: 244px; }}
 .ad-slot[hidden] { display: none; }
 .ad-slot .lbl { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9px; letter-spacing: 2px; padding: 8px 5px; border-right: 1px solid var(--line); color: var(--txt-3); text-transform: uppercase; flex: none; font-weight: 600; display: flex; align-items: center; }
 .ad-slot .canvas { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; position: relative; background: var(--ink); }
