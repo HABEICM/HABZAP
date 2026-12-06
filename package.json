@@ -1,96 +1,98 @@
 {
-  "name": "habzap",
-  "productName": "HABZAP",
-  "version": "2.0.0-beta.24",
-  "description": "HABZAP — Zapret + TG WS Proxy под единым управлением. Created by HABEICM.",
-  "author": "HABEICM",
-  "license": "MIT",
-  "main": "src/main/main.js",
-  "scripts": {
-    "start": "electron .",
-    "test": "node --test --test-timeout=20000 tests/*.test.js",
-    "qa:ui": "electron tools/qa_ui.js",
-    "dist": "electron-builder --win nsis portable",
-    "dist:user": "electron-builder --win nsis portable -c.nsis.artifactName=\"HABZAP-Setup-x64.${ext}\" -c.portable.artifactName=\"HABZAP-Portable-x64.${ext}\""
-  },
-  "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
-  },
-  "allowScripts": {
-    "electron@33.4.11": true
-  },
-  "build": {
-    "appId": "com.habeicm.habzap",
-    "productName": "HABZAP",
-    "copyright": "Created by HABEICM",
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
-    "files": [
-      "src/**/*",
-      "package.json"
-    ],
-    "extraResources": [
-      {
-        "from": "resources/zapret",
-        "to": "zapret",
-        "filter": [
-          "**/*"
-        ]
-      },
-      {
-        "from": "resources/zapret-pristine",
-        "to": "zapret-pristine",
-        "filter": [
-          "**/*"
-        ]
-      },
-      {
-        "from": "resources/tgws",
-        "to": "tgws",
-        "filter": [
-          "**/*"
-        ]
-      },
-      {
-        "from": "resources/icon.ico",
-        "to": "icon.ico"
-      }
-    ],
-    "asarUnpack": [],
-    "win": {
-      "icon": "build/icon.ico",
-      "artifactName": "HABZAP-${version}-${arch}.${ext}",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "HABZAP",
-      "uninstallDisplayName": "HABZAP",
-      "artifactName": "HABZAP-Setup-x64.${ext}",
-      "deleteAppDataOnUninstall": false
-    },
-    "portable": {
-      "artifactName": "HABZAP-Portable-x64.${ext}"
-    }
-  }
+    "name":  "habzap",
+    "productName":  "HABZAP",
+    "version":  "2.0.0-beta.25",
+    "description":  "HABZAP вЂ” Zapret + TG WS Proxy РїРѕРґ РµРґРёРЅС‹Рј СѓРїСЂР°РІР»РµРЅРёРµРј. Created by HABEICM.",
+    "author":  "HABEICM",
+    "license":  "MIT",
+    "main":  "src/main/main.js",
+    "scripts":  {
+                    "start":  "electron .",
+                    "test":  "node --test --test-timeout=20000 tests/*.test.js",
+                    "qa:ui":  "electron tools/qa_ui.js",
+                    "dist":  "electron-builder --win nsis portable",
+                    "dist:user":  "electron-builder --win nsis portable -c.nsis.artifactName=\"HABZAP-Setup-x64.${ext}\" -c.portable.artifactName=\"HABZAP-Portable-x64.${ext}\""
+                },
+    "devDependencies":  {
+                            "electron":  "^33.0.0",
+                            "electron-builder":  "^25.1.8"
+                        },
+    "allowScripts":  {
+                         "electron@33.4.11":  true
+                     },
+    "build":  {
+                  "appId":  "com.habeicm.habzap",
+                  "productName":  "HABZAP",
+                  "copyright":  "Created by HABEICM",
+                  "directories":  {
+                                      "output":  "dist",
+                                      "buildResources":  "build"
+                                  },
+                  "files":  [
+                                "src/**/*",
+                                "package.json"
+                            ],
+                  "extraResources":  [
+                                         {
+                                             "from":  "resources/zapret",
+                                             "to":  "zapret",
+                                             "filter":  [
+                                                            "**/*"
+                                                        ]
+                                         },
+                                         {
+                                             "from":  "resources/zapret-pristine",
+                                             "to":  "zapret-pristine",
+                                             "filter":  [
+                                                            "**/*"
+                                                        ]
+                                         },
+                                         {
+                                             "from":  "resources/tgws",
+                                             "to":  "tgws",
+                                             "filter":  [
+                                                            "**/*"
+                                                        ]
+                                         },
+                                         {
+                                             "from":  "resources/icon.ico",
+                                             "to":  "icon.ico"
+                                         }
+                                     ],
+                  "asarUnpack":  [
+
+                                 ],
+                  "win":  {
+                              "icon":  "build/icon.ico",
+                              "artifactName":  "HABZAP-${version}-${arch}.${ext}",
+                              "target":  [
+                                             {
+                                                 "target":  "nsis",
+                                                 "arch":  [
+                                                              "x64"
+                                                          ]
+                                             },
+                                             {
+                                                 "target":  "portable",
+                                                 "arch":  [
+                                                              "x64"
+                                                          ]
+                                             }
+                                         ]
+                          },
+                  "nsis":  {
+                               "oneClick":  false,
+                               "perMachine":  false,
+                               "allowToChangeInstallationDirectory":  true,
+                               "createDesktopShortcut":  true,
+                               "createStartMenuShortcut":  true,
+                               "shortcutName":  "HABZAP",
+                               "uninstallDisplayName":  "HABZAP",
+                               "artifactName":  "HABZAP-Setup-x64.${ext}",
+                               "deleteAppDataOnUninstall":  false
+                           },
+                  "portable":  {
+                                   "artifactName":  "HABZAP-Portable-x64.${ext}"
+                               }
+              }
 }

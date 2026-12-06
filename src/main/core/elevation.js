@@ -123,7 +123,8 @@ function writeTaskScripts(zapretDir, userDataDir) {
       'Start-Process -FilePath $j.exe -ArgumentList $arg -WorkingDirectory $j.cwd -WindowStyle Hidden',
     ].join('\r\n');
     fs.writeFileSync(path.join(zapretDir, 'launch-task.ps1'), ps1, 'utf8');
-    fs.writeFileSync(path.join(zapretDir, 'launch-task.cmd'), '@echo off\r\npowershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0launch-task.ps1"', 'utf8');
+    // No CMD helper is created. Remove legacy helpers from older installations.
+    for (const legacy of ['launch-task.cmd', 'run-once.cmd']) { try { fs.unlinkSync(path.join(zapretDir, legacy)); } catch { /* absent */ } }
     void userDataDir;
     return true;
   } catch { return false; }
