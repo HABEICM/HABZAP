@@ -7,6 +7,8 @@
 // extra quotes breaks cmd.exe's own parsing. cmd.exe /c needs the batch path as ONE
 // token, so we quote the path ourselves and pass a single argument string.
 const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
 
 function psQuote(s) { return `'${String(s).replace(/'/g, "''")}'`; }
 
@@ -103,9 +105,12 @@ function removeTask() {
 }
 
 /** PS code executed inside the ELEVATED session: registers the task silently (same UAC as the launch itself). */
-function taskRegisterSnippet(taskCmdPath) {
-  return 'try { $a = New-ScheduledTaskAction -Execute ' + psQuote(taskCmdPath) +
-    "; Register-ScheduledTask -TaskName '" + TASK_NAME + "' -Action $a -RunLevel Highest -Force | Out-Null } catch { }";
+function taskRegisterSnippet(taskScriptPath, { run = true } = {}) {
+  const script = String(taskScriptPath).replace(/\\/g, '\\\\');
+  const arg = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + script + '"';
+  return '$ErrorActionPreference = "Stop"; $a = New-ScheduledTaskAction -Execute "powershell.exe" -Argument ' + psQuote(arg) +
+    "; Register-ScheduledTask -TaskName '" + TASK_NAME + "' -Action $a -RunLevel Highest -Force | Out-Null" +
+    (run ? "; Start-ScheduledTask -TaskName '" + TASK_NAME + "'" : '') + ';';
 }
 
 /** Write the task payload scripts next to the zapret directory. */

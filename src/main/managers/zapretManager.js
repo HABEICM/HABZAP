@@ -187,23 +187,15 @@ class ZapretManager {
           logger.warn('Zapret: task path error — falling back to UAC: ' + (e.message || e));
         }
       }
-      if (launch.exe) {
-        logger.info(`Zapret: hidden launch of ${path.basename(launch.exe)} (${launch.args.length} args)`);
+      if (launch.exe && !taskInstalled()) {
+        logger.info(`Zapret: first launch — registering hidden scheduled task for ${path.basename(launch.exe)}`);
         writeTaskScripts(this.dir());
-        // run via a generated .cmd: cmd-level output redirect is reliable under UAC
-        const runOnce = path.join(this.dir(), 'run-once.cmd');
-        const logDir = path.join(paths.userDataDir(), 'logs');
-        fs.mkdirSync(logDir, { recursive: true });
-        const logPath = path.join(logDir, 'winws-run.log');
-        const argStr = (launch.args || []).map((s) => (/\s/.test(s) ? '"' + s + '"' : s)).join(' ');
-        fs.writeFileSync(runOnce, '@echo off\r\ncd /d "' + launch.cwd + '"\r\n"' + launch.exe + '" ' + argStr + ' >> "' + logPath + '" 2>&1\r\n', 'utf8');
-        res = await runElevated('cmd.exe', ['/d', '/c', runOnce], { wait: false });
-        if (res.ok) {
-          // Register the no-UAC scheduled task in the same elevated session after the first successful launch.
-          try { await runElevated('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', taskRegisterSnippet(path.join(this.dir(), 'launch-task.cmd'))], { wait: false }); } catch { /* task is an optimization; launch already succeeded */ }
-        }
+        fs.writeFileSync(path.join(paths.userDataDir(), 'zapret-task.json'), JSON.stringify({ exe: launch.exe, args: launch.args, cwd: launch.cwd }), 'utf8');
+        // One-time UAC approval. The task starts winws directly through PowerShell, without a CMD window.
+        const taskScript = path.join(this.dir(), 'launch-task.ps1');
+        res = await runElevated('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', taskRegisterSnippet(taskScript, { run: true })], { wait: false });
         hidden = res.ok;
-      } else {
+      } else if (!launch.exe) {
         logger.warn(`Zapret: cannot parse ${file} (${launch.error}); falling back to .bat`);
       }
     } catch (e) {
