@@ -187,8 +187,13 @@ test('ad banner selection by priority, order and schedule', () => {
     { id: 'expired', priority: 9, order: 0, active: true, endsAt: new Date(Date.now() - 86400000).toISOString() },
   ];
   assert.equal(m.pickBanner().id, 'hi-b'); // higher order first within priority
-  assert.equal(m.pickBanner().id, 'hi-a');
-  assert.equal(m.pickBanner().id, 'hi-b'); // rotation wraps
+  assert.equal(m.pickBanner().id, 'hi-b'); // STATIC by default: the shown banner never changes on its own
+  assert.equal(m.pickBanner().id, 'hi-b');
+  assert.equal(m.pickBanner(undefined, { advance: true }).id, 'hi-b'); // explicit rotation starts from the current banner
+  assert.equal(m.pickBanner(undefined, { advance: true }).id, 'hi-a');
+  assert.equal(m.pickBanner(undefined, { advance: true }).id, 'hi-b'); // rotation wraps
+  assert.equal(m.pickBanner().id, 'hi-a'); // and stays put without an explicit advance…
+  assert.equal(m.pickBanner().id, 'hi-a'); // …on every subsequent call
   m.banners = [{ id: 'x', active: false }];
   assert.equal(m.pickBanner().id, 'fallback');
 });

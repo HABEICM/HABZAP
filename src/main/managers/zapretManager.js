@@ -197,7 +197,11 @@ class ZapretManager {
         const logPath = path.join(logDir, 'winws-run.log');
         const argStr = (launch.args || []).map((s) => (/\s/.test(s) ? '"' + s + '"' : s)).join(' ');
         fs.writeFileSync(runOnce, '@echo off\r\ncd /d "' + launch.cwd + '"\r\n"' + launch.exe + '" ' + argStr + ' >> "' + logPath + '" 2>&1\r\n', 'utf8');
-        res = await runHiddenElevated(runOnce, [], { cwd: launch.cwd, after: taskRegisterSnippet(path.join(this.dir(), 'launch-task.cmd')) });
+        res = await runElevated('cmd.exe', ['/d', '/c', runOnce], { wait: false });
+        if (res.ok) {
+          // Register the no-UAC scheduled task in the same elevated session after the first successful launch.
+          try { await runElevated('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', taskRegisterSnippet(path.join(this.dir(), 'launch-task.cmd'))], { wait: false }); } catch { /* task is an optimization; launch already succeeded */ }
+        }
         hidden = res.ok;
       } else {
         logger.warn(`Zapret: cannot parse ${file} (${launch.error}); falling back to .bat`);

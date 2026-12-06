@@ -119,11 +119,11 @@
    so it never covers controls. Fixed-height row; page scrolls above it. ---------- */
 .ad-slot { flex: none; align-self: center; width: fit-content; max-width: calc(100% - 32px); margin: 0 auto 12px; border-radius: 12px; overflow: hidden; border: none; background: transparent; box-shadow: none; position: relative; }
 .ad-slot[hidden] { display: none; }
-.ad-slot .canvas { display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; max-width: 100%; }
+.ad-slot .canvas { display: block; inline-size: fit-content; max-inline-size: 100%; margin-inline: auto; cursor: pointer; position: relative; }
 .ad-slot .canvas img, .ad-slot .canvas video { display: block; max-width: 100%; max-height: 200px; width: auto; height: auto; object-fit: contain; }
 .ad-slot .canvas video { min-width: 320px; }
 .ad-slot .canvas .ad-tag { position: absolute; right: 6px; bottom: 5px; font-size: 8px; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(232,237,242,.72); background: rgba(11,15,20,.55); padding: 2px 7px; border-radius: 6px; pointer-events: none; z-index: 3; backdrop-filter: blur(3px); }
-.ad-slot .canvas .aderr { padding: 16px 20px; color: var(--txt-3); font-size: 12.5px; }
+.ad-slot .canvas .aderr { display: none; }
 .ad-slot .canvas.empty::after { content: "Рекламное место"; font-size: 10.5px; letter-spacing: 2px; color: var(--txt-3); text-transform: uppercase; }
 @keyframes ad-in { from { opacity: 0; transform: scale(.97); } }
 

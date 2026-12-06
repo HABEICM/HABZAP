@@ -77,8 +77,9 @@ async function busy(btn, fn) {
 
 function renderAdInto(canvas, ad) {
   if (!canvas) return;
-  canvas.classList.toggle('empty', !ad || !ad.local);
-  if (!ad || !ad.local) { canvas.innerHTML = ''; return; }
+  canvas.classList.remove('empty');
+  canvas.querySelectorAll('.aderr, .ad-tag').forEach((n) => n.remove());
+  if (!ad || !ad.local) { canvas.innerHTML = ''; canvas.classList.add('empty'); return; }
   const src = 'file:///' + String(ad.local).replace(/\\/g, '/').replace(/^\/+/, '');
   const isVideo = ad.format === 'mp4' || ad.format === 'webm';
   const old = canvas.querySelector('img, video');
@@ -92,7 +93,9 @@ function renderAdInto(canvas, ad) {
   // graceful degradation: broken media → inline notice
   node.addEventListener('error', () => {
     node.remove();
-    if (!canvas.querySelector('.aderr')) canvas.appendChild(el('div', { class: 'aderr' }, 'Рекламный материал временно недоступен'));
+    canvas.innerHTML = '';
+    canvas.classList.add('empty');
+    if (slot) slot.hidden = true;
   });
   // cross-fade: new layer fades in above the old one; old removed after the transition
   node.addEventListener('load', () => { requestAnimationFrame(() => node.classList.add('on')); });
