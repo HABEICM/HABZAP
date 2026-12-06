@@ -62,9 +62,10 @@ function runHiddenElevated(program, args, { cwd, after } = {}) {
     const arr = (args || []).map((a) => psQuote(String(a)));
     const argList = arr.length ? '@(' + arr.join(',') + ')' : '@()';
     const prelude = after ? after + '; ' : '';
-    const startPart = cwd
-      ? 'Start-Process -FilePath ' + psQuote(program) + ' -ArgumentList ' + argList + ' -WorkingDirectory ' + psQuote(cwd) + ' -WindowStyle Hidden'
-      : 'Start-Process -FilePath ' + psQuote(program) + ' -ArgumentList ' + argList + ' -WindowStyle Hidden';
+    const logFile = (require('../core/paths').logsDir ? require('../core/paths').logsDir() : null) || (require('os').homedir() + '/AppData/Roaming/HABZAP/logs');
+    const errLog = logFile + '\\winws-launch-err.log';
+    const outLog = logFile + '\\winws-launch-out.log';
+    const startPart = (cwd ? 'Start-Process -FilePath ' + psQuote(program) + ' -ArgumentList ' + argList + ' -WorkingDirectory ' + psQuote(cwd) : 'Start-Process -FilePath ' + psQuote(program) + ' -ArgumentList ' + argList) + ' -WindowStyle Hidden -RedirectStandardError ' + psQuote(errLog) + ' -RedirectStandardOutput ' + psQuote(outLog);
     const inner = after ? '& { ' + prelude + startPart + ' }' : startPart;
     const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', inner], { windowsHide: true });
     let out = '';

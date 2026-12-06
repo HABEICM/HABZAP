@@ -82,6 +82,9 @@ function renderAdInto(canvas, ad) {
   const src = 'file:///' + String(ad.local).replace(/\\/g, '/').replace(/^\/+/, '');
   const isVideo = ad.format === 'mp4' || ad.format === 'webm';
   const old = canvas.querySelector('img, video');
+  const slot = canvas.closest('.ad-slot');
+  // freeze the slot height during the cross-fade so a different banner ratio does not jerk the layout
+  if (slot && old) { slot.style.height = old.getBoundingClientRect().height + 'px'; }
   const node = isVideo
     ? el('video', { src, controls: '', muted: '', loop: '', playsinline: '', autoplay: '' })
     : el('img', { src, alt: 'Реклама', draggable: 'false' });
@@ -96,7 +99,7 @@ function renderAdInto(canvas, ad) {
   if (isVideo) node.addEventListener('loadeddata', () => requestAnimationFrame(() => node.classList.add('on')));
   canvas.appendChild(node);
   canvas.appendChild(el('span', { class: 'ad-tag', text: 'Реклама' }));
-  if (old) setTimeout(() => { try { old.remove(); } catch { /* gone */ } }, 600);
+  if (old) setTimeout(() => { try { old.remove(); if (slot) slot.style.height = ''; } catch { /* gone */ } }, 650);
   if (String(ad.id).startsWith('srv')) habzap.adPing(ad.id, 'impression');
   canvas.onclick = () => {
     if (String(ad.id).startsWith('srv')) habzap.adPing(ad.id, 'click');

@@ -426,13 +426,15 @@ class ZapretManager {
 
   /** Last meaningful line from the distribution's own log, if it writes one. */
   _lastWinwsError() {
-    for (const name of ['winws.log', 'zapret.log']) {
-      try {
-        const lines = fs.readFileSync(path.join(this.dir(), 'bin', name), 'utf8').split(/\r?\n/).filter(Boolean);
-        return lines.length ? lines[lines.length - 1].slice(0, 300) : null;
-      } catch { /* no such log */ }
-    }
-    return null;
+    try {
+      const logsDir = path.join(paths.userDataDir(), '..', 'HABZAP', 'logs');
+      const errLog = path.join(logsDir, 'winws-launch-err.log');
+      const lines = [];
+      for (const f of [errLog, path.join(this.dir(), 'bin', 'winws2.log'), path.join(this.dir(), 'bin', 'winws.log')]) {
+        try { if (fs.existsSync(f)) lines.push(...fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean).slice(-3)); } catch { /* ignore */ }
+      }
+      return lines.filter(Boolean).pop() || '';
+    } catch { return ''; }
   }
 
   onStatus(fn) { this.listeners.add(fn); }
