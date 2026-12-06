@@ -117,6 +117,7 @@ Pages.support = {
           await this.rpc('sp_upload', { p_install_id: this._installId, p_ticket_id: tid, p_name: attach.name, p_fmt: (attach.name.split('.').pop() || 'png').toLowerCase(), p_b64: b64 });
         }
         toast('Обращение отправлено — ответ придёт здесь', 'ok');
+        this._app.closeModal();
         this.openTicket(tid, r.number);
       });
     });

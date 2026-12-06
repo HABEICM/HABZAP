@@ -1,7 +1,7 @@
 {
   "name": "habzap",
   "productName": "HABZAP",
-  "version": "2.0.0-beta.9",
+  "version": "2.0.0-beta.11",
   "description": "HABZAP — Zapret + TG WS Proxy под единым управлением. Created by HABEICM.",
   "author": "HABEICM",
   "license": "MIT",
@@ -33,18 +33,49 @@
       "package.json"
     ],
     "extraResources": [
-      { "from": "resources/zapret", "to": "zapret", "filter": ["**/*"] },
-      { "from": "resources/zapret-pristine", "to": "zapret-pristine", "filter": ["**/*"] },
-      { "from": "resources/tgws", "to": "tgws", "filter": ["**/*"] },
-      { "from": "resources/icon.ico", "to": "icon.ico" }
+      {
+        "from": "resources/zapret",
+        "to": "zapret",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "resources/zapret-pristine",
+        "to": "zapret-pristine",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "resources/tgws",
+        "to": "tgws",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "resources/icon.ico",
+        "to": "icon.ico"
+      }
     ],
     "asarUnpack": [],
     "win": {
       "icon": "build/icon.ico",
       "artifactName": "HABZAP-${version}-${arch}.${ext}",
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {

@@ -335,6 +335,10 @@ function registerIpc() {
   ipcMain.handle('zapret:list', () => zapret.listStrategies());
   ipcMain.handle('zapret:start', async (e, strategy) => {
     if (strategy !== undefined && strategy !== null && !validStrategy(strategy)) return { ok: false, error: 'Некорректное имя стратегии' };
+    // explicit strategy switch while running: restart so the choice takes effect
+    if (strategy && zapret.running && zapret.activeStrategy && zapret.activeStrategy !== strategy) {
+      await zapret.stop();
+    }
     const res = await zapret.start(strategy);
     telemetryEvent(res && res.ok ? 'zapret.start' : 'zapret.error', 'zapret', res && res.ok ? 'info' : 'error', res && res.ok ? ('Стратегия: ' + strategy) : ((res && res.error) || 'неизвестная ошибка'));
     if (res.ok) settings.set({ lastStrategy: res.strategy, restoreComponents: { ...settings.get('restoreComponents'), zapret: true } });

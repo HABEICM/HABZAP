@@ -76,7 +76,7 @@ const header = (active) => `
     ${NAV.map(([u, t]) => `<a href="/HABZAP${u === '/' ? '/' : u}"${u === active ? ' class="on"' : ''}>${t}</a>`).join('\n    ')}
   </nav>
   <div class="head-cta">
-    <a class="btn btn-primary btn-sm" href="https://github.com/HABEICM/HABZAP/releases/latest">${icon('play')} Скачать</a>
+    <a class="btn btn-primary btn-sm" href="https://github.com/HABEICM/HABZAP/releases/latest/download/HABZAP-Setup-x64.exe" data-direct-dl>${icon('play')} Скачать</a>
     <button class="burger" id="burger" aria-label="Меню">☰</button>
   </div>
 </div></header>`;
@@ -124,6 +124,21 @@ ${header(p.path)}
 ${p.body}
 </main>
 ${footer()}
+<!-- data-direct-dl resolver -->
+<script>
+(function () {
+  var links = document.querySelectorAll('a[data-direct-dl]');
+  if (!links.length) return;
+  links.forEach(function (a) { a.setAttribute('download', ''); });
+  fetch('https://api.github.com/repos/HABEICM/HABZAP/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel || !rel.assets) return;
+      var setup = rel.assets.find(function (a) { return a.name === 'HABZAP-Setup-x64.exe'; });
+      if (setup) links.forEach(function (a) { a.href = setup.browser_download_url; });
+    }).catch(function () { });
+})();
+</script>
 </body>
 </html>`;
   const file = p.path === '/' ? 'index.html' : p.path.replace(/^\//, '');
@@ -161,7 +176,7 @@ page({
       <h1>Zapret и Telegram Proxy — <b>одной кнопкой</b></h1>
       <p class="lead">HABZAP объединяет <b>Zapret</b> (обход замедлений Discord и YouTube) и <b>TG WS Proxy</b> (ускорение Telegram Desktop) в одном красивом приложении. Выберите стратегию, нажмите «Запустить всё» — и пользуйтесь.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="https://github.com/HABEICM/HABZAP/releases/latest">${icon('play')} Скачать HABZAP</a>
+        <a class="btn btn-primary" href="https://github.com/HABEICM/HABZAP/releases/latest/download/HABZAP-Setup-x64.exe" data-direct-dl>${icon('play')} Скачать HABZAP</a>
         <a class="btn btn-ghost" href="https://github.com/HABEICM/HABZAP">${icon('github')} Исходный код на GitHub</a>
       </div>
       <div class="hero-note">

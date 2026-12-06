@@ -40,7 +40,7 @@
     <a href="/HABZAP/versions.html">Версии</a>
   </nav>
   <div class="head-cta">
-    <a class="btn btn-primary btn-sm" href="https://github.com/HABEICM/HABZAP/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5z"/></svg> Скачать</a>
+    <a class="btn btn-primary btn-sm" href="https://github.com/HABEICM/HABZAP/releases/latest/download/HABZAP-Setup-x64.exe" data-direct-dl><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5v13l11-6.5z"/></svg> Скачать</a>
     <button class="burger" id="burger" aria-label="Меню">☰</button>
   </div>
 </div></header>
@@ -104,5 +104,20 @@
   </div>
 </div></footer>
 <script src="/HABZAP/assets/js/site.js" defer></script>
+<!-- data-direct-dl resolver -->
+<script>
+(function () {
+  var links = document.querySelectorAll('a[data-direct-dl]');
+  if (!links.length) return;
+  links.forEach(function (a) { a.setAttribute('download', ''); });
+  fetch('https://api.github.com/repos/HABEICM/HABZAP/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      if (!rel || !rel.assets) return;
+      var setup = rel.assets.find(function (a) { return a.name === 'HABZAP-Setup-x64.exe'; });
+      if (setup) links.forEach(function (a) { a.href = setup.browser_download_url; });
+    }).catch(function () { });
+})();
+</script>
 </body>
 </html>

@@ -40,8 +40,21 @@ Pages.home = {
     if (!sel) return;
     const list = await habzap.zapretList();
     for (const s of list) sel.appendChild(el('option', { value: s.file, text: s.title }));
-    const cur = app.status && app.status.zapret && app.status.zapret.strategy;
-    sel.value = cur || app.settings.lastStrategy || 'general.bat';
+    const chosen = app.settings.lastStrategy;
+    const running = app.status && app.status.zapret && app.status.zapret.strategy;
+    sel.value = chosen || running || 'general.bat';
+    if (!app.settings.lastStrategy && chosen !== undefined) { /* first run: keep default */ }
+    sel.onchange = async () => {
+      await habzap.settingsSet({ lastStrategy: sel.value });
+      toast('Стратегия сохранена: ' + sel.value.replace(/\.bat$/i, ''), 'ok');
+      const st = app.status;
+      if (st && st.zapret && st.zapret.running) {
+        toast('Применение — перезапуск Zapret…', 'info');
+        const r = await habzap.zapretRestart();
+        if (r && r.ok) toast('Стратегия применена: ' + sel.value.replace(/\.bat$/i, ''), 'ok');
+        else toast('Не удалось перезапустить: ' + ((r && r.error) || 'ошибка'), 'err', 6000);
+      }
+    };
   },
 
   stat(k, id) { return el('div', { class: 'stat' }, el('div', { class: 'k', text: k }), el('div', { class: 'v', id, text: '—' })); },
@@ -125,8 +138,7 @@ Pages.home = {
     set('h-uptime', running && zs.startedAt ? fmtUptime(Date.now() - zs.startedAt) : '—', running);
     set('h-last', fmtTime(app.lastRunAt), false);
     // keep the home strategy picker in sync with what is actually running
-    const sel = document.getElementById('home-strategy');
-    if (sel && running && zs.strategy && sel.value !== zs.strategy) sel.value = zs.strategy;
+    // the select shows the CHOSEN strategy — the RUNNING one is displayed in the stat above
 
     const rows = [
       ['zapret', running, running ? (zs.strategy || '') : zs.external ? 'вне HABZAP' : 'остановлен', running ? badge('Работает', 'ok') : zs.external ? badge('Вне HABZAP', 'info') : badge('Остановлен', '')],
