@@ -73,7 +73,7 @@ test('zapret game filter roundtrip (original service.bat format)', () => {
   assert.equal(z.setGameFilter('bogus').ok, false);
 });
 
-test('zapret ipset semantics mirror original service.bat', () => {
+test('zapret ipset semantics mirror original service.bat', async () => {
   const dir = path.join(tmpDir(), 'zapret-ipset'); const z = freshZapret(dir);
   fs.mkdirSync(path.join(dir, 'lists'), { recursive: true });
   assert.equal(z.getIpsetStatus(), 'none');
@@ -81,9 +81,10 @@ test('zapret ipset semantics mirror original service.bat', () => {
   assert.equal(z.getIpsetStatus(), 'any');
   fs.writeFileSync(path.join(dir, 'lists', 'ipset-all.txt'), '1.2.3.0/24\n', 'utf8');
   assert.equal(z.getIpsetStatus(), 'loaded');
-  assert.ok(z.setIpsetStatus('none').ok); assert.equal(z.getIpsetStatus(), 'none');
-  assert.ok(z.setIpsetStatus('loaded').ok); assert.equal(z.getIpsetStatus(), 'loaded');
-  assert.equal(z.setIpsetStatus('weird').ok, false);
+  assert.ok((await z.setIpsetStatus('none')).ok); assert.equal(z.getIpsetStatus(), 'none');
+  // 'loaded' restores from the one-time backup (real list) without downloading
+  assert.ok((await z.setIpsetStatus('loaded')).ok); assert.equal(z.getIpsetStatus(), 'loaded');
+  assert.equal((await z.setIpsetStatus('weird')).ok, false);
 });
 
 test('zapret strategy listing and honest descriptions', () => {

@@ -56,6 +56,12 @@
     <p style="color:var(--txt2);font-size:13.5px;margin:6px 0"># Changelog HABZAP</p>
 <p style="color:var(--txt2);font-size:13.5px;margin:6px 0">Created by HABEICM.</p>
 </section>
+<section class="panel card" style="margin-bottom:16px"><h2 style="font-family:var(--fd);font-size:19px;font-weight:700;margin-bottom:10px">[2.0.0-beta.8] — 2026-12-06</h2>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Исправлен «Failed to fetch» в поддержке</b>: все запросы поддержки теперь идут через main-процесс (CSP рендерера запрещал прямую сеть). Загрузка/создание/переписка работают.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Game Filter и IPSet применяются мгновенно</b>: кнопка подсвечивается сразу, показывает «Применение…», Zapret перезапускается, состояние подтверждается свежим статусом. Раньше интерфейс показывал устаревший кэш статуса.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">IPSet «loaded»</b>: восстанавливает разово сохранённый оригинал или скачивает официальный список (как service.bat «Update IPSet List»); бэкап дистрибутива больше не затирается.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px">Устранено зависание кнопки в «Применении» при ошибке (try/finally).</li>
+</section>
 <section class="panel card" style="margin-bottom:16px"><h2 style="font-family:var(--fd);font-size:19px;font-weight:700;margin-bottom:10px">[2.0.0-beta.7] — 2026-12-06</h2>
 <li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Исправлен краш запуска</b>: осиротевшие вызовы telemetryHello в main.js (ReferenceError) — приложение не стартовало после рефакторинга телеметрии.</li>
 <li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Исправлена компоновка</b>: блок HAB-ID перемещён внутрь сайдбара (был третьей flex-колонкой).</li>

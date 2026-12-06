@@ -70,7 +70,8 @@ this.refresh(app); } }, 'Восстановить стандартные нас�
 
   async refresh(app) {
     const list = await habzap.zapretList();
-    const st = app.status || await habzap.fullStatus();
+    const st = await habzap.fullStatus();
+    app.status = st;
     const select = document.getElementById('zp-select');
     if (select) { for (const s of list) select.appendChild(el('option', { value: s.file, text: s.title })); select.value = this.selected; }
     this.badge(st);
@@ -89,8 +90,32 @@ this.refresh(app); } }, 'Восстановить стандартные нас�
           el('div', { class: 'acts' }, run, pick)));
       });
     }
-    this.seg('zp-gf', ['disabled', 'tcp', 'udp', 'all'], { disabled: 'Выкл', tcp: 'TCP', udp: 'UDP', all: 'TCP + UDP' }, st.zapret.gameFilter.mode, async (m) => { const r = await habzap.gameFilterSet(m); toast(r.ok ? `Game Filter: ${m}` : r.error, r.ok ? 'ok' : 'err'); if (r.ok) app.rerender(); });
-    this.seg('zp-ipset', ['none', 'loaded', 'any'], { none: 'none', loaded: 'loaded', any: 'any' }, st.zapret.ipset, async (m) => { const r = await habzap.ipsetSet(m); toast(r.ok ? `IPSet: ${m}` : r.error, r.ok ? 'ok' : 'err'); if (r.ok) app.rerender(); });
+    this.segApply('zp-gf', ['disabled', 'tcp', 'udp', 'all'], { disabled: 'Выкл', tcp: 'TCP', udp: 'UDP', all: 'TCP + UDP' }, st.zapret.gameFilter.mode, async (m, done) => {
+      const wasRunning = st.zapret.running;
+      const r = await habzap.gameFilterSet(m);
+      if (!r || !r.ok) { toast(r && r.error || 'Не удалось применить', 'err'); done(false); return; }
+      if (wasRunning) {
+        toast('Применение — перезапуск Zapret…', 'info');
+        const rs = await habzap.zapretRestart();
+        if (!rs || !rs.ok) { toast('Не удалось перезапустить: ' + ((rs && rs.error) || 'ошибка'), 'err', 6000); done(false, st.zapret.gameFilter.mode); return; }
+        toast('Game Filter применён: ' + m, 'ok');
+      } else toast('Game Filter сохранён: ' + m, 'ok');
+      const fresh = await habzap.fullStatus(); app.status = fresh;
+      done(true, fresh.zapret.gameFilter.mode);
+    });
+    this.segApply('zp-ipset', ['none', 'loaded', 'any'], { none: 'none', loaded: 'loaded', any: 'any' }, st.zapret.ipset, async (m, done) => {
+      const wasRunning = st.zapret.running;
+      const r = await habzap.ipsetSet(m);
+      if (!r || !r.ok) { toast(r && r.error || 'Не удалось применить', 'err'); done(false); return; }
+      if (wasRunning) {
+        toast('Применение — перезапуск Zapret…', 'info');
+        const rs = await habzap.zapretRestart();
+        if (!rs || !rs.ok) { toast('Не удалось перезапустить: ' + ((rs && rs.error) || 'ошибка'), 'err', 6000); done(false, st.zapret.ipset); return; }
+        toast('IPSet применён: ' + m, 'ok');
+      } else toast('IPSet сохранён: ' + m, 'ok');
+      const fresh = await habzap.fullStatus(); app.status = fresh;
+      done(true, fresh.zapret.ipset);
+    });
   },
 
   badge(st) {
@@ -102,7 +127,26 @@ this.refresh(app); } }, 'Восстановить стандартные нас�
   seg(id, modes, labels, current, onPick) {
     const box = document.getElementById(id); if (!box) return;
     box.innerHTML = '';
-    for (const m of modes) box.appendChild(el('button', { class: m === current ? 'active' : '', onclick: () => onPick(m), text: labels[m] }));
+    for (const m of modes) box.appendChild(el('button', { class: m === current ? 'active' : '', onclick: () => onPick(m), text: labels[m] || m }));
+  },
+
+  /** Segmented control with instant optimistic highlight + applying state + server confirmation. */
+  segApply(id, modes, labels, current, onPick) {
+    const box = document.getElementById(id); if (!box) return;
+    box.innerHTML = '';
+    let busyMode = null;
+    const paint = (activeMode, state) => {
+      box.innerHTML = '';
+      for (const m of modes) {
+        const b = el('button', { text: labels[m] || m });
+        if (state === 'applying' && m === activeMode) { b.className = 'applying'; b.disabled = true; b.title = 'Применение…'; }
+        else if (state === 'error' && m === activeMode) { b.className = 'failed'; b.title = 'Ошибка — попробуйте ещё раз'; }
+        else b.className = m === activeMode ? 'active' : '';
+        b.addEventListener('click', () => { if (busyMode) return; busyMode = m; paint(m, 'applying'); try { onPick(m, (ok, finalMode) => { busyMode = null; paint(ok ? (finalMode || m) : current, ok ? 'done' : 'error'); }); } catch (e) { busyMode = null; paint(current, 'error'); toast('Ошибка: ' + (e.message || e), 'err'); } });
+        box.appendChild(b);
+      }
+    };
+    paint(current, 'idle');
   },
 
   update(app, st) { this.badge(st); },

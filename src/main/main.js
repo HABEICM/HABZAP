@@ -314,6 +314,24 @@ function registerIpc() {
 
   ipcMain.handle('status:full', () => fullStatus());
 
+  const pushStatus = async () => { try { broadcast('components:status', await fullStatus()); } catch { /* ignore */ } };
+  // Support center RPCs — executed in MAIN (renderer network is disabled by CSP).
+  const SUPPORT_FNS = new Set([
+    'sp_ticket_create', 'sp_ticket_list_user', 'sp_ticket_thread_user', 'sp_ticket_reply_user',
+    'sp_ticket_confirm', 'sp_ticket_reopen', 'sp_upload',
+  ]);
+  ipcMain.handle('support:rpc', async (e, fn, body) => {
+    try {
+      if (typeof fn !== 'string' || !SUPPORT_FNS.has(fn)) return { error: 'RPC запрещён: ' + String(fn).slice(0, 40) };
+      const r = await net.postJson(backend.rpc(fn), body || {}, 15000, backend.headers());
+      if (r.ok) return r.json;
+      const msg = (r.json && (r.json.message || r.json.error || r.json.hint)) || ('HTTP ' + r.status);
+      return { error: msg, status: r.status };
+    } catch (err) {
+      return { error: 'Нет соединения с сервером поддержки — проверьте интернет', detail: String(err && err.message || err).slice(0, 120) };
+    }
+  });
+
   ipcMain.handle('zapret:list', () => zapret.listStrategies());
   ipcMain.handle('zapret:start', async (e, strategy) => {
     if (strategy !== undefined && strategy !== null && !validStrategy(strategy)) return { ok: false, error: 'Некорректное имя стратегии' };
@@ -341,9 +359,9 @@ function registerIpc() {
     return res;
   });
   ipcMain.handle('zapret:gameFilter:get', () => zapret.getGameFilter());
-  ipcMain.handle('zapret:gameFilter:set', (e, mode) => zapret.setGameFilter(String(mode)));
+  ipcMain.handle('zapret:gameFilter:set', async (e, mode) => { const r = zapret.setGameFilter(String(mode)); if (r && r.ok) pushStatus(); return r; });
   ipcMain.handle('zapret:ipset:get', () => zapret.getIpsetStatus());
-  ipcMain.handle('zapret:ipset:set', (e, mode) => zapret.setIpsetStatus(String(mode)));
+  ipcMain.handle('zapret:ipset:set', async (e, mode) => { const r = zapret.setIpsetStatus(String(mode)); if (r && r.ok) pushStatus(); return r; });
   ipcMain.handle('zapret:restore', () => zapret.restoreDefaults());
 
   ipcMain.handle('tester:past', () => strategyTester.listPastResults());
@@ -417,6 +435,7 @@ function registerIpc() {
   // telemetry: anonymous install registration + central event queue (offline-safe).
   // The dedicated "Анонимная статистика" setting (telemetry) gates everything; default ON.
   const backend = require('./core/backend');
+  const net = require('./core/net');
   const telemetry = require('./core/telemetry');
 
   function telemetryEvent(type, component, level, message) {

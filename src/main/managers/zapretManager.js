@@ -321,6 +321,22 @@ class ZapretManager {
   }
 
   /** IPSet filter status from ipset-all.txt semantics of the original project. */
+    /** Official ipset-service list (the same URL service.bat uses). */
+  async _fetchIpsetList() {
+    const res = await new Promise((resolve, reject) => {
+      const req = require('https').get('https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/refs/heads/main/.service/ipset-service.txt', { headers: { 'User-Agent': 'HABZAP' }, timeout: 30000 }, (r) => {
+        if (r.statusCode !== 200) { r.resume(); reject(new Error('HTTP ' + r.statusCode)); return; }
+        const chunks = [];
+        r.on('data', (d) => chunks.push(d));
+        r.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      });
+      req.on('timeout', () => { req.destroy(); reject(new Error('таймаут')); });
+      req.on('error', reject);
+    });
+    if (!res || res.trim().length < 50) throw new Error('пустой ответ');
+    return res;
+  }
+
   getIpsetStatus() {
     const file = path.join(this.dir(), 'lists', 'ipset-all.txt');
     if (!fs.existsSync(file)) return 'none';
@@ -331,30 +347,46 @@ class ZapretManager {
   }
 
   /** Swap the ipset list keeping a backup (mirrors service.bat IPSet Filter semantics). */
-  setIpsetStatus(mode) {
+  async setIpsetStatus(mode) {
     const dir = path.join(this.dir(), 'lists');
     const file = path.join(dir, 'ipset-all.txt');
     const backup = path.join(dir, 'ipset-all.txt.habzap-backup');
     try {
       fs.mkdirSync(dir, { recursive: true });
+      // distribution backup is created exactly once and never overwritten by runtime states
+      if (!fs.existsSync(backup) && fs.existsSync(file)) {
+        const cur = fs.readFileSync(file, 'utf8');
+        if (!cur.includes('203.0.113.113/32') && cur.trim().length > 0) fs.copyFileSync(file, backup);
+      }
       if (mode === 'any') {
-        if (fs.existsSync(file)) fs.copyFileSync(file, backup);
         fs.writeFileSync(file, '', 'utf8');
       } else if (mode === 'none') {
-        if (fs.existsSync(file)) fs.copyFileSync(file, backup);
         fs.writeFileSync(file, '203.0.113.113/32\r\n', 'utf8');
       } else if (mode === 'loaded') {
-        if (fs.existsSync(backup)) fs.copyFileSync(backup, file);
+        const hasRealBackup = fs.existsSync(backup) && !fs.readFileSync(backup, 'utf8').includes('203.0.113.113/32') && fs.readFileSync(backup, 'utf8').trim().length > 0;
+        if (hasRealBackup) {
+          fs.copyFileSync(backup, file);
+        } else {
+          // fetch the official list (the same source service.bat uses for "Update IPSet List")
+          try {
+            const list = await this._fetchIpsetList();
+            fs.writeFileSync(file, list, 'utf8');
+            logger.info('Zapret: ipset list downloaded (' + Math.round(list.length / 1024) + ' KB)');
+          } catch (err) {
+            return { ok: false, error: 'Не удалось скачать IPSet-список: ' + (err.message || err) + '. Проверьте интернет или выберите none/any.' };
+          }
+        }
       } else {
         return { ok: false, error: 'Некорректный режим' };
       }
       this._notify();
+      logger.info('Zapret: ipset filter -> ' + mode);
       return { ok: true, ipset: this.getIpsetStatus() };
     } catch (e) {
-      return { ok: false, error: String(e) };
+      logger.error('Zapret: ipset set failed — ' + (e.message || e));
+      return { ok: false, error: 'Ошибка записи списка: ' + (e.message || e) };
     }
   }
-
   /** Restore the distribution's original ipset list from the pristine copy kept in
    * resources/zapret-pristine (created at build time). User settings are untouched. */
   restoreDefaults() {

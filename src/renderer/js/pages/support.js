@@ -1,24 +1,22 @@
 'use strict';
-// HABZAP Support Center page. Created by HABEICM.
+// HABZAP Support Center. All network calls go through IPC (main process) — the renderer has no direct network access.
 window.Pages = window.Pages || {};
 
-const SP_SUPA = 'https://hhqoebmchqmmjkwbvfsb.supabase.co';
-const SP_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhocW9lYm1jaHFtbWprd2J2ZnNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTU2OTQsImV4cCI6MjExMjA3MTY5NH0.yaovzxSdZ8PEejsQA3G585saHbOy_E9XhoPNLi9ZJMY';
-const SP_CATS = [['zapret', 'Не запускается Zapret'], ['tgproxy', 'Не работает Telegram Proxy'], ['update', 'Проблема с обновлением'], ['app_error', 'Ошибка приложения'], ['profiles', 'Игровые профили'], ['suggestion', 'Предложение по улучшению'], ['other', 'Другое']];
+const SP_CATS = [['zapret', 'Не запускается Zapret'], ['tgproxy', 'Не работает Telegram Proxy'], ['update', 'Проблема с обновлением'], ['app_error', 'Ошибка приложения'], ['profiles', 'Проблема с игровыми профилями'], ['suggestion', 'Предложение по улучшению'], ['other', 'Другое']];
 const SP_STATUS = { new: 'Новое', queued: 'В очереди', in_progress: 'В работе', waiting_user: 'Ждёт ответа', resolved: 'Решено', rejected: 'Отклонено', archived: 'Архив' };
 
 Pages.support = {
   _installId: null,
   _habId: null,
   _tickets: [],
-  _view: null, // {id, number, ...} when reading a thread
+  _view: null,
+  _timer: null,
 
   async rpc(fn, body) {
-    const r = await fetch(`${SP_SUPA}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SP_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
-    const txt = await r.text();
-    let j = null; try { j = JSON.parse(txt); } catch {}
-    if (r.status !== 200) { const m = (j && j.message) || 'HTTP ' + r.status; throw new Error(m); }
-    return j;
+    const r = await habzap.supportRpc(fn, body || {});
+    if (!r) throw new Error('Сервер не ответил — проверьте интернет');
+    if (r.error) throw new Error(r.error);
+    return r;
   },
 
   render(page, app) {
@@ -27,23 +25,23 @@ Pages.support = {
     this._installId = (app.settings && app.settings.installId) || null;
     this._habId = (app.settings && app.settings.habId) || null;
 
-    const head = el('div', { class: 'head' },
+    const copyBtn = el('button', { class: 'btn btn-sm btn-ghost' }, icon('edit'), 'Копировать ID');
+    copyBtn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(this._habId || ''); toast('ID скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'err'); } });
+    const ghLink = (() => { const gh = el('a', { class: 'btn btn-ghost btn-sm', href: 'https://github.com/HABEICM/HABZAP', target: '_blank' }, icon('github'), 'GitHub HABZAP'); return gh; })();
+
+    page.appendChild(el('div', { class: 'head' },
       el('div', {},
         el('div', { class: 't-display', text: 'Центр поддержки' }),
         el('div', { class: 'sub', text: 'Опишите проблему — ответ придёт сюда же. Обычно отвечаю в течение суток.' }),
         el('div', { class: 'row', style: 'gap:10px;margin-top:12px' },
           el('span', { class: 'ver' }, 'Мой ID: ' + (this._habId || 'HAB-????')),
-          (() => { const b = el('button', { class: 'btn btn-sm btn-ghost' }, icon('edit'), 'Копировать ID'); b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(this._habId || ''); toast('ID скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'err'); } }); return b; })())),
-      (() => { const gh = el('a', { class: 'btn btn-ghost btn-sm', href: 'https://github.com/HABEICM/HABZAP', target: '_blank' }, icon('github'), 'GitHub HABZAP'); return gh; })());
-    page.appendChild(head);
+          copyBtn)),
+      ghLink));
 
     page.appendChild(el('section', { class: 'panel card', id: 'sp-root' }));
     this.showList();
-    this._timer = setInterval(() => { if (this._view) this.openTicket(this._view.id, this._view.number, true); }, 20000);
-    // stop timer when leaving the page
-    new MutationObserver(() => {
-      if (!document.getElementById('sp-root')) { clearInterval(this._timer); this._timer = null; }
-    }).observe(page, { childList: true });
+    if (this._timer) clearInterval(this._timer);
+    this._timer = setInterval(() => { if (this._view) this.openTicket(this._view.id, this._view.number, true); }, 30000);
   },
 
   async showList() {
@@ -52,13 +50,17 @@ Pages.support = {
     box.innerHTML = '';
     const create = el('button', { class: 'btn btn-primary' }, icon('plus'), 'Создать обращение');
     create.addEventListener('click', () => this.createForm());
-    const head = el('div', { class: 'row-between' }, el('div', {}, el('div', { class: 't-title', text: 'Мои обращения' }), el('div', { class: 't-sm muted', text: 'Ответы появляются здесь автоматически' })), create);
-    box.appendChild(head);
+    box.appendChild(el('div', { class: 'row-between' },
+      el('div', {}, el('div', { class: 't-title', text: 'Мои обращения' }), el('div', { class: 't-sm muted', text: 'Ответы появляются здесь автоматически' })),
+      create));
     box.appendChild(el('div', { class: 'hr' }));
     const list = el('div', { class: 'col', style: 'gap:10px' });
     box.appendChild(list);
-    const loading = el('div', { class: 't-sm muted', text: 'Загрузка…' });
-    list.appendChild(loading);
+    if (!this._installId) {
+      list.appendChild(el('div', { class: 'card', style: 'text-align:center;padding:24px;color:var(--err)', text: 'Установка ещё не зарегистрирована — откройте приложение ещё раз через минуту.' }));
+      return;
+    }
+    list.appendChild(el('div', { class: 't-sm muted', text: 'Загрузка…' }));
     try {
       this._tickets = (await this.rpc('sp_ticket_list_user', { p_install_id: this._installId })).rows || [];
       list.innerHTML = '';
@@ -86,7 +88,8 @@ Pages.support = {
       list.innerHTML = '';
       list.appendChild(el('div', { class: 'card', style: 'text-align:center;padding:26px' },
         el('div', { style: 'color:var(--err);font-weight:700', text: 'Не удалось загрузить обращения' }),
-        el('div', { class: 't-sm muted', style: 'margin:6px 0 12px', text: String(e.message || e) }),
+        el('div', { class: 't-sm muted', style: 'margin:6px 0 4px', text: String(e.message || e) }),
+        el('div', { class: 't-xs muted', style: 'margin-bottom:12px', text: 'Проверьте подключение к интернету и попробуйте снова.' }),
         (() => { const b = el('button', { class: 'btn btn-sm btn-primary', text: 'Повторить' }); b.addEventListener('click', () => this.showList()); return b; })()));
     }
   },
@@ -143,20 +146,22 @@ Pages.support = {
       box.appendChild(el('div', { class: 'hr' }));
       const msgs = el('div', { class: 'col', style: 'gap:12px;max-height:380px;overflow-y:auto;padding-right:4px' });
       box.appendChild(msgs);
-      const addMsg = (sender, text, ts) => {
-        const mine = sender === 'user';
+      for (const m of d.messages || []) {
+        const mine = m.sender === 'user';
         msgs.appendChild(el('div', { style: 'align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:82%' },
           el('div', { style: 'background:' + (mine ? 'var(--ink3)' : 'rgba(198,244,50,.08)') + ';border:1px solid ' + (mine ? 'var(--line2)' : 'rgba(198,244,50,.25)') + ';border-radius:14px;padding:12px 15px' },
-            el('div', { style: 'font-size:13.5px;line-height:1.6;white-space:pre-wrap', text: text }),
-            el('div', { class: 't-xs muted', style: 'margin-top:6px;text-align:right', text: (sender === 'admin' ? 'Поддержка · ' : '') + ts.slice(0, 16).replace('T', ' ') }))));
-      };
-      for (const m of d.messages || []) addMsg(m.sender, m.body, m.created_at);
+            el('div', { style: 'font-size:13.5px;line-height:1.6;white-space:pre-wrap', text: m.body }),
+            el('div', { class: 't-xs muted', style: 'margin-top:6px;text-align:right', text: (m.sender === 'admin' ? 'Поддержка · ' : '') + m.created_at.slice(0, 16).replace('T', ' ') }))));
+      }
       msgs.scrollTop = msgs.scrollHeight;
       box.appendChild(el('div', { class: 'hr' }));
       if (t.status === 'resolved') {
-        const row = el('div', { class: 'row', style: 'gap:10px;margin-bottom:12px' },
-          (() => { const b = el('button', { class: 'btn btn-sm btn-primary', text: 'Подтвердить решение' }); b.addEventListener('click', async () => { await this.rpc('sp_ticket_confirm', { p_install_id: this._installId, p_ticket_id: id }); toast('Спасибо! Обращение закрыто', 'ok'); this.openTicket(id, number, true); }); return b; })(),
-          (() => { const b = el('button', { class: 'btn btn-sm btn-ghost', text: 'Открыть заново' }); b.addEventListener('click', async () => { await this.rpc('sp_ticket_reopen', { p_install_id: this._installId, p_ticket_id: id }); toast('Обращение снова в работе', 'ok'); this.openTicket(id, number, true); }); return b; })());
+        const row = el('div', { class: 'row', style: 'gap:10px;margin-bottom:12px' });
+        const okB = el('button', { class: 'btn btn-sm btn-primary', text: 'Подтвердить решение' });
+        okB.addEventListener('click', async () => { await this.rpc('sp_ticket_confirm', { p_install_id: this._installId, p_ticket_id: id }); toast('Спасибо! Обращение закрыто', 'ok'); this.openTicket(id, number, true); });
+        const reB = el('button', { class: 'btn btn-sm btn-ghost', text: 'Открыть заново' });
+        reB.addEventListener('click', async () => { await this.rpc('sp_ticket_reopen', { p_install_id: this._installId, p_ticket_id: id }); toast('Обращение снова в работе', 'ok'); this.openTicket(id, number, true); });
+        row.appendChild(okB); row.appendChild(reB);
         box.appendChild(row);
       }
       if (t.status !== 'archived') {
@@ -171,14 +176,6 @@ Pages.support = {
           });
         });
         box.appendChild(el('div', { class: 'col', style: 'gap:10px' }, reply, el('div', { class: 'row', style: 'justify-content:flex-end' }, send)));
-      }
-      const atts = (d.attachments || []).filter((a) => a.name.startsWith('screenshots/'));
-      if (atts.length) {
-        box.appendChild(el('div', { class: 'hr' }));
-        for (const a of atts) {
-          const r = await this.rpc('sp_support_attachment', { token: '', p_attachment_id: a.id }).catch(() => null);
-          box.appendChild(el('img', { src: a.name, style: 'max-width:100%;border-radius:10px;border:1px solid var(--line)' }));
-        }
       }
     } catch (e) {
       box.innerHTML = '';

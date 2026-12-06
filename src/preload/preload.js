@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('habzap', {
   ipsetGet: () => invoke('zapret:ipset:get'),
   ipsetSet: (mode) => invoke('zapret:ipset:set', mode),
   zapretRestore: () => invoke('zapret:restore'),
+  supportRpc: (fn, body) => invoke('support:rpc', fn, body),
 
   testerPast: () => invoke('tester:past'),
   testerRun: () => invoke('tester:run'),
