@@ -447,8 +447,6 @@ function registerIpc() {
     setInterval(() => { try { telemetry.tick(settings, paths.version()); } catch { /* never break */ } }, 30000);
     telemetry.tick(settings, paths.version(), updateManager.currentVersion('zapret'), updateManager.currentVersion('tgws'));
     logger.info('Telemetry: scheduled (checkUpdates=' + settings.get('checkUpdates') + ')');
-    setTimeout(() => { logger.info('Telemetry: timer fired'); telemetryHello(); }, 8_000);
-    setInterval(telemetryHello, 6 * 3600 * 1000);
   }
 
   ipcMain.handle('settings:set', (e, patch) => {

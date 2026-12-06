@@ -56,6 +56,12 @@
     <p style="color:var(--txt2);font-size:13.5px;margin:6px 0"># Changelog HABZAP</p>
 <p style="color:var(--txt2);font-size:13.5px;margin:6px 0">Created by HABEICM.</p>
 </section>
+<section class="panel card" style="margin-bottom:16px"><h2 style="font-family:var(--fd);font-size:19px;font-weight:700;margin-bottom:10px">[2.0.0-beta.7] — 2026-12-06</h2>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Исправлен краш запуска</b>: осиротевшие вызовы telemetryHello в main.js (ReferenceError) — приложение не стартовало после рефакторинга телеметрии.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Исправлена компоновка</b>: блок HAB-ID перемещён внутрь сайдбара (был третьей flex-колонкой).</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Исправлена загрузка страниц</b>: init падал на удалённом link-community; синтаксические ошибки в settings.js/support.js (смещённые скобки) роняли загрузку — страницы были пустыми.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px">Поддержка/Настройки снова загружаются; проверено в собранном приложении.</li>
+</section>
 <section class="panel card" style="margin-bottom:16px"><h2 style="font-family:var(--fd);font-size:19px;font-weight:700;margin-bottom:10px">[2.0.0-beta.6] — 2026-12-06</h2>
 <li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Центр поддержки</b>: новый раздел в приложении — создание обращений с категориями/приоритетом/скриншотами, переписка, статусы (Новое→В работе→Решено), уведомления об ответах.</li>
 <li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Поддержка в админке</b>: очередь обращений, чат с пользователем, внутренние заметки, шаблоны ответов, статусы, массовые операции.</li>

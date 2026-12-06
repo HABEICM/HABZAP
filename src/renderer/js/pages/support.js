@@ -28,12 +28,13 @@ Pages.support = {
     this._habId = (app.settings && app.settings.habId) || null;
 
     const head = el('div', { class: 'head' },
-      el('div', {}, el('div', { class: 't-display', text: 'Центр поддержки' }),
+      el('div', {},
+        el('div', { class: 't-display', text: 'Центр поддержки' }),
         el('div', { class: 'sub', text: 'Опишите проблему — ответ придёт сюда же. Обычно отвечаю в течение суток.' }),
         el('div', { class: 'row', style: 'gap:10px;margin-top:12px' },
           el('span', { class: 'ver' }, 'Мой ID: ' + (this._habId || 'HAB-????')),
-          (() => { const b = el('button', { class: 'btn btn-sm btn-ghost' }, icon('edit'), 'Копировать ID'); b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(this._habId || ''); toast('ID скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'err'); } }); return b; })()))),
-      (() => { const gh = el('a', { class: 'btn btn-ghost btn-sm', href: 'https://github.com/HABEICM/HABZAP', target: '_blank' }, icon('github'), 'GitHub HABZAP'); return gh; })()));
+          (() => { const b = el('button', { class: 'btn btn-sm btn-ghost' }, icon('edit'), 'Копировать ID'); b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(this._habId || ''); toast('ID скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'err'); } }); return b; })())),
+      (() => { const gh = el('a', { class: 'btn btn-ghost btn-sm', href: 'https://github.com/HABEICM/HABZAP', target: '_blank' }, icon('github'), 'GitHub HABZAP'); return gh; })());
     page.appendChild(head);
 
     page.appendChild(el('section', { class: 'panel card', id: 'sp-root' }));

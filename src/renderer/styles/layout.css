@@ -173,3 +173,8 @@
 .side-link { display: flex; align-items: center; gap: 8px; padding: 7px 14px; color: var(--txt-3); font-size: 12px; text-decoration: none; transition: color .18s; }
 .side-link:hover { color: var(--lime); }
 .side-link svg { flex: none; opacity: .7; }
+
+/* sidebar user block */
+.side-user { display: flex; align-items: center; gap: 9px; margin-top: auto; padding: 10px 12px; border-radius: 12px; background: var(--ink-2); border: 1px solid var(--line); }
+.side-user .hab-name { font-size: 12.5px; font-weight: 700; color: var(--txt); }
+.side-user .hab-sub { font-size: 10.5px; color: var(--txt-3); }
