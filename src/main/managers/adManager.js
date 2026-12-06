@@ -218,12 +218,18 @@ class AdManager {
   }
 
   _activeBanners(now = Date.now()) {
-    return (this.banners || []).filter((b) => {
+    const list = (this.banners || []).filter((b) => {
       if (b.active === false) return false;
       if (b.startsAt && Date.parse(b.startsAt) > now) return false;
       if (b.endsAt && Date.parse(b.endsAt) < now) return false;
       return true;
-    }).sort((a, b) => (b.priority - a.priority) || (a.order - b.order) || String(a.id).localeCompare(String(b.id)));
+    });
+    // built-in HABZAP banner always participates in rotation (never an empty slot)
+    const fb = this.fallbackBanner();
+    fb.priority = list.length ? list[0].priority : -1;
+    fb.order = 9999;
+    list.push(fb);
+    return list.sort((a, b) => (b.priority - a.priority) || (a.order - b.order) || String(a.id).localeCompare(String(b.id)));
   }
 
   /** Choose the next banner. Pure w.r.t. persisted state unless `advance` is set. */
