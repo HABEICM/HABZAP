@@ -186,7 +186,7 @@ input,select,textarea{font-family:inherit}
 
   function toast(msg, type) { const t = document.createElement('div'); t.className = 'toast ' + (type || ''); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 4000); }
   async function rpc(fn, body) {
-    const payload = { token, ...(body || {}) };
+    const payload = token ? { token, ...(body || {}) } : { ...(body || {}) };
     const r = await fetch(`${SUPA}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const txt = await r.text();
     if (r.status !== 200) { const e = (() => { try { return JSON.parse(txt); } catch { return {}; } })(); if (e.message === 'SESSION_EXPIRED' || e.message === 'BAD_TOKEN') { showLogin(); throw new Error('Сессия истекла'); } throw new Error(e.message || 'HTTP ' + r.status); }
