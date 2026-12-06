@@ -151,9 +151,9 @@ body.no-anim .snow-layer { display: none !important; }
 .season-prev { height: 64px; position: relative; overflow: hidden; }
 .season-window { position: absolute; left: 12%; right: 12%; top: 16px; bottom: 0; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); border-bottom: none; border-radius: 8px 8px 0 0; }
 .season-line { position: absolute; left: 18%; right: 18%; bottom: 8px; height: 3px; background: rgba(255,255,255,.4); border-radius: 2px; }
-.season-meta { padding: 8px 10px 0; }
-.season-name { font-size: 12px; font-weight: 700; color: var(--txt); }
-.season-desc { font-size: 10.5px; color: var(--txt-3); margin-top: 1px; }
+.season-meta { padding: 10px 12px 2px; }
+.season-name { font-size: 13px; font-weight: 700; color: var(--txt); }
+.season-desc { font-size: 11px; color: var(--txt-3); margin-top: 2px; }
 .season-check { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%; background: var(--lime); color: #0B0F14; display: flex; align-items: center; justify-content: center; }
 .season-check svg { width: 11px; height: 11px; }
 @media (max-width: 900px) { .season-grid { grid-template-columns: repeat(3, 1fr); } }

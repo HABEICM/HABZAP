@@ -11,7 +11,8 @@ Pages.settings = {
     const set = async (patch) => { await habzap.settingsSet(patch); await app.refreshSettings(); };
     const sw = (title, desc, key) => this.switchRow(title, desc, !!s[key], async (v) => set({ [key]: v }));
 
-    const secTheme = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Оформление' }), el('div', { class: 'hr' }), this.themeRow(app, s), this.seasonRow(app, s));
+    const secTheme = el('section', { class: 'panel card' }, el('div', { class: 'panel card', id: 'hab-id-row' }, el('div', { class: 't-h3', text: 'Профиль' }), el('div', { class: 'hr' }), el('div', { class: 'row-between' }, el('div', {}, el('div', { class: 't', text: 'Мой ID' }), el('div', { class: 'd', text: 'Анонимный логин установки — показывайте его при обращении в поддержку' })), el('div', { class: 'row' }, el('span', { class: 'ver', id: 'settings-hab', text: (s.habId || 'HAB-????') }), (() => { const b = el('button', { class: 'btn btn-sm', onclick: async () => { try { await navigator.clipboard.writeText(s.habId || ''); toast('ID скопирован', 'ok'); } catch { toast('Не удалось', 'err'); } } }, 'Копировать'); return b; })())),
+    el('div', { class: 't-h3', text: 'Оформление' }), el('div', { class: 'hr' }), this.themeRow(app, s), this.seasonRow(app, s));
     const secBehavior = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Поведение' }), el('div', { class: 'hr' }),
       this.autostartRow(),
       sw('Запускать свёрнутым (в трей)', 'Окно не показывается при старте', 'autostartMinimized'),

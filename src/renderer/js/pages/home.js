@@ -118,6 +118,11 @@ Pages.home = {
       else if (zs.external) { b = badge('Вне HABZAP', 'info'); txt = 'Обнаружен zapret, запущенный другой программой'; }
       else { b = badge('Остановлено', ''); txt = 'Компоненты не запущены'; }
       hs.appendChild(b); hs.appendChild(el('span', { class: 'txt', text: txt }));
+      if ((window.app?.settings?.habId) && !hs.querySelector('.hab-chip')) {
+        hs.appendChild(el('span', { class: 'hab-chip', style: 'display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:4px 12px;border-radius:999px;background:var(--ink3);border:1px solid var(--line2);font-size:11.5px' },
+          el('span', { style: 'color:var(--txt3)', text: 'ID:' }),
+          el('span', { style: 'font-weight:700;color:var(--lime)', text: window.app.settings.habId }))); 
+      }
     }
     const running = zs.running;
     set('h-strategy', running ? (zs.strategy || '—') : 'не запущен', running);

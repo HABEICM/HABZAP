@@ -168,3 +168,8 @@
 @keyframes load { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
 .splash.hide { opacity: 0; pointer-events: none; transition: opacity .4s ease; }
 
+
+/* sidebar bottom links */
+.side-link { display: flex; align-items: center; gap: 8px; padding: 7px 14px; color: var(--txt-3); font-size: 12px; text-decoration: none; transition: color .18s; }
+.side-link:hover { color: var(--lime); }
+.side-link svg { flex: none; opacity: .7; }

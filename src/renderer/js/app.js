@@ -13,6 +13,7 @@ const NAV_GROUPS = [
   ]},
   { label: 'Система', items: [
     { id: 'ads', label: 'Реклама', icon: 'megaphone' },
+    { id: 'support', label: 'Поддержка', icon: 'send' },
     { id: 'updates', label: 'Обновления', icon: 'refresh' },
     { id: 'settings', label: 'Настройки', icon: 'settings' },
     { id: 'about', label: 'О программе', icon: 'info' },
@@ -52,6 +53,10 @@ const app = {
       this.info = await habzap.appInfo();
       this.applyTheme();
       this.buildNav();
+    // sidebar user block (HAB-id)
+    const hab = this.settings.habId;
+    const su = document.getElementById('side-user');
+    if (su && hab) { document.getElementById('side-hab').textContent = hab; const ix = document.getElementById('side-hab-ix'); if (ix) ix.textContent = hab.slice(-2); }
       this.bindChrome();
 
     const content = document.getElementById('content');
@@ -70,6 +75,8 @@ const app = {
     habzap.on('components:status', (st) => this.applyStatus(st));
     habzap.on('ads:current', (ad) => this.renderAd(ad));
     habzap.on('nav', (id) => this.navigate(id));
+    const ls = document.getElementById('link-support');
+    if (ls) ls.addEventListener('click', (e) => { e.preventDefault(); this.navigate('support'); });
     habzap.on('updates:available', (res) => this.updateBadge(res));
 
     // optional, non-blocking: a slow/failing status or ads must NOT hold the splash
