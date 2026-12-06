@@ -117,28 +117,14 @@
 
 /* ---------- ad slot: lives INSIDE the content column, below the scroll area,
    so it never covers controls. Fixed-height row; page scrolls above it. ---------- */
-.ad-slot { flex: none; margin: 0 16px 10px; display: flex; align-items: stretch; border-radius: 12px; overflow: visible; border: none; background: transparent; max-height: 244px; }}
+.ad-slot { flex: none; height: 172px; margin: 0 16px 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: var(--ink-2); box-shadow: var(--shadow-1); position: relative; }
 .ad-slot[hidden] { display: none; }
-.ad-slot .lbl { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9px; letter-spacing: 2px; padding: 8px 5px; border-right: 1px solid var(--line); color: var(--txt-3); text-transform: uppercase; flex: none; font-weight: 600; display: flex; align-items: center; }
-.ad-slot .canvas { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; position: relative; background: transparent; }
-.ad-slot .canvas img, .ad-slot .canvas video { display: block; max-width: 100%; max-height: 210px; width: auto; height: auto; object-fit: contain; animation: ad-in .45s var(--ease) both; }
-.ad-slot .canvas video { cursor: default; }
-
-.ad-slot.floating { position: fixed; z-index: 60; margin: 0; cursor: grab; box-shadow: 0 18px 60px rgba(0,0,0,.55); }
-.ad-slot.floating:active { cursor: grabbing; }
-.ad-slot.floating .canvas { cursor: grab; }
-.ad-slot.dock-top { order: -1; margin: 14px auto 0; }
-.ad-slot.mini-hidden { display: none !important; }
-.ad-mini-btn { position: fixed; z-index: 55; right: 18px; bottom: 18px; width: 34px; height: 34px; border-radius: 50%; background: var(--ink-3); border: 1px solid var(--line-2); color: var(--txt-2); font-size: 10px; font-weight: 800; letter-spacing: 1px; cursor: pointer; display: none; align-items: center; justify-content: center; box-shadow: var(--shadow-1); }
-.ad-mini-btn:hover { color: var(--lime); border-color: rgba(198,244,50,.4); }
-.ad-mini-btn.on { display: flex; }
-.ad-grip { position: absolute; right: 6px; bottom: 4px; width: 16px; height: 16px; cursor: nwse-resize; opacity: .55; z-index: 5; border: none; background: linear-gradient(135deg, transparent 50%, var(--txt-3) 50%); border-bottom-right-radius: 6px; }
-.ad-grip:hover { opacity: 1; }
-.ad-menu { position: fixed; z-index: 70; background: var(--ink-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: var(--shadow-2); min-width: 190px; }
-.ad-menu button { background: none; border: none; color: var(--txt-2); font: inherit; font-size: 12.5px; text-align: left; padding: 7px 10px; border-radius: 7px; cursor: pointer; }
-.ad-menu button:hover { background: var(--ink-3); color: var(--txt); }
-.ad-menu .sep { height: 1px; background: var(--line); margin: 3px 4px; }
-.ad-slot .canvas .aderr { padding: 18px 22px; color: var(--txt-3); font-size: 12px; }
+.ad-slot .lbl { position: absolute; left: 0; top: 0; bottom: 0; z-index: 3; display: flex; align-items: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 8.5px; letter-spacing: 2px; padding: 10px 4px; background: rgba(11,15,20,.55); color: rgba(232,237,242,.75); text-transform: uppercase; font-weight: 600; backdrop-filter: blur(4px); }
+.ad-slot .canvas { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ad-slot .canvas img, .ad-slot .canvas video { width: 100%; height: 100%; object-fit: cover; animation: none; }
+.ad-slot .canvas .ad-fade { position: absolute; inset: 0; opacity: 0; transition: opacity .5s var(--ease); }
+.ad-slot .canvas .ad-fade.on { opacity: 1; }
+.ad-slot .canvas .aderr { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--txt-3); font-size: 12.5px; }
 .ad-slot .canvas.empty::after { content: "Рекламное место"; font-size: 10.5px; letter-spacing: 2px; color: var(--txt-3); text-transform: uppercase; }
 @keyframes ad-in { from { opacity: 0; transform: scale(.97); } }
 

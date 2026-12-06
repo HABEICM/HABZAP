@@ -16,7 +16,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;   // 5 MB
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024;  // 25 MB
 const MAX_VIDEO_SECONDS = 30;
 const DEFAULT_MANIFEST_URL = 'https://raw.githubusercontent.com/HABEICM/HABZAP/main/ads/manifest.json';
-const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // every 5 minutes — admin uploads reach users quickly
+const REFRESH_INTERVAL_MS = 60 * 1000; // every 60 seconds
 const TRUSTED_HOSTS = ['github.com', 'raw.githubusercontent.com', 'githubusercontent.com', 'github.io', 'pages.dev', 'habzap.app', 'hhqoebmchqmmjkwbvfsb.supabase.co', 'supabase.co'];
 
 function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }

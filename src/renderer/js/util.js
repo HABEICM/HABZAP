@@ -77,21 +77,25 @@ async function busy(btn, fn) {
 
 function renderAdInto(canvas, ad) {
   if (!canvas) return;
-  canvas.innerHTML = '';
   canvas.classList.toggle('empty', !ad || !ad.local);
-  if (!ad || !ad.local) return;
+  if (!ad || !ad.local) { canvas.innerHTML = ''; return; }
   const src = 'file:///' + String(ad.local).replace(/\\/g, '/').replace(/^\/+/, '');
   const isVideo = ad.format === 'mp4' || ad.format === 'webm';
+  const old = canvas.querySelector('img, video');
   const node = isVideo
     ? el('video', { src, controls: '', muted: '', loop: '', playsinline: '', autoplay: '' })
     : el('img', { src, alt: 'Реклама', draggable: 'false' });
-  // graceful degradation: broken/unloadable media → inline notice, never an empty black box
+  node.className = 'ad-fade';
+  // graceful degradation: broken media → inline notice
   node.addEventListener('error', () => {
-    canvas.innerHTML = '';
-    canvas.appendChild(el('div', { class: 'aderr' }, 'Рекламный материал временно недоступен'));
+    node.remove();
+    if (!canvas.querySelector('.aderr')) canvas.appendChild(el('div', { class: 'aderr' }, 'Рекламный материал временно недоступен'));
   });
+  // cross-fade: new layer fades in above the old one; old removed after the transition
+  node.addEventListener('load', () => { requestAnimationFrame(() => node.classList.add('on')); });
+  if (isVideo) node.addEventListener('loadeddata', () => requestAnimationFrame(() => node.classList.add('on')));
   canvas.appendChild(node);
-  // server-side metrics: impression on render, click before navigation (ids like 'srv1')
+  if (old) setTimeout(() => { try { old.remove(); } catch { /* gone */ } }, 600);
   if (String(ad.id).startsWith('srv')) habzap.adPing(ad.id, 'impression');
   canvas.onclick = () => {
     if (String(ad.id).startsWith('srv')) habzap.adPing(ad.id, 'click');
