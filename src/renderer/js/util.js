@@ -83,8 +83,13 @@ function renderAdInto(canvas, ad) {
   const src = 'file:///' + String(ad.local).replace(/\\/g, '/').replace(/^\/+/, '');
   const isVideo = ad.format === 'mp4' || ad.format === 'webm';
   const node = isVideo
-    ? el('video', { src, autoplay: '', muted: '', loop: '', playsinline: '' })
+    ? el('video', { src, controls: '', muted: '', loop: '', playsinline: '', autoplay: '' })
     : el('img', { src, alt: 'Реклама', draggable: 'false' });
+  // graceful degradation: broken/unloadable media → inline notice, never an empty black box
+  node.addEventListener('error', () => {
+    canvas.innerHTML = '';
+    canvas.appendChild(el('div', { class: 'aderr' }, 'Рекламный материал временно недоступен'));
+  });
   canvas.appendChild(node);
   // server-side metrics: impression on render, click before navigation (ids like 'srv1')
   if (String(ad.id).startsWith('srv')) habzap.adPing(ad.id, 'impression');
