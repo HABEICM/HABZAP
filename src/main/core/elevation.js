@@ -57,18 +57,15 @@ function runBatchElevated(batchFile, { wait = false } = {}) {
  * entry). Uses PowerShell Start-Process -WindowStyle Hidden + -Verb RunAs.
  * Resolves {ok:true} when UAC was accepted and the process started.
  */
-function runHiddenElevated(program, args, { cwd } = {}) {
+function runHiddenElevated(program, args, { cwd, after } = {}) {
   return new Promise((resolve) => {
-    // Start-Process -ArgumentList joins array elements with spaces and passes them
-    // through VERBATIM — so elements must NOT be pre-quoted (quotes would reach the
-    // program inside the value). Only elements containing spaces get wrapped, and
-    // PowerShell's own parsing of a single-string -ArgumentList is avoided by passing
-    // an array literal.
     const arr = (args || []).map((a) => psQuote(String(a)));
     const argList = arr.length ? '@(' + arr.join(',') + ')' : '@()';
-    const inner = cwd
-      ? `Start-Process -FilePath ${psQuote(program)} -ArgumentList ${argList} -WorkingDirectory ${psQuote(cwd)} -WindowStyle Hidden -Verb RunAs`
-      : `Start-Process -FilePath ${psQuote(program)} -ArgumentList ${argList} -WindowStyle Hidden -Verb RunAs`;
+    const prelude = after ? after + '; ' : '';
+    const startPart = cwd
+      ? 'Start-Process -FilePath ' + psQuote(program) + ' -ArgumentList ' + argList + ' -WorkingDirectory ' + psQuote(cwd) + ' -WindowStyle Hidden'
+      : 'Start-Process -FilePath ' + psQuote(program) + ' -ArgumentList ' + argList + ' -WindowStyle Hidden';
+    const inner = after ? '& { ' + prelude + startPart + ' }' : startPart;
     const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', inner], { windowsHide: true });
     let out = '';
     let err = '';
@@ -79,13 +76,55 @@ function runHiddenElevated(program, args, { cwd } = {}) {
       clearTimeout(timer);
       const text = err + out;
       if (code === 0) return resolve({ ok: true, code: 0 });
-      if (/canceled by the user|отменено пользователем|The operation was canceled|операция отменена/i.test(text)) {
-        return resolve({ ok: false, code: 'cancelled', error: 'Запуск отменён: права администратора не предоставлены' });
-      }
-      resolve({ ok: false, code, error: (err.trim() || out.trim() || `powershell exit ${code}`).slice(0, 500) });
+      if (/canceled by the user|отменено пользователем|canceled|отказано/i.test(text)) return resolve({ ok: false, code: 'cancelled', error: 'Запрос прав отклонён' });
+      resolve({ ok: false, code, error: text.slice(0, 200) || ('код ' + code) });
     });
-    ps.on('error', (e) => { clearTimeout(timer); resolve({ ok: false, code: -1, error: String(e) }); });
   });
 }
 
-module.exports = { runElevated, runBatchElevated, runHiddenElevated, argString, psQuote };
+// ---- Scheduled-task launch: create the task inside the FIRST elevated launch,
+// then every later start runs via "schtasks /run" with no UAC prompt at all. ----
+const TASK_NAME = 'HABZAP Zapret';
+
+function taskInstalled() {
+  try {
+    const r = require('child_process').spawnSync('schtasks.exe', ['/Query', '/TN', TASK_NAME], { windowsHide: true });
+    return r.status === 0;
+  } catch { return false; }
+}
+
+function runTask() {
+  try {
+    const r = require('child_process').spawnSync('schtasks.exe', ['/Run', '/TN', TASK_NAME], { windowsHide: true });
+    return { ok: r.status === 0, error: r.status === 0 ? null : 'Не удалось запустить задачу планировщика' };
+  } catch (e) { return { ok: false, error: e.message }; }
+}
+
+function removeTask() {
+  try { require('child_process').spawnSync('schtasks.exe', ['/Delete', '/TN', TASK_NAME, '/F'], { windowsHide: true }); } catch { /* ignore */ }
+}
+
+/** PS code executed inside the ELEVATED session: registers the task silently (same UAC as the launch itself). */
+function taskRegisterSnippet(taskCmdPath) {
+  return 'try { $a = New-ScheduledTaskAction -Execute ' + psQuote(taskCmdPath) +
+    "; Register-ScheduledTask -TaskName '" + TASK_NAME + "' -Action $a -RunLevel Highest -Force | Out-Null } catch { }";
+}
+
+/** Write the task payload scripts next to the zapret directory. */
+function writeTaskScripts(zapretDir, userDataDir) {
+  try {
+    const ps1 = [
+      '$ErrorActionPreference = "SilentlyContinue"',
+      '$j = Get-Content -Raw (Join-Path $env:APPDATA "HABZAP/zapret-task.json") | ConvertFrom-Json',
+      '$arg = ($j.args | ForEach-Object { if ($_ -match " ") { \'"\' + $_ + \'"\' } else { $_ } }) -join " "',
+      'Start-Process -FilePath $j.exe -ArgumentList $arg -WorkingDirectory $j.cwd -WindowStyle Hidden',
+    ].join('\r\n');
+    fs.writeFileSync(path.join(zapretDir, 'launch-task.ps1'), ps1, 'utf8');
+    fs.writeFileSync(path.join(zapretDir, 'launch-task.cmd'), '@echo off\r\npowershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0launch-task.ps1"', 'utf8');
+    void userDataDir;
+    return true;
+  } catch { return false; }
+}
+
+
+module.exports = { runElevated, runBatchElevated, runHiddenElevated, argString, psQuote, taskInstalled, runTask, removeTask, taskRegisterSnippet, writeTaskScripts, TASK_NAME };

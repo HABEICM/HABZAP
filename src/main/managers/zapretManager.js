@@ -10,7 +10,7 @@ const path = require('path');
 const { execFile } = require('child_process');
 const paths = require('../core/paths');
 const logger = require('../core/logger');
-const { runElevated, runBatchElevated, runHiddenElevated } = require('../core/elevation');
+const { runElevated, runBatchElevated, runHiddenElevated, taskInstalled, runTask, taskRegisterSnippet, writeTaskScripts } = require('../core/elevation');
 const { buildLaunch } = require('./strategyLauncher');
 
 const WINWS_NAMES = ['winws2.exe', 'winws.exe'];
@@ -170,9 +170,27 @@ class ZapretManager {
     let hidden = false;
     try {
       const launch = await buildLaunch(this.dir(), file);
+      if (launch.exe && taskInstalled()) {
+        try {
+          writeTaskScripts(this.dir());
+          fs.writeFileSync(path.join(paths.userDataDir(), 'zapret-task.json'),
+            JSON.stringify({ exe: launch.exe, args: launch.args, cwd: launch.cwd }), 'utf8');
+          logger.info('Zapret: launching via scheduled task (no UAC)');
+          const tr = runTask();
+          if (tr.ok) {
+            res = { ok: true };
+            hidden = true;
+          } else {
+            logger.warn('Zapret: task run failed — falling back to UAC: ' + (tr.error || ''));
+          }
+        } catch (e) {
+          logger.warn('Zapret: task path error — falling back to UAC: ' + (e.message || e));
+        }
+      }
       if (launch.exe) {
         logger.info(`Zapret: hidden launch of ${path.basename(launch.exe)} (${launch.args.length} args)`);
-        res = await runHiddenElevated(launch.exe, launch.args, { cwd: launch.cwd });
+        writeTaskScripts(this.dir());
+        res = await runHiddenElevated(launch.exe, launch.args, { cwd: launch.cwd, after: taskRegisterSnippet(path.join(this.dir(), 'launch-task.cmd')) });
         hidden = res.ok;
       } else {
         logger.warn(`Zapret: cannot parse ${file} (${launch.error}); falling back to .bat`);

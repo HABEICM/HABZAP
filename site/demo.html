@@ -60,6 +60,7 @@
           <button data-p="tg">✈️ <span class="lbl">Telegram Proxy</span></button>
           <button data-p="profiles">🎮 <span class="lbl">Профили</span></button>
           <button data-p="settings">⚙️ <span class="lbl">Настройки</span></button>
+          <button data-p="updates">🔄 <span class="lbl">Обновления</span></button>
           <button data-p="support">🛟 <span class="lbl">Поддержка</span></button>
         </div>
         <div style="margin-top:auto; padding: 10px 8px; font-size: 10px; color: #5C6975; letter-spacing: 1.4px;">DEMO · HABEICM</div>
@@ -105,7 +106,14 @@
           <div class="dswitch"><span>Автозапуск компонентов</span><div class="sw" onclick="this.classList.toggle('on'); toast('Демо: настройка сохранена')"></div></div></div>
           <div class="dcard"><b>Профиль пользователя</b><div class="dstat" style="margin-top:10px">ID: HAB-DEMO</div></div>
         </section>
-        <section class="dpage" id="dp-support">
+        <section class="dpage" id="dp-updates">
+            <div class="dtitle">Обновления</div>
+            <div class="dsub">Так выглядят обновления в приложении: три компонента, статусы и установка в один клик.</div>
+            <div class="dcard"><div style="display:flex;justify-content:space-between;align-items:center"><b>HABZAP</b><span class="dstat ok">Актуальная версия</span></div><div style="color:#8D99A8;font-size:12px;margin-top:6px">Установлена последняя версия — проверка через централизованный сервис (без лимитов GitHub).</div></div>
+            <div class="dcard"><div style="display:flex;justify-content:space-between;align-items:center"><b>Zapret</b><span class="dstat">Доступно обновление</span></div><div style="margin-top:10px"><button class="dbtn" id="demo-upd-btn">Обновить</button></div></div>
+            <div class="dcard"><div style="display:flex;justify-content:space-between;align-items:center"><b>Telegram Proxy</b><span class="dstat ok">Актуальная версия</span></div><div style="color:#8D99A8;font-size:12px;margin-top:6px">v1.12.0 · SHA-256 проверяется перед установкой</div></div>
+          </section>
+          <section class="dpage" id="dp-support">
           <div class="dtitle">Центр поддержки</div>
           <div class="dsub">Сценарий создания обращения. Демо-данные не покидают браузер.</div>
           <div class="dcard">
@@ -183,6 +191,13 @@
   paintProfiles();
   window.addProfile = function () { state.profiles.push({ name: 'Моя игра ' + (state.profiles.length + 1), strat: state.strat }); paintProfiles(); toast('Демо-профиль добавлен'); };
   seg('cat', function (v) { });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'demo-upd-btn') {
+      var b = e.target;
+      b.textContent = 'Установка…';
+      setTimeout(function () { b.textContent = 'Установлено ✓'; toast('Zapret обновлён (демо)'); }, 1500);
+    }
+  });
   window.sendTicket = function () {
     var s = document.getElementById('subj').value || 'Без темы';
     var flow = document.getElementById('ticket-flow');
