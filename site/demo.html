@@ -7,41 +7,87 @@
 <meta name="description" content="Попробуйте интерфейс HABZAP прямо в браузере: Zapret, Telegram Proxy, игровые профили и поддержка — всё в изолированной демо-версии." />
 <link rel="icon" href="assets/brand/favicon-32.png" />
 <link rel="stylesheet" href="assets/css/site.css" />
-<style>
-.demo-shell { display: flex; min-height: 88vh; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #0B0F14; color: #E8EDF2; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
-.dside { width: 210px; flex: none; background: #10151C; border-right: 1px solid #1E2630; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
-.dbrand { display: flex; gap: 9px; align-items: center; padding: 4px 8px 14px; font-weight: 800; letter-spacing: 1.6px; }
-.dbrand b { color: var(--lime); }
-.dnav { display: flex; flex-direction: column; gap: 2px; }
-.dnav button { text-align: left; background: none; border: none; color: #AEB9C6; font: inherit; font-size: 13px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
-.dnav button:hover { background: #18202A; color: #fff; }
-.dnav button.on { background: #1B2430; color: #fff; }
-.dnav button.on::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); margin-right: 8px; }
-.dmain { flex: 1; min-width: 0; padding: 22px 26px; overflow-y: auto; }
-.dpage { display: none; } .dpage.on { display: block; animation: rise .35s var(--ease) both; }
-.dtitle { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
-.dsub { color: #8D99A8; font-size: 12.5px; margin-bottom: 16px; }
-.dcard { background: #121923; border: 1px solid #1E2630; border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; }
-.seg { display: flex; gap: 6px; flex-wrap: wrap; }
-.seg button { background: #18202A; border: 1px solid #243140; color: #AEB9C6; border-radius: 9px; padding: 7px 14px; font: inherit; font-size: 12.5px; cursor: pointer; transition: all .15s; }
-.seg button.on { background: var(--lime); color: #0B0F14; border-color: var(--lime); font-weight: 700; }
-.seg button.applying { opacity: .6; cursor: wait; }
-.dbtn { background: var(--lime); color: #0B0F14; border: none; border-radius: 10px; padding: 10px 20px; font: inherit; font-weight: 700; cursor: pointer; }
-.dbtn.ghost { background: #18202A; color: #E8EDF2; border: 1px solid #243140; }
-.dstat { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: #18202A; border: 1px solid #243140; font-size: 12.5px; }
-.dstat.ok::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
-.dtoast { position: fixed; right: 18px; bottom: 18px; background: var(--lime); color: #0B0F14; font-weight: 700; padding: 10px 18px; border-radius: 10px; animation: rise .3s var(--ease) both; z-index: 9; }
-.demo-banner { max-width: 1120px; margin: 18px auto 8px; display: flex; gap: 10px; align-items: center; justify-content: center; color: var(--txt-3); font-size: 12.5px; }
+<style>/* ===== HABZAP demo v2 ===== */
+.demo-stage { max-width: 1180px; margin: 14px auto 30px; padding: 0 16px; }
+.demo-banner { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; color: var(--txt-3); font-size: 12.5px; margin: 10px auto 16px; max-width: 1180px; padding: 0 16px; text-align: center; }
 .demo-banner b { color: var(--lime); }
-.strat { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.strat button { background: #18202A; border: 1px solid #243140; color: #AEB9C6; border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 12px; cursor: pointer; }
-.strat button.on { background: #22422C; color: var(--lime); border-color: #2E5D3A; }
-.dswitch { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; }
+.demo-shell { display: flex; flex-direction: column; height: min(660px, 80vh); border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #0B0F14; color: #E8EDF2; box-shadow: 0 40px 120px rgba(0,0,0,.5); }
+.dchrome { height: 38px; background: #0E1319; border-bottom: 1px solid #1A222C; display: flex; align-items: center; padding: 0 14px; gap: 8px; flex: none; }
+.dchrome .dots { display: flex; gap: 7px; }
+.dchrome .dots i { width: 11px; height: 11px; border-radius: 50%; background: #2A3441; display: block; }
+.dchrome .dots i.r { background: #E5484D; }
+.dchrome .ttl { font-size: 11px; letter-spacing: 2px; color: #6C7887; font-weight: 700; margin-left: 6px; }
+.dchrome .ver { margin-left: auto; font-size: 11px; color: #556374; }
+.dbody { display: flex; flex: 1; min-height: 0; }
+.dside { width: 216px; flex: none; background: #0E1319; border-right: 1px solid #1A222C; padding: 14px 10px 12px; display: flex; flex-direction: column; gap: 1px; overflow-y: auto; }
+.dbrand { display: flex; gap: 9px; align-items: center; padding: 4px 8px 12px; }
+.dbrand img { width: 30px; height: 30px; border-radius: 9px; }
+.dbrand .n { font-weight: 800; letter-spacing: 1.6px; font-size: 14px; }
+.dbrand .n b { color: var(--lime); }
+.dbrand .s { font-size: 8px; letter-spacing: 2.4px; color: #556374; font-weight: 600; display: block; }
+.dgroup { font-size: 9.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: #556374; padding: 12px 10px 5px; }
+.dnav button { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; background: none; border: none; color: #AEB9C6; font: inherit; font-size: 12.8px; padding: 8px 10px; border-radius: 8px; cursor: pointer; transition: background .15s, color .15s; position: relative; }
+.dnav button:hover { background: #151C25; color: #fff; }
+.dnav button.on { background: #1B2430; color: #fff; }
+.dnav button.on::before { content: ''; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--lime); }
+.dnav .ic { width: 16px; text-align: center; flex: none; }
+.dnav button.on .ic { color: var(--lime); }
+.duser { margin-top: auto; display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 11px; background: #121A23; border: 1px solid #1E2833; }
+.duser .av { width: 28px; height: 28px; border-radius: 8px; background: rgba(198,244,50,.14); color: var(--lime); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 10px; flex: none; }
+.duser .nm { font-size: 12px; font-weight: 700; }
+.duser .sb { font-size: 10px; color: #6C7887; }
+.dmain { flex: 1; min-width: 0; padding: 20px 24px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #243140 transparent; }
+.dpage { display: none; }
+.dpage.on { display: block; animation: dRise .32s var(--ease) both; }
+@keyframes dRise { from { opacity: 0; transform: translateY(7px); } }
+.dtitle { font-size: 21px; font-weight: 800; }
+.dsub { color: #8D99A8; font-size: 12.5px; margin: 5px 0 16px; max-width: 560px; }
+.dhr { height: 1px; background: #1A222C; margin: 14px 0; }
+.dcard { background: #121923; border: 1px solid #1E2833; border-radius: 14px; padding: 15px 17px; margin-bottom: 12px; transition: border-color .18s, transform .18s; }
+.dcard:hover { border-color: #2A3644; }
+.drow { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dgrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 900px) { .dgrid2 { grid-template-columns: 1fr; } }
+.dlabel { font-size: 11.5px; color: #8D99A8; margin-bottom: 9px; font-weight: 600; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { background: #18202A; border: 1px solid #243140; color: #AEB9C6; border-radius: 9px; padding: 7px 14px; font: inherit; font-size: 12.3px; cursor: pointer; transition: all .16s var(--ease); }
+.seg button:hover { border-color: #33445A; color: #fff; }
+.seg button.on { background: var(--lime); color: #0B0F14; border-color: var(--lime); font-weight: 700; }
+.seg button.applying { opacity: .55; cursor: wait; }
+.dbtn { background: var(--lime); color: #0B0F14; border: none; border-radius: 10px; padding: 10px 20px; font: inherit; font-weight: 700; cursor: pointer; transition: transform .15s, filter .15s; }
+.dbtn:hover { filter: brightness(1.06); }
+.dbtn:active { transform: scale(.97); }
+.dbtn.ghost { background: #18202A; color: #E8EDF2; border: 1px solid #243140; }
+.dbtn.sm { padding: 6px 13px; font-size: 12px; border-radius: 8px; }
+.dstat { display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px; border-radius: 999px; background: #18202A; border: 1px solid #243140; font-size: 12px; color: #C6D0DB; }
+.dstat::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #556374; flex: none; transition: background .3s; }
+.dstat.ok::before { background: var(--lime); box-shadow: 0 0 0 3px rgba(198,244,50,.12); }
+.dstat.ok { color: #fff; }
+.dstat.spin::before { animation: dspin 1s linear infinite; background: var(--lime); }
+@keyframes dspin { to { transform: rotate(360deg); } }
+.strat { display: flex; gap: 7px; flex-wrap: wrap; }
+.strat button { background: #18202A; border: 1px solid #243140; color: #AEB9C6; border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 11.8px; cursor: pointer; transition: all .16s; }
+.strat button:hover { border-color: #33445A; color: #fff; }
+.strat button.on { background: #22422C; color: var(--lime); border-color: #2E5D3A; font-weight: 700; }
 .sw { width: 42px; height: 24px; border-radius: 999px; background: #243140; position: relative; cursor: pointer; transition: background .2s; flex: none; }
-.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s var(--ease); }
-.sw.on { background: var(--lime); } .sw.on::after { transform: translateX(18px); }
-@media (max-width: 760px) { .dside { width: 64px; } .dside .lbl { display: none; } .dbrand .n { display: none; } .dmain { padding: 16px; } }
-</style>
+.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .22s var(--ease); }
+.sw.on { background: var(--lime); }
+.sw.on::after { transform: translateX(18px); }
+.pcard { display: flex; align-items: center; gap: 12px; }
+.pcard .ix { width: 34px; height: 34px; border-radius: 9px; background: #1B2430; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; color: #8D99A8; flex: none; }
+.tmsg { align-self: flex-start; max-width: 85%; background: rgba(198,244,50,.08); border: 1px solid rgba(198,244,50,.25); border-radius: 12px; padding: 10px 13px; font-size: 12.5px; }
+.tmsg.me { align-self: flex-end; background: #18202A; border-color: #243140; }
+.tmsg .tm { font-size: 10px; color: #6C7887; margin-top: 4px; }
+.dinput { width: 100%; background: #18202A; border: 1px solid #243140; color: #E8EDF2; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 13px; outline: none; transition: border-color .15s; }
+.dinput:focus { border-color: rgba(198,244,50,.5); }
+.dinput::placeholder { color: #556374; }
+.dtoast-wrap { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 50; }
+.dtoast { background: #141C25; color: #E8EDF2; border: 1px solid rgba(198,244,50,.35); padding: 10px 16px; border-radius: 11px; font-size: 12.5px; display: flex; gap: 8px; align-items: center; animation: dRise .3s var(--ease) both; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+.dtoast::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); flex: none; }
+.uver .nm { font-weight: 700; font-size: 13.5px; }
+.uver .vv { font-size: 11.5px; color: #6C7887; margin-top: 3px; }
+@media (max-width: 860px) { .dside { width: 56px; } .dside .lbl, .dside .dgroup, .dbrand .n, .dbrand .s, .duser .col { display: none; } .duser { justify-content: center; padding: 6px; } .dmain { padding: 16px; } .demo-shell { height: 76vh; } }
+@media (prefers-reduced-motion: reduce) { .dpage, .dtoast, .dcard, .dstat, .seg button, .strat button, .dbtn, .sw::after { animation: none !important; transition: none !important; } }</style>
 </head>
 <body>
 <div class="wrap">
@@ -52,81 +98,106 @@
   <main class="page-wrap" style="padding: 20px 18px 40px">
     <div class="demo-banner">🟡 <b>Интерактивная демонстрация</b> — это макет интерфейса в браузере. Никакие системные настройки и процессы не затрагиваются. <a href="download.html">Установить настоящее приложение →</a></div>
     <div class="demo-shell">
+      <div class="dchrome"><div class="dots"><i></i><i></i><i class="r"></i></div><span class="ttl">HABZAP</span><span class="ver">демо-режим · v2.0</span></div>
+      <div class="dbody">
       <aside class="dside">
-        <div class="dbrand"><img src="assets/brand/icon-64.png" width="26" height="26" alt="" /><span class="n">HAB<b>ZAP</b></span></div>
+        <div class="dbrand"><img src="assets/brand/icon-64.png" alt="" /><span><span class="n">HAB<b>ZAP</b></span><span class="s">BY HABEICM</span></span></div>
         <div class="dnav">
-          <button data-p="home" class="on">🏠 <span class="lbl">Главная</span></button>
-          <button data-p="zapret">🛡 <span class="lbl">Zapret</span></button>
-          <button data-p="tg">✈️ <span class="lbl">Telegram Proxy</span></button>
-          <button data-p="profiles">🎮 <span class="lbl">Профили</span></button>
-          <button data-p="settings">⚙️ <span class="lbl">Настройки</span></button>
-          <button data-p="updates">🔄 <span class="lbl">Обновления</span></button>
-          <button data-p="support">🛟 <span class="lbl">Поддержка</span></button>
+          <div class="dgroup">Управление</div>
+          <button data-p="home" class="on"><span class="ic">⌂</span><span class="lbl">Главная</span></button>
+          <button data-p="zapret"><span class="ic">🛡</span><span class="lbl">Zapret</span></button>
+          <button data-p="tg"><span class="ic">✈</span><span class="lbl">Telegram Proxy</span></button>
+          <div class="dgroup">Инструменты</div>
+          <button data-p="profiles"><span class="ic">🎮</span><span class="lbl">Игровые профили</span></button>
+          <div class="dgroup">Система</div>
+          <button data-p="updates"><span class="ic">↻</span><span class="lbl">Обновления</span></button>
+          <button data-p="settings"><span class="ic">⚙</span><span class="lbl">Настройки</span></button>
+          <button data-p="support"><span class="ic">◍</span><span class="lbl">Поддержка</span></button>
         </div>
-        <div style="margin-top:auto; padding: 10px 8px; font-size: 10px; color: #5C6975; letter-spacing: 1.4px;">DEMO · HABEICM</div>
+        <div class="duser"><div class="av">DE</div><div class="col"><div class="nm">HAB-DEMO</div><div class="sb">демо-установка</div></div></div>
       </aside>
       <div class="dmain">
         <section class="dpage on" id="dp-home">
-          <div class="dtitle">Управление обходом — в одном окне</div>
-          <div class="dsub">Так выглядит главное окно HABZAP: статус компонентов, запуск одной кнопкой и быстрый доступ ко всему.</div>
-          <div class="dcard"><div class="dstat ok" id="home-status">Всё работает</div><div style="margin-top:10px;color:#8D99A8;font-size:12.5px">Zapret и Telegram Proxy активны — стратегия <b id="home-strat" style="color:#E8EDF2">general (ALT11)</b></div>
-          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap"><button class="dbtn" onclick="stopAll()">Остановить всё</button><button class="dbtn ghost" onclick="startAll()">Запустить всё</button></div></div>
-          <div class="dcard"><b>Zapret</b><div style="color:#8D99A8;font-size:12px;margin-top:4px">Обход DPI для Discord и YouTube · v2.0.0</div></div>
-          <div class="dcard"><b>Telegram Proxy</b><div style="color:#8D99A8;font-size:12px;margin-top:4px">MTProto → WebSocket · локальный прокси · v1.12.0</div></div>
+          <div class="dtitle">Обход замедлений — в одном окне</div>
+          <div class="dsub">Главный экран HABZAP: статус компонентов, запуск одной кнопкой, быстрый доступ ко всем инструментам.</div>
+          <div class="dcard">
+            <div class="drow"><span class="dstat ok" id="home-status">Всё работает</span><span class="dstat" id="home-uptime">12 мин 34 с</span></div>
+            <div class="dhr"></div>
+            <div class="drow">
+              <div><b>Zapret</b><div style="color:#8D99A8;font-size:12px;margin-top:3px">Обход DPI · Discord · YouTube · <span id="home-strat" style="color:#E8EDF2">general (ALT11)</span></div></div>
+              <button class="dbtn" onclick="stopAll()">Остановить всё</button>
+            </div>
+            <div class="dhr"></div>
+            <div class="drow">
+              <div><b>Telegram Proxy</b><div style="color:#8D99A8;font-size:12px;margin-top:3px">MTProto → WebSocket · 127.0.0.1:1443</div></div>
+              <button class="dbtn ghost" onclick="startAll()">Запустить всё</button>
+            </div>
+          </div>
+          <div class="dgrid2">
+            <div class="dcard"><b>Что дальше?</b><div style="color:#8D99A8;font-size:12.5px;margin:6px 0 10px">Откройте Zapret — попробуйте выбрать стратегию и фильтры так же, как в настоящем приложении.</div><button class="dbtn sm" onclick="go('zapret')">Открыть Zapret</button></div>
+            <div class="dcard"><b>Нужна помощь?</b><div style="color:#8D99A8;font-size:12.5px;margin:6px 0 10px">Центр поддержки встроен в приложение: обращение, переписка, статусы.</div><button class="dbtn ghost sm" onclick="go('support')">Центр поддержки</button></div>
+          </div>
         </section>
         <section class="dpage" id="dp-zapret">
           <div class="dtitle">Zapret</div>
-          <div class="dsub">Попробуйте так же, как в приложении: выбор стратегии и фильтры применяются с мгновенной подсветкой.</div>
-          <div class="dcard"><div style="margin-bottom:8px; font-size: 13px; color:#AEB9C6">Game Filter</div>
-            <div class="seg" id="gf"><button data-v="disabled">Выкл</button><button data-v="tcp">TCP</button><button data-v="udp">UDP</button><button data-v="all">TCP + UDP</button></div></div>
-          <div class="dcard"><div style="margin-bottom:8px; font-size: 13px; color:#AEB9C6">IPSet Filter</div>
-            <div class="seg" id="ips"><button data-v="none">none</button><button data-v="loaded">loaded</button><button data-v="any">any</button></div></div>
-          <div class="dcard"><div style="font-size: 13px; color:#AEB9C6">Стратегия</div>
-            <div class="strat" id="strats"></div></div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap"><button class="dbtn" id="zrun" onclick="zStart()">Запустить</button><button class="dbtn ghost" onclick="zStop()">Остановить</button><span class="dstat" id="zstat">Остановлен</span></div>
+          <div class="dsub">Выберите стратегию и фильтры — подсветка мгновенная, применение с подтверждением, как в приложении.</div>
+          <div class="dgrid2">
+            <div class="dcard"><div class="dlabel">Game Filter — порты игр и сервисов</div><div class="seg" id="gf"><button data-v="disabled">Выкл</button><button data-v="tcp">TCP</button><button data-v="udp">UDP</button><button data-v="all">TCP + UDP</button></div></div>
+            <div class="dcard"><div class="dlabel">IPSet Filter — проверка IP по спискам</div><div class="seg" id="ips"><button data-v="none">none</button><button data-v="loaded">loaded</button><button data-v="any">any</button></div></div>
+          </div>
+          <div class="dcard"><div class="dlabel">Стратегия</div><div class="strat" id="strats"></div>
+            <div class="dhr"></div>
+            <div class="drow"><div class="dstat" id="zstat">Остановлен</div><div style="display:flex;gap:8px"><button class="dbtn" id="zrun">Запустить</button><button class="dbtn ghost" id="zstop">Остановить</button></div></div>
+          </div>
         </section>
         <section class="dpage" id="dp-tg">
           <div class="dtitle">Telegram Proxy</div>
-          <div class="dsub">Локальный MTProto-прокси поверх WebSocket для Telegram.</div>
-          <div class="dcard"><div style="display:flex; justify-content:space-between; align-items:center"><b>Движок</b><span class="dstat" id="tgstat">Остановлен</span></div>
-          <div style="margin-top:12px; display:flex; gap:10px"><button class="dbtn" onclick="tgStart()">Запустить</button><button class="dbtn ghost" onclick="tgStop()">Остановить</button></div></div>
-          <div class="dcard"><b>Как подключить Telegram</b><div style="color:#8D99A8;font-size:12.5px;margin-top:6px">В настройках Telegram: прокси SOCKS5 → 127.0.0.1:1443. HABZAP показывает ссылку и статус соединения.</div></div>
+          <div class="dsub">Локальный MTProto-прокси поверх WebSocket для Telegram Desktop.</div>
+          <div class="dcard"><div class="drow"><div><b>Движок</b><div style="color:#8D99A8;font-size:12px;margin-top:3px">Официальный бинарник v1.12.0 · SHA-256 проверен</div></div><span class="dstat" id="tgstat">Остановлен</span></div>
+            <div class="dhr"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dbtn" id="tgrun">Запустить</button><button class="dbtn ghost" id="tgstop">Остановить</button></div></div>
+          <div class="dcard"><b>Подключение Telegram</b><div style="color:#8D99A8;font-size:12.5px;margin:6px 0 10px">В настройках Telegram: Прокси → SOCKS5 → <b style="color:#E8EDF2">127.0.0.1:1443</b>. В приложении есть кнопка «Открыть в Telegram», которая делает это автоматически.</div><span class="dstat ok" id="tgport">Порт 1443 готов</span></div>
         </section>
         <section class="dpage" id="dp-profiles">
           <div class="dtitle">Игровые профили</div>
-          <div class="dsub">Профиль привязывает игру к стратегии. Добавьте демо-профиль — карточки полностью интерактивны.</div>
+          <div class="dsub">Профиль привязывает игру к своей стратегии. Добавляйте и удаляйте — карточки живые.</div>
           <div id="plist"></div>
-          <button class="dbtn ghost" onclick="addProfile()">＋ Добавить демо-профиль</button>
+          <button class="dbtn ghost" id="addprof">＋ Добавить демо-профиль</button>
+        </section>
+        <section class="dpage" id="dp-updates">
+          <div class="dtitle">Обновления</div>
+          <div class="dsub">Три компонента обновляются независимо: загрузка, проверка SHA-256, установка, откат при ошибке.</div>
+          <div class="dcard"><div class="drow"><div class="uver"><div class="nm">HABZAP</div><div class="vv">Установлена последняя версия</div></div><span class="dstat ok">Актуальная</span></div></div>
+          <div class="dcard"><div class="drow"><div class="uver"><div class="nm">Zapret</div><div class="vv">Доступна новая версия дистрибутива</div></div><button class="dbtn" id="demo-upd-btn">Обновить</button></div></div>
+          <div class="dcard"><div class="drow"><div class="uver"><div class="nm">Telegram Proxy</div><div class="vv">v1.12.0 · checksum совпадает с официальной</div></div><span class="dstat ok">Актуальная</span></div></div>
         </section>
         <section class="dpage" id="dp-settings">
           <div class="dtitle">Настройки</div>
-          <div class="dsub">Переключатели — настоящие, меняют этот демо-интерфейс.</div>
-          <div class="dcard"><div class="dswitch"><span>Тёмная тема демо</span><div class="sw on" id="swDark" onclick="this.classList.toggle('on'); document.querySelector('.demo-shell').style.background = this.classList.contains('on') ? '#0B0F14' : '#F4F7FA'; document.querySelector('.demo-shell').style.color = this.classList.contains('on') ? '#E8EDF2' : '#101820'"></div></div>
-          <div class="dswitch"><span>Сезонное оформление: Зима ❄️</span><div class="sw on" onclick="this.classList.toggle('on'); toast(this.classList.contains('on') ? 'Зимняя тема: акценты холодные' : 'Стандартная тема')"></div></div>
-          <div class="dswitch"><span>Автозапуск компонентов</span><div class="sw" onclick="this.classList.toggle('on'); toast('Демо: настройка сохранена')"></div></div></div>
-          <div class="dcard"><b>Профиль пользователя</b><div class="dstat" style="margin-top:10px">ID: HAB-DEMO</div></div>
-        </section>
-        <section class="dpage" id="dp-updates">
-            <div class="dtitle">Обновления</div>
-            <div class="dsub">Так выглядят обновления в приложении: три компонента, статусы и установка в один клик.</div>
-            <div class="dcard"><div style="display:flex;justify-content:space-between;align-items:center"><b>HABZAP</b><span class="dstat ok">Актуальная версия</span></div><div style="color:#8D99A8;font-size:12px;margin-top:6px">Установлена последняя версия — проверка через централизованный сервис (без лимитов GitHub).</div></div>
-            <div class="dcard"><div style="display:flex;justify-content:space-between;align-items:center"><b>Zapret</b><span class="dstat">Доступно обновление</span></div><div style="margin-top:10px"><button class="dbtn" id="demo-upd-btn">Обновить</button></div></div>
-            <div class="dcard"><div style="display:flex;justify-content:space-between;align-items:center"><b>Telegram Proxy</b><span class="dstat ok">Актуальная версия</span></div><div style="color:#8D99A8;font-size:12px;margin-top:6px">v1.12.0 · SHA-256 проверяется перед установкой</div></div>
-          </section>
-          <section class="dpage" id="dp-support">
-          <div class="dtitle">Центр поддержки</div>
-          <div class="dsub">Сценарий создания обращения. Демо-данные не покидают браузер.</div>
+          <div class="dsub">Переключатели настоящие — меняют этот демо-интерфейс.</div>
           <div class="dcard">
-            <div class="seg" id="cat"><button data-v="zapret" class="on">Не запускается Zapret</button><button data-v="tgproxy">Telegram Proxy</button><button data-v="other">Другое</button></div>
-            <input id="subj" placeholder="Тема обращения" style="width:100%; margin-top:12px; background:#18202A; border:1px solid #243140; color:#E8EDF2; border-radius:10px; padding:10px 12px; font: inherit" />
-            <button class="dbtn" style="margin-top:12px" onclick="sendTicket()">Отправить обращение</button>
+            <div class="drow" style="padding:8px 0"><span>Тёмная тема</span><div class="sw on" id="swDark"></div></div>
+            <div class="dhr"></div>
+            <div class="drow" style="padding:8px 0"><span>Сезонное оформление: Зима ❄️</span><div class="sw on" data-toast="Зимняя тема: холодные акценты"></div></div>
+            <div class="drow" style="padding:8px 0"><span>Автозапуск компонентов при старте</span><div class="sw" data-toast="Настройка сохранена (демо)"></div></div>
+          </div>
+          <div class="dcard"><div class="drow"><div><b>Профиль</b><div style="color:#8D99A8;font-size:12px;margin-top:3px">Анонимный логин установки — нужен для поддержки</div></div><span class="dstat ok">HAB-DEMO</span></div></div>
+        </section>
+        <section class="dpage" id="dp-support">
+          <div class="dtitle">Центр поддержки</div>
+          <div class="dsub">Сценарий обращения: категория → тема → отправка → ответ. Демо-данные не покидают браузер.</div>
+          <div class="dcard">
+            <div class="dlabel">Категория</div>
+            <div class="seg" id="cat"><button data-v="zapret" class="on">Не запускается Zapret</button><button data-v="tgproxy">Telegram Proxy</button><button data-v="update">Обновление</button><button data-v="other">Другое</button></div>
+            <div class="dhr"></div>
+            <input class="dinput" id="subj" placeholder="Тема обращения" />
+            <div style="margin-top:10px"><button class="dbtn" id="sendticket">Отправить обращение</button></div>
             <div id="ticket-flow" style="margin-top:14px"></div>
           </div>
         </section>
       </div>
+      </div>
     </div>
-  </main>
-  <footer class="site-foot"><div class="foot-in">
+    <footer class="site-foot"><div class="foot-in">
     <div class="fb">HAB<b>ZAP</b></div>
     <div class="fl"><a href="download.html">Скачать</a><a href="demo.html">Демо</a><a href="support.html">Поддержка</a><a href="https://github.com/HABEICM/HABZAP">GitHub</a></div>
     <div class="fc">© HABEICM · demo-режим полностью локальный</div>
@@ -134,85 +205,143 @@
 </div>
 <script>
 (function () {
-  var state = { zapret: 'stopped', tg: 'stopped', strat: 'general (ALT11)', gf: 'disabled', ips: 'none', profiles: [
+  var state = { zapret: 'stopped', tg: 'stopped', strat: 'general (ALT11)', uptime: 754, profiles: [
     { name: 'Counter-Strike 2', strat: 'general (ALT7)' },
-    { name: 'Fortnite', strat: 'general (ALT11)' }
+    { name: 'Fortnite', strat: 'general (ALT11)' },
+    { name: 'Rust', strat: 'general (ALT5)' }
   ] };
-  function toast(msg) { var t = document.createElement('div'); t.className = 'dtoast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); }
-  function seg(id, onChange) {
+  var strategies = ['general', 'general (ALT5)', 'general (ALT6)', 'general (ALT7)', 'general (ALT8)', 'general (ALT9)', 'general (ALT10)', 'general (ALT11)', 'general (ALT12)', 'general (FAKE TLS)'];
+
+  var twrap = document.createElement('div'); twrap.className = 'dtoast-wrap'; document.body.appendChild(twrap);
+  function toast(msg) { var t = document.createElement('div'); t.className = 'dtoast'; t.textContent = msg; twrap.appendChild(t); setTimeout(function () { t.remove(); }, 2800); }
+
+  window.go = function (p) {
+    document.querySelectorAll('.dnav button').forEach(function (x) { x.classList.remove('on'); });
+    var b = document.querySelector('.dnav button[data-p="' + p + '"]'); if (b) b.classList.add('on');
+    document.querySelectorAll('.dpage').forEach(function (x) { x.classList.remove('on'); });
+    var pg = document.getElementById('dp-' + p); if (pg) pg.classList.add('on');
+  };
+  document.querySelector('.dnav').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; go(b.dataset.p);
+  });
+
+  function seg(id, fn) {
     var box = document.getElementById(id);
     box.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      if (box.dataset.busy) return;
+      var b = e.target.closest('button'); if (!b || box.dataset.busy) return;
       box.dataset.busy = '1';
-      [...box.children].forEach(function (x) { x.classList.remove('on'); });
+      Array.prototype.forEach.call(box.children, function (x) { x.classList.remove('on'); });
       b.classList.add('applying');
-      setTimeout(function () {
-        b.classList.remove('applying'); b.classList.add('on');
-        delete box.dataset.busy;
-        onChange(b.dataset.v);
-      }, 700);
+      setTimeout(function () { b.classList.remove('applying'); b.classList.add('on'); delete box.dataset.busy; fn(b.dataset.v); }, 650);
     });
   }
-  seg('gf', function (v) { state.gf = v; toast('Game Filter: ' + ({ disabled: 'Выкл', tcp: 'TCP', udp: 'UDP', all: 'TCP + UDP' })[v] + ' — применено'); });
-  seg('ips', function (v) { state.ips = v; toast('IPSet: ' + v + ' — применено'); });
-  var strategies = ['general', 'general (ALT5)', 'general (ALT6)', 'general (ALT7)', 'general (ALT8)', 'general (ALT9)', 'general (ALT10)', 'general (ALT11)', 'general (ALT12)', 'general (FAKE TLS)'];
+  var gfNames = { disabled: 'Выкл', tcp: 'TCP', udp: 'UDP', all: 'TCP + UDP' };
+  seg('gf', function (v) { toast('Game Filter: ' + gfNames[v] + ' — применено'); });
+  seg('ips', function (v) { toast('IPSet: ' + v + ' — применено'); });
+  seg('cat', function () {});
+
   function paintStrats() {
     var box = document.getElementById('strats'); box.innerHTML = '';
     strategies.forEach(function (s) {
       var b = document.createElement('button'); b.textContent = s;
       if (s === state.strat) b.classList.add('on');
-      b.onclick = function () { state.strat = s; paintStrats(); document.getElementById('home-strat').textContent = s; toast('Стратегия: ' + s); };
+      b.onclick = function () { state.strat = s; paintStrats(); var h = document.getElementById('home-strat'); if (h) h.textContent = s; toast('Стратегия: ' + s); };
       box.appendChild(b);
     });
   }
   paintStrats();
-  function zStart() { state.zapret = 'running'; document.getElementById('zstat').textContent = 'Запуск…'; document.getElementById('zstat').className = 'dstat'; setTimeout(function () { document.getElementById('zstat').textContent = 'Работает · ' + state.strat; document.getElementById('zstat').className = 'dstat ok'; document.getElementById('home-status').textContent = state.tg === 'running' ? 'Всё работает' : 'Zapret работает'; toast('Zapret запущен'); }, 900); }
-  function zStop() { state.zapret = 'stopped'; document.getElementById('zstat').textContent = 'Остановлен'; document.getElementById('zstat').className = 'dstat'; toast('Zapret остановлен'); }
-  window.zStart = zStart; window.zStop = zStop;
-  function tgStart() { state.tg = 'running'; var s = document.getElementById('tgstat'); s.textContent = 'Подключение…'; s.className = 'dstat'; setTimeout(function () { s.textContent = 'Порт 1443 · готов'; s.className = 'dstat ok'; toast('Telegram Proxy запущен'); }, 800); }
-  function tgStop() { state.tg = 'stopped'; var s = document.getElementById('tgstat'); s.textContent = 'Остановлен'; s.className = 'dstat'; toast('Telegram Proxy остановлен'); }
-  window.tgStart = tgStart; window.tgStop = tgStop;
-  function startAll() { zStart(); tgStart(); }
-  function stopAll() { zStop(); tgStop(); }
-  window.startAll = startAll; window.stopAll = stopAll;
+
+  function fmtU(s) { var m = Math.floor(s / 60), ss = s % 60; return m + ' мин ' + (ss < 10 ? '0' : '') + ss + ' с'; }
+  setInterval(function () {
+    if (state.zapret === 'running') { state.uptime++; var u = document.getElementById('home-uptime'); if (u) u.textContent = fmtU(state.uptime); }
+  }, 1000);
+
+  var zstat = document.getElementById('zstat');
+  function zStart() {
+    if (state.zapret === 'running') { toast('Zapret уже запущен'); return; }
+    zstat.className = 'dstat spin'; zstat.textContent = 'Запуск…';
+    setTimeout(function () {
+      state.zapret = 'running'; state.uptime = 0;
+      zstat.className = 'dstat ok'; zstat.textContent = 'Работает · ' + state.strat;
+      var hs = document.getElementById('home-status'); hs.textContent = state.tg === 'running' ? 'Всё работает' : 'Zapret работает'; hs.className = 'dstat ok';
+      toast('Zapret запущен · ' + state.strat);
+    }, 1000);
+  }
+  function zStop() {
+    state.zapret = 'stopped';
+    zstat.className = 'dstat'; zstat.textContent = 'Остановлен';
+    var hs = document.getElementById('home-status'); hs.textContent = 'Остановлено'; hs.className = 'dstat';
+    toast('Zapret остановлен');
+  }
+  document.getElementById('zrun').addEventListener('click', zStart);
+  document.getElementById('zstop').addEventListener('click', zStop);
+  window.startAll = function () { zStart(); tgStart(); };
+  window.stopAll = function () { zStop(); tgStop(); };
+
+  var tgstat = document.getElementById('tgstat');
+  function tgStart() {
+    if (state.tg === 'running') { toast('Telegram Proxy уже запущен'); return; }
+    tgstat.className = 'dstat spin'; tgstat.textContent = 'Подключение…';
+    setTimeout(function () { state.tg = 'running'; tgstat.className = 'dstat ok'; tgstat.textContent = 'Порт 1443 · готов'; toast('Telegram Proxy запущен'); }, 900);
+  }
+  function tgStop() { state.tg = 'stopped'; tgstat.className = 'dstat'; tgstat.textContent = 'Остановлен'; toast('Telegram Proxy остановлен'); }
+  document.getElementById('tgrun').addEventListener('click', tgStart);
+  document.getElementById('tgstop').addEventListener('click', tgStop);
+
   function paintProfiles() {
     var box = document.getElementById('plist'); box.innerHTML = '';
     state.profiles.forEach(function (p, i) {
-      var d = document.createElement('div'); d.className = 'dcard';
-      d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>' + p.name + '</b><span class="dstat ok">' + p.strat + '</span></div>';
-      var del = document.createElement('button'); del.className = 'dbtn ghost'; del.style.cssText = 'margin-top:10px;padding:6px 12px;font-size:12px'; del.textContent = 'Удалить';
+      var c = document.createElement('div'); c.className = 'dcard';
+      var row = document.createElement('div'); row.className = 'pcard';
+      var ix = document.createElement('div'); ix.className = 'ix'; ix.textContent = p.name.slice(0, 2).toUpperCase();
+      var mid = document.createElement('div'); mid.style.flex = '1'; mid.style.minWidth = '0';
+      mid.innerHTML = '<b>' + p.name + '</b><div style="color:#8D99A8;font-size:11.5px;margin-top:2px">Стратегия: ' + p.strat + '</div>';
+      var del = document.createElement('button'); del.className = 'dbtn ghost sm'; del.textContent = 'Удалить';
       del.onclick = function () { state.profiles.splice(i, 1); paintProfiles(); toast('Профиль удалён'); };
-      d.appendChild(del);
-      box.appendChild(d);
+      row.appendChild(ix); row.appendChild(mid); row.appendChild(del);
+      c.appendChild(row); box.appendChild(c);
     });
-    if (!state.profiles.length) { var e = document.createElement('div'); e.className = 'dcard'; e.textContent = 'Профилей нет — добавьте первый демо-профиль.'; box.appendChild(e); }
+    if (!state.profiles.length) {
+      var e = document.createElement('div'); e.className = 'dcard';
+      e.innerHTML = '<b>Профилей пока нет</b><div style="color:#8D99A8;font-size:12px;margin-top:4px">Добавьте первый — в настоящем приложении профиль запоминает стратегию игры.</div>';
+      box.appendChild(e);
+    }
   }
   paintProfiles();
-  window.addProfile = function () { state.profiles.push({ name: 'Моя игра ' + (state.profiles.length + 1), strat: state.strat }); paintProfiles(); toast('Демо-профиль добавлен'); };
-  seg('cat', function (v) { });
-  document.addEventListener('click', function (e) {
-    if (e.target && e.target.id === 'demo-upd-btn') {
-      var b = e.target;
-      b.textContent = 'Установка…';
-      setTimeout(function () { b.textContent = 'Установлено ✓'; toast('Zapret обновлён (демо)'); }, 1500);
-    }
+  document.getElementById('addprof').addEventListener('click', function () {
+    state.profiles.push({ name: 'Моя игра ' + (state.profiles.length + 1), strat: state.strat });
+    paintProfiles(); toast('Демо-профиль добавлен');
   });
-  window.sendTicket = function () {
-    var s = document.getElementById('subj').value || 'Без темы';
-    var flow = document.getElementById('ticket-flow');
-    flow.innerHTML = '<div class="dstat">Отправлено: ' + s + '</div>';
+
+  document.querySelectorAll('.sw[data-toast]').forEach(function (sw) {
+    sw.addEventListener('click', function () { sw.classList.toggle('on'); toast(sw.dataset.toast); });
+  });
+  var dark = document.getElementById('swDark');
+  dark.addEventListener('click', function () {
+    dark.classList.toggle('on');
+    toast(dark.classList.contains('on') ? 'Тёмная тема (демо)' : 'Светлая тема (демо)');
+  });
+
+  document.getElementById('sendticket').addEventListener('click', function () {
+    var s = document.getElementById('subj').value.trim() || 'Без темы';
+    var flow = document.getElementById('ticket-flow'); flow.innerHTML = '';
+    var mine = document.createElement('div'); mine.className = 'tmsg me';
+    mine.innerHTML = s + '<div class="tm">Только что · вы</div>';
+    flow.appendChild(mine);
+    var waiting = document.createElement('div'); waiting.className = 'dstat spin'; waiting.style.marginTop = '10px'; waiting.textContent = 'Отправка…';
+    flow.appendChild(waiting);
     setTimeout(function () {
-      flow.innerHTML += '<div class="dcard" style="border-color: rgba(198,244,50,.35)"><b>Поддержка:</b> Спасибо за обращение! Это демо-ответ. В настоящем приложении ответ появится в разделе «Поддержка» автоматически.</div>';
-      toast('Демо-ответ получен');
-    }, 1400);
-  };
-  document.querySelector('.dnav').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    document.querySelectorAll('.dnav button').forEach(function (x) { x.classList.remove('on'); });
-    b.classList.add('on');
-    document.querySelectorAll('.dpage').forEach(function (p) { p.classList.remove('on'); });
-    document.getElementById('dp-' + b.dataset.p).classList.add('on');
+      waiting.remove();
+      var ans = document.createElement('div'); ans.className = 'tmsg';
+      ans.innerHTML = 'Спасибо за обращение! Это демо-ответ. В настоящем приложении ответ появится в разделе «Поддержка» автоматически.<div class="tm">Поддержка HABZAP</div>';
+      flow.appendChild(ans); toast('Ответ получен (демо)');
+    }, 1600);
+  });
+
+  document.getElementById('demo-upd-btn').addEventListener('click', function () {
+    var b = this; b.textContent = 'Скачивание…';
+    setTimeout(function () { b.textContent = 'Проверка SHA-256…'; }, 900);
+    setTimeout(function () { b.textContent = 'Установлено ✓'; b.className = 'dbtn ghost'; toast('Zapret обновлён (демо)'); }, 2100);
   });
 })();
 </script>
