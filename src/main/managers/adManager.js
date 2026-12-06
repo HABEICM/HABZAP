@@ -106,8 +106,13 @@ class AdManager {
   _indexFile() { return path.join(paths.userDataDir(), 'ad-cache.json'); }
 
   fallbackBanner() {
+    // Keep the built-in SVG in a real user-data path; file:/// cannot reliably read app.asar assets.
+    const local = path.join(this.adsDir(), 'habzap-fallback.svg');
+    try {
+      if (!fs.existsSync(local)) fs.copyFileSync(path.join(__dirname, '..', '..', 'renderer', 'assets', 'ads', 'fallback.svg'), local);
+    } catch (e) { logger.warn('Ads fallback copy failed: ' + (e.message || e)); }
     return {
-      id: 'fallback', format: 'svg', local: path.join(__dirname, '..', '..', 'renderer', 'assets', 'ads', 'fallback.svg'),
+      id: 'fallback', format: 'svg', local,
       clickUrl: null, label: 'Реклама', priority: -1, advertiser: 'HABZAP', intervalMs: 15000, fallback: true,
     };
   }
@@ -233,7 +238,7 @@ class AdManager {
       this.lastError = e.message;
       logger.warn(`Ads refresh failed: ${e.message}`);
       // offline / error: keep last good cache; fall back only if nothing cached
-      if (!this.current) {
+      if (!this.current || !this.current.local || !fs.existsSync(this.current.local)) {
         this.current = this.banners.length ? this.pickBanner() : this.fallbackBanner();
         this._notify();
       }
