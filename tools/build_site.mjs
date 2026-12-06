@@ -15,6 +15,7 @@ const NAV = [
   ['/zapret.html', 'Zapret'],
   ['/telegram-proxy.html', 'Telegram Proxy'],
   ['/game-profiles.html', 'Игровые профили'],
+  ['/demo.html', 'Демо'],
   ['/faq.html', 'Вопросы'],
   ['/advertisers.html', 'Рекламодателям'],
   ['/contacts.html', 'Контакты'],
