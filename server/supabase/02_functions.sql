@@ -1,4 +1,4 @@
--- HABZAP functions (SECURITY DEFINER) + admin auth. Order-corrected.
+﻿-- HABZAP functions (SECURITY DEFINER) + admin auth. Order-corrected.
 create extension if not exists pgcrypto;
 
 -- contacts storage used by the manifest
@@ -15,13 +15,13 @@ begin
 end $$;
 
 create or replace function private.get_secret(key text)
-returns text language sql stable security definer set search_path = private, public as $$
+returns text language sql stable security definer set search_path = private, public, extensions as $$
   select value from private.app_secrets where key = get_secret.key
 $$;
 
 -- ---------- bootstrap: called once with the OWNER password ----------
 create or replace function public.admin_bootstrap(password text)
-returns text language plpgsql security definer set search_path = private, public as $$
+returns text language plpgsql security definer set search_path = private, public, extensions as $$
 declare u text := 'HABEICM'; salt text; secret text;
 begin
   if length(coalesce(password, '')) < 32 then raise exception 'PASSWORD_TOO_SHORT'; end if;
@@ -39,7 +39,7 @@ end $$;
 
 -- ---------- auth ----------
 create or replace function public.admin_login(username text, password text)
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 declare r record; h text; sid text; exp timestamptz; secret text; payload text;
 begin
   select * into r from private.admin_creds where username = admin_login.username limit 1;
@@ -47,7 +47,7 @@ begin
   h := encode(digest(r.username || ':' || coalesce(password, '') || ':' || r.pass_salt, 'sha256'), 'hex');
   if h <> r.pass_hash then perform pg_sleep(0.4); raise exception 'BAD_CREDENTIALS'; end if;
   sid := encode(gen_random_bytes(32), 'hex');
-  exp := now() + interval '12 hours';
+  exp := now() + interval '7 days';
   insert into private.sessions (id, admin_id, expires_at) values (sid, r.id, exp);
   secret := private.get_secret('session_secret');
   payload := sid || '.' || floor(extract(epoch from exp))::bigint::text;
@@ -55,7 +55,7 @@ begin
 end $$;
 
 create or replace function public.admin_verify(token text)
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 declare parts text[]; secret text; sid text; exps bigint; payload text; sig text;
 begin
   if token is null or array_length(string_to_array(token, '.'), 1) <> 3 then raise exception 'BAD_TOKEN'; end if;
@@ -67,12 +67,12 @@ begin
   sid := parts[1]; exps := parts[2]::bigint;
   if to_timestamp(exps) < now() then raise exception 'SESSION_EXPIRED'; end if;
   if not exists (select 1 from private.sessions where id = sid and expires_at > now()) then raise exception 'SESSION_EXPIRED'; end if;
-  update private.sessions set expires_at = now() + interval '12 hours' where id = sid;
+  update private.sessions set expires_at = now() + interval '7 days' where id = sid;
   return json_build_object('ok', true);
 end $$;
 
 create or replace function public.admin_logout(token text)
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 declare parts text[]; secret text;
 begin
   parts := string_to_array(coalesce(token, ''), '.');
@@ -86,7 +86,7 @@ begin
 end $$;
 
 create or replace function public.admin_change_password(token text, current_pw text, next_pw text)
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 declare r record; salt text; h text;
 begin
   perform public.admin_verify(token);
@@ -103,7 +103,7 @@ end $$;
 
 -- ---------- admin data (token-guarded) ----------
 create or replace function public.stats_overview(token text)
-returns json language sql stable security definer set search_path = private, public as $$
+returns json language sql stable security definer set search_path = private, public, extensions as $$
   select public.admin_verify(token) || jsonb_build_object(
     'installs', (select count(*) from public.installs),
     'active24h', (select count(*) from public.installs where last_seen > now() - interval '1 day'),
@@ -120,7 +120,7 @@ returns json language sql stable security definer set search_path = private, pub
 $$;
 
 create or replace function public.stats_activity(token text, days int default 14)
-returns json language sql stable security definer set search_path = private, public as $$
+returns json language sql stable security definer set search_path = private, public, extensions as $$
   select public.admin_verify(token) || jsonb_build_object(
     'activity', (select coalesce(json_agg(x), '[]') from (
       select date(ts) d, count(distinct install_id) users, count(*) events
@@ -134,14 +134,14 @@ returns json language sql stable security definer set search_path = private, pub
 $$;
 
 create or replace function public.stats_versions(token text)
-returns json language sql stable security definer set search_path = private, public as $$
+returns json language sql stable security definer set search_path = private, public, extensions as $$
   select public.admin_verify(token) || jsonb_build_object('versions',
     (select coalesce(json_agg(x), '[]') from (select app_version v, count(*) c from public.installs group by 1 order by 2 desc) x)
   )::json
 $$;
 
 create or replace function public.installs_list(token text, q text default '')
-returns json language sql stable security definer set search_path = private, public as $$
+returns json language sql stable security definer set search_path = private, public, extensions as $$
   select public.admin_verify(token) || jsonb_build_object('rows',
     (select coalesce(json_agg(to_jsonb(i)), '[]') from (
       select * from public.installs
@@ -151,7 +151,7 @@ returns json language sql stable security definer set search_path = private, pub
 $$;
 
 create or replace function public.events_list(token text, q text default '', type text default '', level text default '', max_rows int default 300)
-returns json language sql stable security definer set search_path = private, public as $$
+returns json language sql stable security definer set search_path = private, public, extensions as $$
   select public.admin_verify(token) || jsonb_build_object('rows',
     (select coalesce(json_agg(to_jsonb(e)), '[]') from (
       select * from public.events
@@ -163,7 +163,7 @@ returns json language sql stable security definer set search_path = private, pub
 $$;
 
 create or replace function public.campaigns_list(token text)
-returns json language sql stable security definer set search_path = private, public as $$
+returns json language sql stable security definer set search_path = private, public, extensions as $$
   select public.admin_verify(token) || jsonb_build_object('rows',
     (select coalesce(json_agg(to_jsonb(c)), '[]') from (
       select id, name, advertiser, headline, description, click_url, banner_path, format, placement,
@@ -173,7 +173,7 @@ returns json language sql stable security definer set search_path = private, pub
 $$;
 
 create or replace function public.campaign_save(token text, data jsonb)
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 declare r record; new_id bigint;
 begin
   perform public.admin_verify(token);
@@ -201,7 +201,7 @@ begin
 end $$;
 
 create or replace function public.campaign_delete(token text, cid bigint)
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 begin
   perform public.admin_verify(token);
   delete from public.campaigns where id = cid;
@@ -209,7 +209,7 @@ begin
 end $$;
 
 create or replace function public.banner_upload(token text, name text, fmt text, b64 text)
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 declare allowed text[] := array['png','jpg','jpeg','gif','webp','svg','mp4','webm']; sz int;
 begin
   perform public.admin_verify(token);
@@ -225,20 +225,20 @@ begin
 end $$;
 
 create or replace function public.banner_list(token text)
-returns json language sql stable security definer set search_path = private, public as $$
+returns json language sql stable security definer set search_path = private, public, extensions as $$
   select public.admin_verify(token) || jsonb_build_object('rows',
     (select coalesce(json_agg(x), '[]') from (select name, format, bytes, created_at from public.banner_files order by created_at desc limit 100) x)
   )::json
 $$;
 
 create or replace function public.settings_get(token text)
-returns json language sql stable security definer set search_path = private, public as $$
+returns json language sql stable security definer set search_path = private, public, extensions as $$
   select public.admin_verify(token) || jsonb_build_object('contacts',
     coalesce((select value from public.app_settings where key='contacts'), '{"telegram":"@hasimzq","email":""}'::jsonb))::json
 $$;
 
 create or replace function public.settings_set(token text, contacts jsonb)
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 begin
   perform public.admin_verify(token);
   insert into public.app_settings (key, value) values ('contacts', contacts)
@@ -248,7 +248,7 @@ end $$;
 
 -- ---------- public client functions (anon-callable via RPC) ----------
 create or replace function public.client_hello(p_install_id text, p_app_version text default '', p_zapret_version text default '', p_tgws_version text default '', p_os_version text default '', p_telemetry boolean default true)
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 begin
   if p_install_id !~ '^[a-f0-9-]{8,64}$' then raise exception 'BAD_INSTALL_ID'; end if;
   insert into public.installs (install_id, app_version, zapret_version, tgws_version, os_version, launches, telemetry_enabled)
@@ -261,7 +261,7 @@ begin
 end $$;
 
 create or replace function public.client_event(p_install_id text, p_type text, p_component text default '', p_level text default 'info', p_message text default '', p_app_version text default '')
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 declare t boolean;
 begin
   if p_install_id !~ '^[a-f0-9-]{8,64}$' then raise exception 'BAD_INSTALL_ID'; end if;
@@ -276,7 +276,7 @@ begin
 end $$;
 
 create or replace function public.client_impression(p_campaign_id bigint, p_install_id text)
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 declare recent boolean;
 begin
   if p_install_id !~ '^[a-f0-9-]{8,64}$' then raise exception 'BAD_INSTALL_ID'; end if;
@@ -289,7 +289,7 @@ begin
 end $$;
 
 create or replace function public.client_click(p_campaign_id bigint)
-returns json language plpgsql security definer set search_path = private, public as $$
+returns json language plpgsql security definer set search_path = private, public, extensions as $$
 declare u text;
 begin
   select click_url into u from public.campaigns where id = p_campaign_id;
