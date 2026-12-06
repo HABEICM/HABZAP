@@ -11,7 +11,7 @@
 | Desktop-приложение (Electron) | `src/` |production-бета, публикуется через GitHub Releases |
 | Публичный сайт | `site/` → GitHub Pages | https://habeicm.github.io/HABZAP/ |
 | Backend (админка, аналитика, реклама) | `server/` | код готов, развёртывание — см. DEPLOYMENT.md |
-| Веб-админ-панель | `server/admin.html` | обслуживается backend'ом |
+| Веб-админ-панель | `site/admin.html` | обслуживается backend'ом |
 | CI | `.github/workflows/` | тесты → изоляция → сборка → релиз |
 
 ## Ключевые принципы

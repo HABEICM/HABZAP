@@ -121,6 +121,7 @@ jobs:
             release/HABZAP-Portable-x64.exe
             release/SHA256SUMS.txt
             release/release-manifest.json
+          prerelease: true
           body: |
             **HABZAP Public Beta**
 

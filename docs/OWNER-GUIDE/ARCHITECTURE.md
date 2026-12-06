@@ -38,7 +38,7 @@
 
 ## Backend
 
-`server/index.js` — единственный процесс: API + SQLite + статика админки. Схема и миграции — при старте (`CREATE TABLE IF NOT EXISTS`). См. DATABASE.md / API.md.
+`Supabase (server/supabase)` — единственный процесс: API + SQLite + статика админки. Схема и миграции — при старте (`CREATE TABLE IF NOT EXISTS`). См. DATABASE.md / API.md.
 
 ## Сайт
 
