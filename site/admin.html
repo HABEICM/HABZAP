@@ -174,7 +174,14 @@ input,select,textarea{font-family:inherit}
   // Production backend (Supabase): persistent Postgres, RLS, server-verified sessions.
   const SUPA = 'https://hhqoebmchqmmjkwbvfsb.supabase.co';
   const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhocW9lYm1jaHFtbWprd2J2ZnNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTU2OTQsImV4cCI6MjExMjA3MTY5NH0.yaovzxSdZ8PEejsQA3G585saHbOy_E9XhoPNLi9ZJMY';
-  let token = sessionStorage.getItem('habzap_admin_token') || '';
+  let token = '';
+  try {
+    const saved = JSON.parse(localStorage.getItem('habzap_admin_session') || 'null');
+    if (saved && saved.token && saved.exp && Date.now() < saved.exp) token = saved.token;
+    else localStorage.removeItem('habzap_admin_session');
+  } catch { localStorage.removeItem('habzap_admin_session'); }
+  function persistSession(tok) { try { localStorage.setItem('habzap_admin_session', JSON.stringify({ token: tok, exp: Date.now() + 12 * 3600 * 1000 })); } catch { /* ignore */ } }
+  function clearSession() { try { localStorage.removeItem('habzap_admin_session'); } catch { /* ignore */ } }
 
   function toast(msg, type) { const t = document.createElement('div'); t.className = 'toast ' + (type || ''); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 4000); }
   async function rpc(fn, body) {
@@ -186,6 +193,17 @@ input,select,textarea{font-family:inherit}
   }
   function showLogin() { $('scr-login').style.display = 'flex'; $('scr-app').style.display = 'none'; }
   function showApp() { $('scr-login').style.display = 'none'; $('scr-app').style.display = 'flex'; loadDashboard(); }
+  // session restore: verify the saved token against the server before showing the app
+  async function restoreSession() {
+    if (!token) { showLogin(); return; }
+    try {
+      const r = await fetch(SUPA + '/rest/v1/rpc/admin_verify', { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+      const j = await r.json().catch(() => null);
+      if (r.status === 200 && j && j.ok !== false && !j.message) showApp();
+      else { token = ''; clearSession(); showLogin(); }
+    } catch { showLogin(); }
+  }
+  restoreSession();
 
   $('lg-btn').addEventListener('click', async () => {
     try {
@@ -198,7 +216,8 @@ input,select,textarea{font-family:inherit}
     } catch (e) { $('lg-err').textContent = e.message; }
   });
   $('lg-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('lg-btn').click(); });
-  $('nav-logout').addEventListener('click', (e) => { e.preventDefault(); rpc('admin_logout').catch(() => {}); token = ''; sessionStorage.removeItem('habzap_admin_token'); showLogin(); });
+  $('nav-logout').addEventListener('click', (e) => { e.preventDefault(); rpc('admin_logout').catch(() => {}); token = '';
+      clearSession(); showLogin(); });
 
   document.querySelectorAll('.nav a[data-page]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
@@ -206,7 +225,7 @@ input,select,textarea{font-family:inherit}
     document.querySelectorAll('[id^="pg-"]').forEach((p) => p.style.display = 'none');
     $('pg-' + a.dataset.page).style.display = 'block';
     $('page-title').textContent = a.textContent.replace(/^\S+\s/, '');
-    ({ dashboard: loadDashboard, users: loadUsers, logs: loadLogs, campaigns: loadCampaigns, settings: loadSettings })[a.dataset.page]?.();
+    ({ dashboard: loadDashboard, users: () => { loadUsers(); loadProblems && loadProblems(); }, logs: loadLogs, campaigns: loadCampaigns, support: loadSupport, settings: loadSettings })[a.dataset.page]?.();
   }));
 
   async function loadDashboard() {
@@ -381,7 +400,8 @@ async function openSupportTicket(id) {
 $('sup-refresh').addEventListener('click', loadSupport);
 $('sup-find').addEventListener('click', loadSupport);
 $('sup-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadSupport(); });
-    $('pw-save').addEventListener('click', async () => { try { await rpc('admin_change_password', { current_pw: $('pw-cur').value, next_pw: $('pw-new').value }); toast('Пароль изменён. Войдите заново.', 'ok'); token = ''; sessionStorage.removeItem('habzap_admin_token'); setTimeout(showLogin, 1200); } catch (e) { toast(e.message, 'err'); } });
+    $('pw-save').addEventListener('click', async () => { try { await rpc('admin_change_password', { current_pw: $('pw-cur').value, next_pw: $('pw-new').value }); toast('Пароль изменён. Войдите заново.', 'ok'); token = '';
+      clearSession(); setTimeout(showLogin, 1200); } catch (e) { toast(e.message, 'err'); } });
 
   // session restore
   if (token) { rpc('stats_overview').then(() => showApp()).catch(() => showLogin()); } else showLogin();

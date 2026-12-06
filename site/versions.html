@@ -56,6 +56,11 @@
     <p style="color:var(--txt2);font-size:13.5px;margin:6px 0"># Changelog HABZAP</p>
 <p style="color:var(--txt2);font-size:13.5px;margin:6px 0">Created by HABEICM.</p>
 </section>
+<section class="panel card" style="margin-bottom:16px"><h2 style="font-family:var(--fd);font-size:19px;font-weight:700;margin-bottom:10px">[2.0.0-beta.9] — 2026-12-06</h2>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Админка: разделы открываются корректно</b> — добавлен контейнер поддержки и её загрузчик; пустой контент при клике на раздел устранён.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Админка: авторизация сохраняется после F5 и повторного открытия браузера</b> — сессия хранится с TTL 12 часов и проверяется сервером при каждом открытии; выход и смена пароля сбрасывают её.</li>
+<li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px">Поддержка: все запросы через main-процесс (исправляетFailed to fetch), проверено в собранном приложении.</li>
+</section>
 <section class="panel card" style="margin-bottom:16px"><h2 style="font-family:var(--fd);font-size:19px;font-weight:700;margin-bottom:10px">[2.0.0-beta.8] — 2026-12-06</h2>
 <li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Исправлен «Failed to fetch» в поддержке</b>: все запросы поддержки теперь идут через main-процесс (CSP рендерера запрещал прямую сеть). Загрузка/создание/переписка работают.</li>
 <li style="margin:4px 0 4px 18px;color:var(--txt2);font-size:13.5px"><b style="color:var(--txt)">Game Filter и IPSet применяются мгновенно</b>: кнопка подсвечивается сразу, показывает «Применение…», Zapret перезапускается, состояние подтверждается свежим статусом. Раньше интерфейс показывал устаревший кэш статуса.</li>
