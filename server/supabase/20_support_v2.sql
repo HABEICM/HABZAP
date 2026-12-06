@@ -105,20 +105,20 @@ $$;
 
 create or replace function public.sp_support_thread(token text, p_ticket_id bigint)
 returns json language plpgsql volatile security definer set search_path = private, public as $$
-declare t record; msgs jsonb; atts jsonb; notes jsonb; inst jsonb; evs jsonb;
+declare tk jsonb; msgs jsonb; atts jsonb; notes jsonb; inst jsonb; evs jsonb;
 begin
   perform public.admin_verify(token);
-  select to_jsonb(t) into t from public.support_tickets t where t.id = p_ticket_id;
-  if t is null then raise exception 'NOT_FOUND'; end if;
+  select to_jsonb(x) into tk from public.support_tickets x where x.id = p_ticket_id;
+  if tk is null then raise exception 'NOT_FOUND'; end if;
   update public.support_tickets set unread_admin = 0 where id = p_ticket_id;
-  select coalesce(jsonb_agg(to_jsonb(m) order by m.created_at), '[]'::jsonb) into msgs from public.support_messages m where m.ticket_id = p_ticket_id;
+  select coalesce(jsonb_agg(to_jsonb(mm) order by mm.created_at), '[]'::jsonb) into msgs from public.support_messages mm where mm.ticket_id = p_ticket_id;
   select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'name', a.name, 'mime', a.mime, 'bytes', a.bytes, 'created_at', a.created_at)), '[]'::jsonb) into atts from public.support_attachments a where a.ticket_id = p_ticket_id;
   select coalesce(jsonb_agg(to_jsonb(nn) order by nn.created_at), '[]'::jsonb) into notes from public.support_notes nn where nn.ticket_id = p_ticket_id;
-  select to_jsonb(i) into inst from public.installs i where i.install_id = (t->>'install_id');
+  select to_jsonb(i) into inst from public.installs i where i.install_id = (tk->>'install_id');
   select coalesce(jsonb_agg(jsonb_build_object('ts', e.ts, 'type', e.type, 'level', e.level, 'message', e.message) order by e.ts desc), '[]'::jsonb) into evs
-    from (select ts, type, level, message from public.events where install_id = (t->>'install_id') order by ts desc limit 15) e;
-  return jsonb_build_object('ticket', t, 'messages', msgs, 'attachments', atts, 'notes', notes, 'install', inst, 'recent_events', evs)::text::json;
-end $$;
+    from (select ts, type, level, message from public.events where install_id = (tk->>'install_id') order by ts desc limit 15) e;
+  return jsonb_build_object('ticket', tk, 'messages', msgs, 'attachments', atts, 'notes', notes, 'install', inst, 'recent_events', evs)::text::json;
+end $$;;
 
 create or replace function public.sp_support_reply(token text, p_ticket_id bigint, p_body text, p_new_status text default '')
 returns json language plpgsql volatile security definer set search_path = private, public as $$

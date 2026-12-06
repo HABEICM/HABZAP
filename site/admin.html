@@ -198,7 +198,7 @@ input,select,textarea{font-family:inherit}
   async function restoreSession() {
     if (!token) { showLogin(); return; }
     try {
-      const r = await fetch(SUPA + '/rest/v1/rpc/admin_verify', { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+      const r = await fetch(SUPA + '/rest/v1/rpc/admin_verify_v2', { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
       const j = await r.json().catch(() => null);
       if (r.status === 200 && j && j.ok !== false && !j.message) showApp();
       else { token = ''; clearSession(); showLogin(); }
