@@ -202,7 +202,6 @@ const app = {
     if (slot.hidden) { if (canvas) { canvas.innerHTML = ''; canvas.classList.add('empty'); } return; }
     if (canvas) renderAdInto(canvas, cur);
   },
-
   modal(title, body, { width } = {}) {
     this.closeModal();
     const m = el('div', { class: 'modal' }, el('h3', { text: title }), body);
