@@ -117,14 +117,13 @@
 
 /* ---------- ad slot: lives INSIDE the content column, below the scroll area,
    so it never covers controls. Fixed-height row; page scrolls above it. ---------- */
-.ad-slot { flex: none; height: 172px; margin: 0 16px 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: var(--ink-2); box-shadow: var(--shadow-1); position: relative; }
+.ad-slot { flex: none; align-self: center; width: fit-content; max-width: calc(100% - 32px); margin: 0 auto 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-2); background: var(--ink-2); box-shadow: var(--shadow-1); position: relative; }
 .ad-slot[hidden] { display: none; }
-.ad-slot .lbl { position: absolute; left: 0; top: 0; bottom: 0; z-index: 3; display: flex; align-items: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 8.5px; letter-spacing: 2px; padding: 10px 4px; background: rgba(11,15,20,.55); color: rgba(232,237,242,.75); text-transform: uppercase; font-weight: 600; backdrop-filter: blur(4px); }
-.ad-slot .canvas { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.ad-slot .canvas img, .ad-slot .canvas video { width: 100%; height: 100%; object-fit: cover; animation: none; }
-.ad-slot .canvas .ad-fade { position: absolute; inset: 0; opacity: 0; transition: opacity .5s var(--ease); }
-.ad-slot .canvas .ad-fade.on { opacity: 1; }
-.ad-slot .canvas .aderr { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--txt-3); font-size: 12.5px; }
+.ad-slot .canvas { display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; max-width: 100%; }
+.ad-slot .canvas img, .ad-slot .canvas video { display: block; max-width: 100%; max-height: 200px; width: auto; height: auto; object-fit: contain; }
+.ad-slot .canvas video { min-width: 320px; }
+.ad-slot .canvas .ad-tag { position: absolute; right: 6px; bottom: 5px; font-size: 8px; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(232,237,242,.72); background: rgba(11,15,20,.55); padding: 2px 7px; border-radius: 6px; pointer-events: none; z-index: 3; backdrop-filter: blur(3px); }
+.ad-slot .canvas .aderr { padding: 16px 20px; color: var(--txt-3); font-size: 12.5px; }
 .ad-slot .canvas.empty::after { content: "Рекламное место"; font-size: 10.5px; letter-spacing: 2px; color: var(--txt-3); text-transform: uppercase; }
 @keyframes ad-in { from { opacity: 0; transform: scale(.97); } }
 

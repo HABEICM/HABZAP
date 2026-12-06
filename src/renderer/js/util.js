@@ -95,6 +95,7 @@ function renderAdInto(canvas, ad) {
   node.addEventListener('load', () => { requestAnimationFrame(() => node.classList.add('on')); });
   if (isVideo) node.addEventListener('loadeddata', () => requestAnimationFrame(() => node.classList.add('on')));
   canvas.appendChild(node);
+  canvas.appendChild(el('span', { class: 'ad-tag', text: 'Реклама' }));
   if (old) setTimeout(() => { try { old.remove(); } catch { /* gone */ } }, 600);
   if (String(ad.id).startsWith('srv')) habzap.adPing(ad.id, 'impression');
   canvas.onclick = () => {

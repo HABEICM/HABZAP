@@ -69,7 +69,6 @@ const app = {
     }
     // ad slot is the last row of the content column (never overlaps page content)
     content.appendChild(el('div', { class: 'ad-slot', id: 'ad-slot', hidden: '' },
-      el('span', { class: 'lbl', text: 'Реклама' }),
       el('div', { class: 'canvas empty', id: 'ad-canvas' })));
 
     habzap.on('components:status', (st) => this.applyStatus(st));
