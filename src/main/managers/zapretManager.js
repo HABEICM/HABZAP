@@ -190,7 +190,14 @@ class ZapretManager {
       if (launch.exe) {
         logger.info(`Zapret: hidden launch of ${path.basename(launch.exe)} (${launch.args.length} args)`);
         writeTaskScripts(this.dir());
-        res = await runHiddenElevated(launch.exe, launch.args, { cwd: launch.cwd, after: taskRegisterSnippet(path.join(this.dir(), 'launch-task.cmd')) });
+        // run via a generated .cmd: cmd-level output redirect is reliable under UAC
+        const runOnce = path.join(this.dir(), 'run-once.cmd');
+        const logDir = path.join(paths.userDataDir(), 'logs');
+        fs.mkdirSync(logDir, { recursive: true });
+        const logPath = path.join(logDir, 'winws-run.log');
+        const argStr = (launch.args || []).map((s) => (/\s/.test(s) ? '"' + s + '"' : s)).join(' ');
+        fs.writeFileSync(runOnce, '@echo off\r\ncd /d "' + launch.cwd + '"\r\n"' + launch.exe + '" ' + argStr + ' >> "' + logPath + '" 2>&1\r\n', 'utf8');
+        res = await runHiddenElevated(runOnce, [], { cwd: launch.cwd, after: taskRegisterSnippet(path.join(this.dir(), 'launch-task.cmd')) });
         hidden = res.ok;
       } else {
         logger.warn(`Zapret: cannot parse ${file} (${launch.error}); falling back to .bat`);
