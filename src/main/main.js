@@ -548,6 +548,19 @@ app.whenReady().then(async () => {
   createWindow();
   createTray();
 
+  // Start components automatically on launch (works together with Windows autostart → after a reboot everything is on).
+  // Only what the user had running before is restored (see restoreComponents).
+  if (settings.get('restoreStateOnStart')) {
+    const rc = settings.get('restoreComponents') || {};
+    setTimeout(async () => {
+      try {
+        if (rc.tgproxy) { const r = await tgws.start(); logger.info('Autostart: Telegram Proxy ' + (r.ok ? 'started' : 'failed — ' + (r.error || ''))); }
+        if (rc.zapret) { const r = await zapret.start(settings.get('lastStrategy')); logger.info('Autostart: Zapret ' + (r.ok ? 'started (' + r.strategy + ')' : 'failed — ' + (r.error || ''))); }
+        broadcast('components:status', await fullStatus());
+      } catch (e) { logger.warn('Autostart failed: ' + (e.message || e)); }
+    }, 2500);
+  }
+
   statusTimer = setInterval(async () => {
     const st = await fullStatus();
     broadcast('components:status', st);

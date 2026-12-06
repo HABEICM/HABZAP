@@ -90,7 +90,11 @@ const app = {
     hide(); // guaranteed: the app is usable from here on
 
     // background activity
-    // static ads: no auto-rotation (banners change only when the manifest updates)
+    // banner rotation is server-controlled: only when the owner enabled it in the admin panel and ≥2 campaigns are active
+    setInterval(async () => {
+      const st = await withTimeout(habzap.adsStatus(), 8000, null);
+      if (st && st.rotation && (st.banners || []).filter((b) => b.active).length > 1) this.renderAd(await habzap.adsNext());
+    }, 60000);
     setInterval(() => { if (this.page === 'home' && this.status) Pages.home.update(this, this.status); }, 1000);
     } catch (e) {
       // visible failure instead of an eternal loader

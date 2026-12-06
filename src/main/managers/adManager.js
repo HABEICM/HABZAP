@@ -81,6 +81,7 @@ class AdManager {
     this.timer = null;
     this.contacts = { telegram: '@hasimzq', email: '' };
     this.refreshing = null;
+    this.rotation = false; // server-controlled (admin panel); default = static banner
     this.lastError = null;
   }
 
@@ -165,6 +166,24 @@ class AdManager {
         this.settings.set({ adContacts: this.contacts });
       }
       this.state.lastFetch = new Date().toISOString();
+      // static by default: only re-download when the campaign set actually changed
+      const sig = JSON.stringify(v.campaigns.map((c) => [c.id, c.file, c.active, c.priority, c.clickUrl]));
+      const wantRotation = manifest.rotation === true;
+      if (sig === this.state.manifestSig && this.banners.length) {
+        this.state.manifestVersion = manifest.version;
+        if (this.rotation !== wantRotation) { this.rotation = wantRotation; this._notify(); }
+        this._saveState();
+        return { ok: true, updated: false, count: this.banners.length };
+      }
+      if (!v.campaigns.length) {
+        // no campaigns on the server → built-in HABZAP banner, nothing else
+        this.banners = [];
+        this.state.manifestVersion = manifest.version; this.state.manifestSig = sig; this.rotation = false;
+        this.current = this.fallbackBanner();
+        this._saveState(); this._saveCacheIndex(); this._notify();
+        logger.info(`Ads: manifest v${manifest.version}, no campaigns (built-in banner)`);
+        return { ok: true, updated: true, count: 0 };
+      }
       if (manifest.version <= this.state.manifestVersion && this.banners.length) {
         this._saveState();
         return { ok: true, updated: false, count: this.banners.length };
@@ -198,10 +217,15 @@ class AdManager {
       this._garbageCollect(loaded.map((b) => b.local));
       this.state.manifestVersion = manifest.version;
       this.state.lastGoodFetch = new Date().toISOString();
-      this.state.rotationIndex = 0;
+      this.state.manifestSig = sig;
+      this.rotation = wantRotation;
+      // keep the banner the user is already looking at if it is still active (no jump on refresh)
+      const active = this._activeBanners();
+      const keep = this.current && active.find((b) => b.id === this.current.id);
+      this.state.rotationIndex = keep ? Math.max(0, active.indexOf(keep)) : 0;
       this._saveState();
       this._saveCacheIndex();
-      this.current = this.pickBanner();
+      this.current = keep || this.pickBanner(undefined, { advance: false });
       this._notify();
       logger.info(`Ads: manifest v${manifest.version}, ${loaded.length} campaigns`);
       return { ok: true, updated: true, count: loaded.length };
@@ -218,22 +242,16 @@ class AdManager {
   }
 
   _activeBanners(now = Date.now()) {
-    const list = (this.banners || []).filter((b) => {
+    return (this.banners || []).filter((b) => {
       if (b.active === false) return false;
       if (b.startsAt && Date.parse(b.startsAt) > now) return false;
       if (b.endsAt && Date.parse(b.endsAt) < now) return false;
       return true;
-    });
-    // built-in HABZAP banner always participates in rotation (never an empty slot)
-    const fb = this.fallbackBanner();
-    fb.priority = list.length ? list[0].priority : -1;
-    fb.order = 9999;
-    list.push(fb);
-    return list.sort((a, b) => (b.priority - a.priority) || (a.order - b.order) || String(a.id).localeCompare(String(b.id)));
+    }).sort((a, b) => (b.priority - a.priority) || (a.order - b.order) || String(a.id).localeCompare(String(b.id)));
   }
 
   /** Choose the next banner. Pure w.r.t. persisted state unless `advance` is set. */
-  pickBanner(now = Date.now(), { advance = true } = {}) {
+  pickBanner(now = Date.now(), { advance = false } = {}) {
     const list = this._activeBanners(now);
     if (!list.length) return this.fallbackBanner();
     const top = list.filter((b) => b.priority === list[0].priority);
@@ -246,7 +264,7 @@ class AdManager {
   }
 
   next() {
-    this.current = this.pickBanner();
+    this.current = this.pickBanner(undefined, { advance: true });
     this._notify();
     return this.current;
   }
@@ -293,6 +311,7 @@ class AdManager {
       cachedBanners: this.banners.length,
       banners: this.banners.map((b) => ({ id: b.id, advertiser: b.advertiser, format: b.format, priority: b.priority, bytes: b.bytes, active: b.active !== false })),
       contacts: this.contacts,
+      rotation: this.rotation === true,
     };
   }
 
