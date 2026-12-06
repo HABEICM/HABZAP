@@ -153,7 +153,8 @@ input,select,textarea{font-family:inherit}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Рекламные кампании</h3><button class="btn primary" id="camp-new">+ Новая кампания</button></div>
       <div style="overflow-x:auto"><table class="tbl" id="tbl-camps"></table></div>
     </div></div>
-    <div id="pg-settings" style="display:none">
+    <div id="pg-support" style="display:none"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h3 style="margin:0">Обращения пользователей</h3><button class="btn sm" id="sup-refresh">Обновить</button></div><div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap"><select id="sup-status" style="height:36px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt);padding:0 8px"><option value="">Все статусы</option><option value="new">Новые</option><option value="in_progress">В работе</option><option value="waiting_user">Ждут ответа</option><option value="resolved">Решённые</option><option value="rejected">Отклонённые</option><option value="archived">Архив</option></select><input id="sup-q" placeholder="HAB-логин / номер / тема…" style="flex:1;min-width:160px;height:36px;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt)"><button class="btn sm" id="sup-find">Найти</button></div><div style="overflow-x:auto"><table class="tbl" id="tbl-support"></table></div></div></div>
+      <div id="pg-settings" style="display:none">
       <div class="card" style="max-width:480px"><h3>Контакты в рекламе</h3>
         <div class="fld"><label>Telegram</label><input id="st-tg" placeholder="@hasimzq"></div>
         <div class="fld"><label>E-mail</label><input id="st-email" placeholder="не указан"></div>
@@ -210,7 +211,7 @@ input,select,textarea{font-family:inherit}
       const r = await fetch(`${SUPA}/rest/v1/rpc/admin_login`, { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_username: $('lg-user').value, p_password: $('lg-pass').value }) });
       const t = await r.text();
       if (r.status !== 200) { $('lg-err').textContent = (JSON.parse(t).message || 'Ошибка входа').replace(/_/g, ' '); return; }
-      token = JSON.parse(t).token;
+      token = JSON.parse(t).token; persistSession(token);
       sessionStorage.setItem('habzap_admin_token', token);
       showApp();
     } catch (e) { $('lg-err').textContent = e.message; }
