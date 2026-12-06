@@ -199,7 +199,7 @@ page({
       <div class="card rv"><div class="ic">${icon('flask')}</div><h3>Поиск лучшей стратегии</h3><p>Встроенный тестер по очереди проверяет стратегии на реальных сайтах и показывает фактический результат — без выдуманных цифр.</p></div>
       <div class="card rv"><div class="ic">${icon('game')}</div><h3>Игровые профили</h3><p>Dead by Daylight, Rust, CS2, Dota 2, PUBG, Apex, Fortnite — и свои игры: у каждого профиля своя стратегия.</p></div>
       <div class="card rv"><div class="ic">${icon('refresh')}</div><h3>Автообновления</h3><p>Приложение, Zapret и TG WS Proxy обновляются независимо. Проверка контрольных сумм, резервные копии, откат при ошибке.</p></div>
-      <div class="card rv"><div class="ic">${icon('shield')}</div><h3>Уважение к системе</h3><p>Стандартный UAC, никакого отключения антивируса, нулевая телеметрия. Полное удаление — одной кнопкой в настройках.</p></div>
+      <div class="card rv"><div class="ic">${icon('shield')}</div><h3>Уважение к системе</h3><p>Стандартный UAC, никакого отключения антивируса, опциональная анонимная статистика. Полное удаление — одной кнопкой в настройках.</p></div>
     </div>
   </div></section>
 
@@ -231,7 +231,7 @@ page({
     <div class="sec-head rv"><span class="kick2">Честно</span><h2>Что нужно знать</h2></div>
     <div class="grid g2">
       <div class="card rv"><div class="ic">${icon('eye')}</div><h3>Открытая бета</h3><p>Функции могут работать не во всех сетях и не со всеми играми: провайдеры и блокировки меняются. О проблемах пишите автору — <a href="https://t.me/hasimzq" style="color:var(--lime)">@hasimzq</a>.</p></div>
-      <div class="card rv"><div class="ic">${icon('lock')}</div><h3>Приватность</h3><p style="margin-top:10px">Никакой телеметрии и аналитики. Что хранится на вашем ПК и когда HABZAP выходит в сеть — <a href="https://github.com/HABEICM/HABZAP/blob/main/PRIVACY.md" style="color:var(--lime)">в политике конфиденциальности</a>.</p></div>
+      <div class="card rv"><div class="ic">${icon('lock')}</div><h3>Приватность</h3><p style="margin-top:10px">Анонимная статистика опциональна (отключается в настройках). Что хранится на вашем ПК и когда HABZAP выходит в сеть — <a href="https://github.com/HABEICM/HABZAP/blob/main/PRIVACY.md" style="color:var(--lime)">в политике конфиденциальности</a>.</p></div>
     </div>
   </div></section>`,
 });
