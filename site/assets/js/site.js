@@ -331,3 +331,5 @@
     });
   }
 })();
+// reading progress bar
+(function () { const bar = document.createElement('div'); bar.id = 'readbar'; document.body.appendChild(bar); const up = () => { const h = document.documentElement; const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight); bar.style.width = (p * 100).toFixed(2) + '%'; }; addEventListener('scroll', up, { passive: true }); up(); })();
