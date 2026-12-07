@@ -1,49 +1,144 @@
-# HABZAP
+<p align="center">
+  <img src="site/assets/img/icon-512.png" width="120" alt="Логотип HABZAP">
+</p>
 
-![CI](https://github.com/HABEICM/HABZAP/actions/workflows/build.yml/badge.svg)
-![Latest release](https://img.shields.io/github/v/release/HABEICM/HABZAP?include_prereleases&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F)
-![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue)
-![License](https://img.shields.io/github/license/HABEICM/HABZAP)
+<h1 align="center">HABZAP</h1>
 
-**Один интерфейс для всего обхода**: Zapret (обход DPI для Discord и YouTube), TG WS Proxy (Telegram) и игровые профили — с установкой, автообновлением и центром поддержки.
+<p align="center">
+  <b>Управление сетевыми инструментами и подключениями в одном приложении</b><br>
+  Бесплатное Windows-приложение: Zapret, Telegram-прокси и игровые профили — под единым управлением.
+</p>
 
-· [Сайт](https://habeicm.github.io/HABZAP/) · [Скачать](https://habeicm.github.io/HABZAP/download.html) · [Демо в браузере](https://habeicm.github.io/HABZAP/demo.html) · [Поддержка](https://habeicm.github.io/HABZAP/support.html)
+<p align="center">
+  <img src="https://github.com/HABEICM/HABZAP/actions/workflows/build.yml/badge.svg" alt="CI">
+  <img src="https://img.shields.io/github/v/release/HABEICM/HABZAP?include_prereleases&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F" alt="Версия">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-blue" alt="Платформа">
+  <img src="https://img.shields.io/github/license/HABEICM/HABZAP" alt="Лицензия">
+</p>
+
+<p align="center">
+  <a href="https://habeicm.github.io/HABZAP/">Сайт</a> ·
+  <a href="https://habeicm.github.io/HABZAP/download.html">Скачать</a> ·
+  <a href="https://habeicm.github.io/HABZAP/demo.html">Демо</a> ·
+  <a href="https://habeicm.github.io/HABZAP/contacts.html">Поддержка</a> ·
+  <a href="https://habeicm.github.io/HABZAP/faq.html">FAQ</a>
+</p>
+
+---
+
+## Скриншоты
+
+| | |
+|---|---|
+| ![Главный экран HABZAP — кнопки «Запустить всё» и «Остановить всё»](site/assets/img/page-home.jpg) | ![Раздел Zapret в HABZAP: стратегии, Game Filter и IPSet](site/assets/img/page-zapret.jpg) |
+| **Главная** — статус компонентов и запуск одним нажатием | **Zapret** — выбор стратегии, Game Filter и IPSet Filter |
+| ![Раздел Telegram Proxy в HABZAP](site/assets/img/page-tgproxy.jpg) | ![Поиск лучшей стратегии Zapret в HABZAP](site/assets/img/page-testing.jpg) |
+| **Telegram Proxy** — статус, ссылка для Telegram и журнал | **Тестирование** — проверка стратегий на реальных целях |
+| ![Игровые профили HABZAP](site/assets/img/page-profiles.jpg) | ![Раздел обновлений HABZAP](site/assets/img/page-updates.jpg) |
+| **Игровые профили** — привязка игр к стратегиям | **Обновления** — HABZAP, Zapret и TG WS Proxy отдельно |
+| ![Настройки HABZAP: оформление, поведение, приватность](site/assets/img/page-settings.jpg) | ![Рекламный раздел HABZAP](site/assets/img/page-ads.jpg) |
+| **Настройки** — оформление, автозапуск, анонимная статистика | **Реклама** — баннер, обновляется удалённо, без исполнения кода |
+
+## Что такое HABZAP
+
+HABZAP — бесплатное Windows-приложение с открытым исходным кодом, которое объединяет под одним интерфейсом несколько сетевых инструментов. Вместо ручного запуска bat-файлов и консолей вы выбираете стратегию и нажимаете одну кнопку «Запустить всё»: приложение управляет компонентами, показывает статусы и следит за обновлениями.
+
+В основе — два компонента. **Zapret** (проект [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube)) — обход замедления DPI для Discord, YouTube и других сервисов; HABZAP запускает его оригинальные стратегии без изменений и добавляет удобное управление: переключение стратегий, Game Filter, IPSet Filter, диагностику и поиск лучшей стратегии для вашей сети. **Telegram Proxy** (проект [Flowseal/tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy)) — локальный MTProto→WebSocket-прокси для ускорения Telegram Desktop; HABZAP запускает его на `127.0.0.1:1443` и даёт кнопку «Открыть в Telegram», чтобы подключение добавилось автоматически.
+
+Помимо этого в приложении есть игровые профили (привязка игр к стратегиям), центр поддержки прямо из приложения, автообновления всех трёх компонентов с проверкой SHA-256 и системный трей. HABZAP не связан с Discord, Telegram и авторами указанных компонентов — это независимая оболочка с благодарностью к их авторам.
+
+> **Важно.** HABZAP находится в открытой бете. Обход замедления зависит от вашего провайдера, региона и самих сервисов: ни один инструмент не гарантирует работу во всех сетях и со всеми играми.
 
 ## Возможности
 
-- **Zapret** — запуск/остановка, выбор стратегий из дистрибутива Flowseal (general, ALT-варианты, FAKE TLS), Game Filter (TCP/UDP/TCP+UDP), IPSet Filter (none/loaded/any) — с мгновенным применением и подтверждением.
-- **Telegram Proxy** — локальный MTProto→WebSocket прокси, автозапуск и статус соединения.
-- **Игровые профили** — привязка игр к стратегиям, поиск, дублирование.
-- **Поддержка прямо из приложения** — создание обращений со скриншотами, переписка, статусы.
-- **Автообновление** — централизованный сервис версий (кэш 15 минут, без упора в лимиты GitHub API), проверка SHA-256.
-- **Сезонные и светлая/тёмная темы.**
+- **Zapret** — запуск/остановка/перезапуск стратегий из дистрибутива Flowseal (без изменений), статус процессов, определение внешнего экземпляра zapret, «Диагностика Zapret» и «Восстановить стандартные настройки».
+- **Game Filter и IPSet Filter** — переключение режимов (выкл / TCP / UDP / TCP+UDP и none / loaded / any) с мгновенным применением и подтверждением статусом.
+- **Telegram Proxy** — локальный MTProto→WS-прокси на `127.0.0.1:1443`, кнопка «Открыть в Telegram», копирование ссылки `tg://proxy`, журнал и перезапуск.
+- **Игровые профили** — привязка игр к стратегиям zapret; при обнаружении запущенной игры HABZAP подсказывает нужный профиль.
+- **Тестирование стратегий** — «Найти лучшую стратегию» запускает оригинальную утилиту zapret и сохраняет отчёт по фактическим результатам.
+- **Автообновления** — три независимых источника (HABZAP, Zapret, TG WS Proxy), проверка по интервалу (1–24 ч), подтверждение перед установкой, резервная копия перед обновлением, проверка SHA-256.
+- **Центр поддержки** — создание обращений со скриншотами прямо из приложения и ответы автора там же.
+- **Настройки** — светлая/тёмная/системная тема, сезонные оформления, автозапуск с Windows, сворачивание в трей, уведомления, отключение анимаций, журнал с автоматическим скрытием секретов.
+- **Системный трей** — запуск/остановка компонентов из меню трея, статус в подсказке.
 
-## Установка
+## Установка и быстрый старт
 
-1. Скачайте `HABZAP-Setup-x64.exe` со страницы [Скачать](https://habeicm.github.io/HABZAP/download.html).
-2. Запустите — HABZAP установит себя и компоненты, ярлык появится на рабочем столе.
-3. Нажмите «Запустить всё». Telegram-клиенту: прокси `127.0.0.1:1443`.
+1. Скачайте **HABZAP-Setup-x64.exe** со страницы [Скачать](https://habeicm.github.io/HABZAP/download.html) или напрямую из [последнего релиза](https://github.com/HABEICM/HABZAP/releases/latest/download/HABZAP-Setup-x64.exe).
+   - Вариант без установки: **HABZAP-Portable-x64.exe** из того же релиза — распаковывать ничего не нужно, просто запустите.
+   - Контрольную сумму можно сверить с `SHA256SUMS.txt` из релиза: `Get-FileHash .\HABZAP-Setup-x64.exe -Algorithm SHA256`.
+2. Запустите установщик — установка идёт в профиль пользователя (`%LOCALAPPDATA%\Programs\HABZAP`), права администратора для установки не нужны.
+3. Откройте HABZAP, выберите стратегию в карточке Zapret и нажмите **«Запустить всё»**.
+4. Подтвердите запрос прав администратора (UAC) — он нужен драйверу WinDivert. Это нужно **один раз**: HABZAP регистрирует задачу планировщика, и все последующие запуски проходят без запроса прав.
+5. Для Telegram: откройте раздел **Telegram Proxy** и нажмите «Открыть в Telegram» — прокси `127.0.0.1:1443` добавится автоматически.
 
-Требования: Windows 10/11 x64. Zapret требует прав администратора (приложение запросит при необходимости).
+> **Антивирус.** WinDivert (драйвер zapret) иногда помечается как RiskTool — это известная реакция на перехват трафика, не вирус. Если запуск блокируется, добавьте папку HABZAP в исключения антивируса.
+
+## Системные требования
+
+- Windows 10 или 11, x64
+- ~350 МБ на диске
+- Подключение к интернету — для обновлений и загрузки баннеров (самим zapret не требуется)
 
 ## Обновление и удаление
 
-- Обновления приходят автоматически; старые версии остаются для отката в релизах GitHub.
-- Удаление — через «Приложения Windows». Полное удаление стирает и профиль пользователя.
+- **Обновления** приходят в приложении (раздел «Обновления»): HABZAP, Zapret и TG WS Proxy обновляются независимо, перед установкой создаётся резервная копия, файлы проверяются по SHA-256. Прошлые версии остаются на странице [Releases](https://github.com/HABEICM/HABZAP/releases).
+- **Удаление** — два пути:
+  - внутри приложения: **Настройки → «Удалить HABZAP полностью»** — с сохранением настроек или с полным удалением данных;
+  - средствами Windows: **Параметры → Приложения → HABZAP → Удалить** (`Uninstall HABZAP.exe`).
 
 ## Приватность
 
-Анонимная телеметрия (HAB-логин, версии, события запуска) — отключается в настройках. Никаких паролей, содержимого файлов и истории сайтов. Подробнее: [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md).
+HABZAP отправляет только **анонимную телеметрию**: случайный идентификатор установки (HAB-ID), версии компонентов и события запусков/ошибок/обновлений — это помогает автору видеть сбои. В телеметрии нет паролей, личных данных, содержимого файлов и истории посещений. Отключить её можно одним переключателем: **Настройки → «Анонимная статистика»**. Подробности: [PRIVACY.md](PRIVACY.md).
+
+## Безопасность
+
+Рендерер изолирован (`contextIsolation`, `sandbox`), IPC-команды валидируются, загрузки идут только по HTTPS с доверенных хостов с проверкой SHA-256, приложение не отключает антивирус и UAC и не исполняет удалённый код. Полная политика и контакты для ответственного раскрытия уязвимостей — в [SECURITY.md](SECURITY.md): пишите автору в Telegram [@hasimzq](https://t.me/hasimzq) и не публикуйте детали уязвимости до исправления.
+
+## Архитектура и структура репозитория
+
+```
+src/
+  main/          главный процесс Electron (main.js, core/, managers/)
+  preload/       мост IPC между главным процессом и интерфейсом
+  renderer/      интерфейс (js/pages/* — 10 разделов, styles/, assets/)
+tests/           модульные тесты (node:test)
+server/          серверная часть: SQL-миграции и функции Supabase (server/supabase),
+                 воркер баннеров (server/worker), инструкции деплоя (server/DEPLOY.md)
+site/            публичный сайт на GitHub Pages
+docs/            скриншоты и руководство владельца (docs/OWNER-GUIDE/)
+tools/           вспомогательные утилиты
+.github/         workflows (сборка и деплой сайта), шаблоны issue
+```
 
 ## Разработка
 
-```
-npm install && npm test   # 35 unit-тестов
-npm run dist:user         # сборка установщика
+```bash
+npm install          # зависимости (Electron 33)
+npm start            # запуск в режиме разработки
+npm test             # модульные тесты: 35 тестов, node --test
+npm run dist:user    # сборка установщика: HABZAP-Setup-x64.exe + HABZAP-Portable-x64.exe
 ```
 
-Backend — Supabase (миграции в `server/supabase`), Edge Functions для баннеров и версий. Админ-панель: [/admin.html](https://habeicm.github.io/HABZAP/admin.html) (доступ только у владельца).
+Тесты используют встроенный раннер Node.js (`node --test`); все 35 тестов должны проходить перед Pull Request. Подробнее о вкладе — [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Поддержка
+
+- [Центр поддержки на сайте](https://habeicm.github.io/HABZAP/contacts.html) и [FAQ](https://habeicm.github.io/HABZAP/faq.html)
+- Центр поддержки прямо в приложении (раздел «Поддержка»)
+- [GitHub Issues](https://github.com/HABEICM/HABZAP/issues) — ошибки и предложения (есть шаблоны)
+- Telegram автора: [@hasimzq](https://t.me/hasimzq)
+
+## История изменений
+
+См. [CHANGELOG.md](CHANGELOG.md).
 
 ## Лицензия
 
-Свои компоненты HABZAP — лицензия в [LICENSE](LICENSE). Zapret © Flowseal, TG WS Proxy — соответственно их лицензии, распространяются как есть.
+Собственный код HABZAP — [MIT License](LICENSE) © HABEICM.
+
+## Благодарности
+
+- [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube) — Zapret: MIT, © bol-van и © Flowseal. Бинарные файлы zapret и WinDivert (LGPL v3 / GPL v2, © basil00) распространяются без изменений.
+- [Flowseal/tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy) — TG WS Proxy: MIT, © Flowseal.
+
+HABZAP — независимый проект. Не является официальным продуктом Discord, Telegram или Flowseal.

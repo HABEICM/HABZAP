@@ -1,0 +1,83 @@
+name: Сообщение об ошибке
+description: Что-то работает не так — сообщите, и мы разберёмся
+labels: [bug]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Компонент
+      description: С чем связана проблема?
+      options:
+        - Zapret (стратегии, Game Filter, IPSet)
+        - Telegram Proxy
+        - Игровые профили
+        - Обновления
+        - Поддержка (центр поддержки)
+        - Настройки и интерфейс
+        - Другое
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: Версия HABZAP и HAB-ID
+      description: >-
+        Версию возьмите в приложении: «О программе» → «Сведения о системе» → «Версия».
+        HAB-ID — в Настройках («Мой ID», кнопка «Копировать»); он же виден в боковой панели.
+      placeholder: "например: 2.0.0-beta.32, HAB-ab12cd34"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Версия Windows
+      options:
+        - Windows 11
+        - Windows 10
+        - Другая / не знаю
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги воспроизведения
+      description: Что именно вы делали? По пунктам.
+      placeholder: |
+        1. Открыл раздел «…»
+        2. Нажал «…»
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемое поведение
+      description: Что должно было произойти?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Фактическое поведение
+      description: Что произошло вместо этого? Если было сообщение об ошибке — приведите его текст.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Логи
+      description: >-
+        Настройки → «Журнал HABZAP» → «Открыть файл». Секреты в логе скрываются автоматически —
+        вставьте фрагмент вокруг ошибки.
+      render: shell
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Перед отправкой
+      options:
+        - label: Я использую последнюю версию HABZAP (проверял в разделе «Обновления»)
+          required: true
+        - label: Я искал среди открытых и закрытых Issues — похожей проблемы не нашёл
+          required: true

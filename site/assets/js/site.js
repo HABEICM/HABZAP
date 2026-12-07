@@ -1,20 +1,50 @@
 'use strict';
-// HABZAP site scripts v2. Created by HABEICM.
+// HABZAP site scripts v3. Created by HABEICM.
+// Navigation · reveal choreography · counters · GitHub release data ·
+// gallery lightbox (native <dialog>, no external dependencies).
 (function () {
-  // mobile nav
-  var burger = document.getElementById('burger');
-  if (burger) burger.addEventListener('click', function () {
-    var n = document.getElementById('nav');
-    if (n) n.classList.toggle('open');
-  });
 
-  // header scroll state
+  /* ================= mobile navigation ================= */
+  var burger = document.getElementById('burger');
+  var nav = document.getElementById('nav');
+  function closeNav(refocus) {
+    if (!nav || !nav.classList.contains('open')) return;
+    nav.classList.remove('open');
+    if (burger) {
+      burger.setAttribute('aria-expanded', 'false');
+      if (refocus) burger.focus();
+    }
+  }
+  if (burger && nav) {
+    burger.setAttribute('aria-controls', 'nav');
+    burger.setAttribute('aria-expanded', 'false');
+    burger.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) closeNav(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('open')) {
+        closeNav(document.activeElement && nav.contains(document.activeElement));
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (nav.classList.contains('open') && !e.target.closest('.site-head')) closeNav(false);
+    });
+  }
+
+  /* ================= header scroll state ================= */
   var head = document.querySelector('.site-head');
   var onScroll = function () { if (head) head.classList.toggle('scrolled', window.scrollY > 8); };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // reveal choreography: auto-stagger siblings marked with [data-stagger]
+  /* ================= reveal choreography ================= */
+  function revealAll() {
+    document.querySelectorAll('.rv, .rv-l, .rv-s').forEach(function (el) { el.classList.add('in'); });
+  }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
@@ -30,26 +60,27 @@
     }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
     document.querySelectorAll('.rv, .rv-l, .rv-s').forEach(function (el) { io.observe(el); });
   } else {
-    document.querySelectorAll('.rv, .rv-l, .rv-s').forEach(function (el) { el.classList.add('in'); });
+    revealAll();
   }
 
-  // animated counters [data-count]
+  /* ================= animated counters ================= */
   var countersDone = false;
+  function animateCounter(el) {
+    var target = parseFloat(el.getAttribute('data-count')) || 0;
+    var dur = 1400;
+    var t0 = performance.now();
+    var step = function (t) {
+      var p = Math.min(1, (t - t0) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased).toLocaleString('ru-RU');
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   function runCounters() {
     if (countersDone) return;
     countersDone = true;
-    document.querySelectorAll('[data-count]').forEach(function (el) {
-      var target = parseFloat(el.getAttribute('data-count')) || 0;
-      var dur = 1400;
-      var t0 = performance.now();
-      var step = function (t) {
-        var p = Math.min(1, (t - t0) / dur);
-        var eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(target * eased).toLocaleString('ru-RU');
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    });
+    document.querySelectorAll('[data-count]').forEach(animateCounter);
   }
   if ('IntersectionObserver' in window) {
     var io2 = new IntersectionObserver(function (es) {
@@ -57,42 +88,173 @@
     }, { threshold: .3 });
     var band = document.querySelector('[data-counters]');
     if (band) io2.observe(band); else runCounters();
-  } else runCounters();
-
-  // hero tilt (fine pointers only)
-  var shot = document.querySelector('.shot');
-  if (shot && window.matchMedia('(pointer: fine)').matches) {
-    var hero = shot.closest('.hero');
-    hero.addEventListener('mousemove', function (e) {
-      var r = shot.getBoundingClientRect();
-      var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
-      var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-      shot.style.transform = 'perspective(1500px) rotateY(' + (-7 + dx * 6).toFixed(2) + 'deg) rotateX(' + (2.5 - dy * 4).toFixed(2) + 'deg)';
-    });
-    hero.addEventListener('mouseleave', function () { shot.style.transform = ''; });
+  } else {
+    runCounters();
   }
 
-  // live version + download links from GitHub Releases API
-  var VER = 'https://api.github.com/repos/HABEICM/HABZAP/releases/latest';
-  fetch(VER, { headers: { Accept: 'application/vnd.github+json' } })
+  /* ================= GitHub release data =================
+     Version / size / date appear only after a successful API response;
+     on failure the placeholders stay hidden — no invented numbers. */
+  var RELEASES_API = 'https://api.github.com/repos/HABEICM/HABZAP/releases/latest';
+  var DIRECT_ASSETS = { 'setup': 'HABZAP-Setup-x64.exe', 'portable': 'HABZAP-Portable-x64.exe' };
+
+  function findAsset(rel, name) {
+    if (!rel || !rel.assets) return null;
+    return rel.assets.filter(function (a) { return a.name === name; })[0] || null;
+  }
+
+  function resolveDirectDl(rel) {
+    document.querySelectorAll('a[data-direct-dl]').forEach(function (a) {
+      a.setAttribute('download', '');
+      var kind = (a.getAttribute('data-direct-dl') || 'setup').toLowerCase();
+      var asset = findAsset(rel, DIRECT_ASSETS[kind] || kind);
+      if (asset && asset.browser_download_url) a.href = asset.browser_download_url;
+    });
+  }
+
+  fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (rel) {
       if (!rel) return;
-      var v = rel.tag_name.replace(/^v/, '');
-      document.querySelectorAll('[data-release-version]').forEach(function (el) { el.textContent = v; });
-      var setup = rel.assets.filter(function (a) { return a.name === 'HABZAP-Setup-x64.exe'; })[0];
+      var v = String(rel.tag_name || '').replace(/^v/, '');
+      if (v) {
+        document.querySelectorAll('[data-release-version]').forEach(function (el) { el.textContent = v; });
+        document.querySelectorAll('[data-release-chip]').forEach(function (el) { el.hidden = false; });
+      }
+      var setup = findAsset(rel, DIRECT_ASSETS.setup);
       if (setup) {
         var mb = (setup.size / 1048576).toFixed(0);
-        document.querySelectorAll('[data-release-size]').forEach(function (el) { el.textContent = '≈ ' + mb + ' МБ'; });
+        document.querySelectorAll('[data-release-size]').forEach(function (el) { el.textContent = '\u2248 ' + mb + ' \u041C\u0411'; el.hidden = false; });
       }
-      var date = new Date(rel.published_at);
-      document.querySelectorAll('[data-release-date]').forEach(function (el) { el.textContent = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }); });
+      var portable = findAsset(rel, DIRECT_ASSETS.portable);
+      if (portable) {
+        var pmb = (portable.size / 1048576).toFixed(0);
+        document.querySelectorAll('[data-release-size-portable]').forEach(function (el) { el.textContent = '\u2248 ' + pmb + ' \u041C\u0411'; el.hidden = false; });
+      }
+      if (rel.published_at) {
+        var date = new Date(rel.published_at);
+        var text = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+        document.querySelectorAll('[data-release-date]').forEach(function (el) { el.textContent = text; el.hidden = false; });
+      }
       var dl = document.querySelectorAll('[data-release-downloads]');
       if (dl.length) {
         var total = rel.assets.reduce(function (s, a) { return s + (a.download_count || 0); }, 0);
-        dl.forEach(function (el) { el.setAttribute('data-count', total); el.textContent = '0'; });
-        if (countersDone) runCounters(); else { var b = document.querySelector('[data-counters]'); if (b) { runCounters(); } }
+        dl.forEach(function (el) {
+          el.setAttribute('data-count', total);
+          if (countersDone) animateCounter(el); else el.textContent = '0';
+        });
+        if (!countersDone) runCounters();
       }
+      resolveDirectDl(rel);
     })
-    .catch(function () { /* keep defaults */ });
+    .catch(function () { /* keep placeholders hidden */ });
+
+  /* ================= hero tilt (fine pointers only) ================= */
+  function attachTilt(target, zone, baseX, baseY) {
+    if (!target || !zone || !window.matchMedia('(pointer: fine)').matches) return;
+    zone.addEventListener('mousemove', function (e) {
+      var r = target.getBoundingClientRect();
+      var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+      var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+      target.style.transform = 'perspective(1600px) rotateX(' + (baseY - dy * 2.4).toFixed(2) + 'deg) rotateY(' + (baseX + dx * 3.2).toFixed(2) + 'deg)';
+    });
+    zone.addEventListener('mouseleave', function () { target.style.transform = ''; });
+  }
+  var winFrame = document.querySelector('.win-frame');
+  if (winFrame) attachTilt(winFrame, winFrame.closest('.win-zone') || winFrame.parentElement, 0, 1.6);
+  var legacyShot = document.querySelector('.shot');
+  if (legacyShot) {
+    var legacyHero = legacyShot.closest('.hero');
+    if (legacyHero && window.matchMedia('(pointer: fine)').matches) {
+      legacyHero.addEventListener('mousemove', function (e) {
+        var r = legacyShot.getBoundingClientRect();
+        var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+        var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+        legacyShot.style.transform = 'perspective(1500px) rotateY(' + (-7 + dx * 6).toFixed(2) + 'deg) rotateX(' + (2.5 - dy * 4).toFixed(2) + 'deg)';
+      });
+      legacyHero.addEventListener('mouseleave', function () { legacyShot.style.transform = ''; });
+    }
+  }
+
+  /* ================= gallery lightbox (native <dialog>) ================= */
+  var galItems = Array.prototype.slice.call(document.querySelectorAll('.gal-item'));
+  if (galItems.length && typeof HTMLDialogElement !== 'undefined') {
+    var total = galItems.length;
+    var current = 0;
+    var dlg = document.createElement('dialog');
+    dlg.className = 'lightbox';
+    dlg.setAttribute('aria-label', '\u041F\u0440\u043E\u0441\u043C\u043E\u0442\u0440 \u0441\u043A\u0440\u0438\u043D\u0448\u043E\u0442\u0430');
+    dlg.innerHTML =
+      '<img alt="" width="960" height="619">' +
+      '<div class="lightbox-bar">' +
+      '<button type="button" class="lb-btn lb-prev" aria-label="\u041F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u0439 \u0441\u043A\u0440\u0438\u043D\u0448\u043E\u0442"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<span class="lightbox-count"></span>' +
+      '<span class="lightbox-cap"></span>' +
+      '<button type="button" class="lb-btn lb-next" aria-label="\u0421\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u0441\u043A\u0440\u0438\u043D\u0448\u043E\u0442"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
+      '<button type="button" class="lb-btn lb-close" aria-label="\u0417\u0430\u043A\u0440\u044B\u0442\u044C" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '</div>';
+    document.body.appendChild(dlg);
+
+    var lbImg = dlg.querySelector('img');
+    var lbCap = dlg.querySelector('.lightbox-cap');
+    var lbCount = dlg.querySelector('.lightbox-count');
+
+    function show(i) {
+      current = ((i % total) + total) % total;
+      var item = galItems[current];
+      var src = item.querySelector('img');
+      var cap = item.querySelector('figcaption');
+      lbImg.src = src.currentSrc || src.getAttribute('src');
+      lbImg.alt = src.alt || '';
+      lbCap.textContent = cap ? cap.textContent.trim() : (src.alt || '');
+      lbCount.textContent = (current + 1) + ' / ' + total;
+      // preload neighbours for instant switching
+      [current + 1, current - 1].forEach(function (j) {
+        var k = ((j % total) + total) % total;
+        var im = galItems[k].querySelector('img');
+        if (im) { var pre = new Image(); pre.src = im.currentSrc || im.getAttribute('src'); }
+      });
+    }
+
+    function openLb(i) { show(i); if (!dlg.open) dlg.showModal(); }
+
+    galItems.forEach(function (item, i) {
+      var trigger = item.querySelector('button');
+      if (!trigger) return;
+      trigger.addEventListener('click', function () { openLb(i); });
+    });
+    dlg.querySelector('.lb-prev').addEventListener('click', function () { show(current - 1); });
+    dlg.querySelector('.lb-next').addEventListener('click', function () { show(current + 1); });
+    dlg.querySelector('.lb-close').addEventListener('click', function () { dlg.close(); });
+
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { show(current + 1); }
+      else if (e.key === 'ArrowLeft') { show(current - 1); }
+    });
+
+    // swipe
+    var touchX = null;
+    dlg.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 1) touchX = e.touches[0].clientX;
+    }, { passive: true });
+    dlg.addEventListener('touchend', function (e) {
+      if (touchX === null) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 48) show(dx < 0 ? current + 1 : current - 1);
+    }, { passive: true });
+
+    // light dismiss: close when a press starts AND ends outside the dialog
+    // (deterministic across browsers; the opening click cannot trigger it
+    // because its pointerdown happens while the dialog is still closed)
+    var outside = function (e, dialog) {
+      var r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    var pressedOutside = false;
+    dlg.addEventListener('pointerdown', function (e) { pressedOutside = outside(e, dlg); });
+    dlg.addEventListener('pointerup', function (e) {
+      if (pressedOutside && outside(e, dlg)) dlg.close();
+    });
+  }
 })();

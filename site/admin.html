@@ -87,6 +87,21 @@ input,select,textarea{font-family:inherit}
 .empty{text-align:center;padding:32px;color:var(--txt3);font-size:13px}
 @media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
 @media(max-width:800px){.sidebar{position:static;width:100%;display:flex;align-items:center;overflow-x:auto;padding:10px}.sidebar .brand{padding:0 12px 0 0}.nav{flex-direction:row}.main{margin-left:0;padding:16px}.grid-4{grid-template-columns:1fr}}
+.card,.stat,.login-box{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(17,22,30,.72)}
+.sidebar{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(13,17,23,.85);transition:transform .22s ease}
+.stat{transition:transform .15s ease,border-color .15s ease}
+.stat:hover{transform:translateY(-2px);border-color:var(--line2)}
+.fld select:focus,.fld textarea:focus{border-color:var(--lime);box-shadow:0 0 0 3px var(--lime-dim);outline:none}
+.btn:active{transform:translateY(1px)}
+.burger{display:none;align-items:center;justify-content:center;width:38px;height:38px;border-radius:9px;border:1px solid var(--line2);background:var(--bg3);color:var(--txt)}
+@media(max-width:900px){
+  .burger{display:flex}
+  .sidebar{transform:translateX(-105%);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .sidebar.open{transform:none}
+  .main{margin-left:0;padding:16px}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -104,17 +119,17 @@ input,select,textarea{font-family:inherit}
   <aside class="sidebar">
     <div class="brand"><img src="/HABZAP/assets/img/icon-512.png" alt="">HAB<b>ZAP</b></div>
     <nav class="nav">
-      <a href="#" class="on" data-page="dashboard">📊 Обзор</a>
-      <a href="#" data-page="users">👥 Пользователи</a>
-      <a href="#" data-page="logs">📋 Логи</a>
-      <a href="#" data-page="campaigns">📢 Реклама</a>
-      <a href="#" data-page="support">🛟 Поддержка</a>
-      <a href="#" data-page="settings">⚙ Настройки</a>
+      <a href="#" class="on" data-page="dashboard"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Обзор</a>
+      <a href="#" data-page="users"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 15.2c2.6.2 4.6 1.7 5.3 4.3"/></svg> Пользователи</a>
+      <a href="#" data-page="logs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg> Логи</a>
+      <a href="#" data-page="campaigns"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4l11 4V6L3 10z"/><path d="M14 8.5c2.5.5 4 1.8 4 3.5s-1.5 3-4 3.5"/><path d="M6 14.5V19a1.5 1.5 0 0 0 3 0v-3.5"/></svg> Реклама</a>
+      <a href="#" data-page="support"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="M5.7 5.7l3.6 3.6M14.7 14.7l3.6 3.6M18.3 5.7l-3.6 3.6M9.3 14.7l-3.6 3.6"/></svg> Поддержка</a>
+      <a href="#" data-page="settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.51-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg> Настройки</a>
       <a href="#" id="nav-logout" style="color:var(--txt3)">🚪 Выйти</a>
     </nav>
   </aside>
   <main class="main">
-    <div class="topbar"><h1 id="page-title">Обзор</h1><div class="user"><span class="dot"></span> HABEICM</div></div>
+    <div class="topbar"><button class="burger" id="nav-burger" aria-label="Меню"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1 id="page-title">Обзор</h1><div class="user"><span class="dot"></span> HABEICM</div></div>
     <div id="pg-dashboard">
       <div class="grid-4">
         <div class="stat"><div class="k">Установок всего</div><div class="v lime" id="s-installs">—</div></div>
@@ -368,7 +383,14 @@ input,select,textarea{font-family:inherit}
   });
 })();
 
-// ===== SUPPORT =====
+// mobile sidebar
+(function () {
+  const sb = document.querySelector('.sidebar'), b = document.getElementById('nav-burger');
+  if (!sb || !b) return;
+  b.addEventListener('click', () => sb.classList.toggle('open'));
+  sb.addEventListener('click', (e) => { if (e.target.closest('a')) sb.classList.remove('open'); });
+  document.addEventListener('click', (e) => { if (!sb.contains(e.target) && !b.contains(e.target)) sb.classList.remove('open'); });
+})();
 async function loadSupport() {
   try {
     const rows = (await rpc('sp_support_list', { p_status: $('sup-status').value, p_category: '', q: $('sup-q').value })).rows;

@@ -1,0 +1,35 @@
+name: Предложение функции
+description: Расскажите, какую возможность вы хотели бы видеть в HABZAP
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Проблема или мотивация
+      description: >-
+        Какой задачи не хватает? Опишите сценарий: что вы пытаетесь сделать
+        и почему сейчас это неудобно.
+      placeholder: "Каждый раз, когда я …, приходится …"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Предлагаемое решение
+      description: Что именно вы предлагаете добавить или изменить?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Альтернативы
+      description: Какие варианты вы рассматривали или как решаете задачу сейчас?
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Дополнительный контекст
+      description: Скриншоты, макеты, ссылки — всё, что поможет понять предложение.
+    validations:
+      required: false

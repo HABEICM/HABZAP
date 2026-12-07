@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Поддержка пользователей
+    url: https://habeicm.github.io/HABZAP/contacts.html
+    about: Вопросы по установке и использованию — контакты автора и центр поддержки в приложении
+  - name: FAQ
+    url: https://habeicm.github.io/HABZAP/faq.html
+    about: Частые вопросы об установке, антивирусе и работе прокси
+  - name: Сообщение об уязвимости
+    url: https://github.com/HABEICM/HABZAP/blob/main/SECURITY.md
+    about: Ошибки безопасности сообщайте приватно — не создавайте публичный Issue
