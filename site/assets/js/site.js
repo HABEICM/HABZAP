@@ -128,12 +128,12 @@
       var setup = findAsset(rel, DIRECT_ASSETS.setup);
       if (setup) {
         var mb = (setup.size / 1048576).toFixed(0);
-        document.querySelectorAll('[data-release-size]').forEach(function (el) { el.textContent = '\u2248 ' + mb + ' \u041C\u0411'; el.hidden = false; });
+        document.querySelectorAll('[data-release-size]').forEach(function (el) { el.textContent = mb + ' \u041C\u0411'; el.hidden = false; });
       }
       var portable = findAsset(rel, DIRECT_ASSETS.portable);
       if (portable) {
         var pmb = (portable.size / 1048576).toFixed(0);
-        document.querySelectorAll('[data-release-size-portable]').forEach(function (el) { el.textContent = '\u2248 ' + pmb + ' \u041C\u0411'; el.hidden = false; });
+        document.querySelectorAll('[data-release-size-portable]').forEach(function (el) { el.textContent = pmb + ' \u041C\u0411'; el.hidden = false; });
       }
       if (rel.published_at) {
         var date = new Date(rel.published_at);
