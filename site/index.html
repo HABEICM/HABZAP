@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/HABZAP/assets/ico/favicon-32.png">
   <link rel="apple-touch-icon" href="/HABZAP/assets/img/icon-512.png">
   <link rel="preload" as="image" href="/HABZAP/assets/img/page-home.jpg" fetchpriority="high">
-  <link rel="stylesheet" href="/HABZAP/assets/css/site.css">
+  <link rel="stylesheet" href="/HABZAP/assets/css/site.css?v=20261207">
   <link rel="stylesheet" href="/HABZAP/assets/css/premium.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"HABZAP","url":"https://habeicm.github.io/HABZAP/","inLanguage":"ru-RU","publisher":{"@type":"Person","name":"HABEICM"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Что такое HABZAP?","acceptedAnswer":{"@type":"Answer","text":"Бесплатное Windows-приложение, объединяющее zapret (обход замедлений Discord и YouTube) и TG WS Proxy (ускорение Telegram Desktop) под одним интерфейсом. Оба компонента — оригинальные проекты Flowseal, HABZAP управляет ими без изменения файлов."}},{"@type":"Question","name":"Нужны ли права администратора?","acceptedAnswer":{"@type":"Answer","text":"Только для запуска Zapret: ему нужен драйвер WinDivert, поэтому приложение один раз запрашивает подтверждение UAC. Установка при этом выполняется в профиль пользователя без прав администратора."}},{"@type":"Question","name":"Как работает Telegram Proxy?","acceptedAnswer":{"@type":"Answer","text":"HABZAP запускает локальный MTProto-прокси поверх WebSocket на 127.0.0.1:1443 и кнопкой «Открыть в Telegram» настраивает Telegram Desktop автоматически. Всё работает локально, без сторонних серверов."}},{"@type":"Question","name":"Как обновляется HABZAP?","acceptedAnswer":{"@type":"Answer","text":"Автоматически: приложение, Zapret и TG WS Proxy обновляются независимо. Каждый файл проверяется по контрольной сумме SHA-256, при ошибке обновление откатывается, а старые версии остаются в релизах GitHub."}},{"@type":"Question","name":"Какие данные собирает HABZAP?","acceptedAnswer":{"@type":"Answer","text":"Только анонимную телеметрию: логин установки, версии компонентов и события запуска. Она отключается в настройках. Пароли, содержимое файлов и история посещений не собираются."}},{"@type":"Question","name":"Что делать, если HABZAP или Zapret не работает?","acceptedAnswer":{"@type":"Answer","text":"Откройте встроенный раздел «Поддержка» и создайте обращение со скриншотом — ответ придёт прямо в приложение. Стратегии проверяются через «Тестирование» → «Найти лучшую стратегию», также можно написать автору в Telegram или в GitHub Issues."}},{"@type":"Question","name":"HABZAP бесплатный?","acceptedAnswer":{"@type":"Answer","text":"Да. Код открыт под лицензией MIT, платных функций и подписок нет. Проект содержится за счёт ненавязчивой рекламной полосы, которую можно отключить в настройках."}}]}</script>
@@ -292,6 +292,6 @@
     <span>© HABEICM · лицензия MIT · Public Beta</span>
   </div>
 </div></footer>
-<script src="/HABZAP/assets/js/site.js" defer></script>
+<script src="/HABZAP/assets/js/site.js?v=20261207" defer></script>
 </body>
 </html>
