@@ -159,7 +159,10 @@ class ZapretManager {
       // if OUR scheduled task exists, ask it to stop only processes inside OUR zapret\bin —
       // a genuinely foreign zapret lives elsewhere and is never touched.
       if (taskInstalled()) {
-        logger.info('Zapret: обнаружен winws без записи владения — пробую остановить через задачу HABZAP');
+        if (!stopTaskInstalled()) {
+          logger.info('Zapret: регистрирую задачу остановки (однократное подтверждение Windows)');
+          await runElevated('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', taskRegisterSnippet(path.join(this.dir(), 'launch-task.ps1'), { run: false })]).catch(() => null);
+        }
         const r = runStopTask();
         if (r.ok) {
           for (let i = 0; i < 10; i++) { await new Promise((rr) => setTimeout(rr, 600)); before = await this.isRunning(); if (!before.running && !before.external) break; }
