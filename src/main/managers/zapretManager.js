@@ -160,6 +160,7 @@ class ZapretManager {
       // a genuinely foreign zapret lives elsewhere and is never touched.
       if (taskInstalled()) {
         if (!stopTaskInstalled()) {
+          writeTaskScripts(this.dir());
           logger.info('Zapret: регистрирую задачу остановки (однократное подтверждение Windows)');
           await runElevated('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', taskRegisterSnippet(path.join(this.dir(), 'launch-task.ps1'), { run: false })]).catch(() => null);
         }
