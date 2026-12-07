@@ -85,6 +85,7 @@ function runHiddenElevated(program, args, { cwd, after } = {}) {
 // ---- Scheduled-task launch: create the task inside the FIRST elevated launch,
 // then every later start runs via "schtasks /run" with no UAC prompt at all. ----
 const TASK_NAME = 'HABZAP Zapret';
+const TASK_STOP = 'HABZAP Zapret Stop';
 
 function taskInstalled() {
   try {
@@ -108,35 +109,57 @@ function runTask() {
   } catch (e) { return { ok: false, error: e.message }; }
 }
 
-function removeTask() {
-  try { require('child_process').spawnSync('schtasks.exe', ['/Delete', '/TN', TASK_NAME, '/F'], { windowsHide: true }); } catch { /* ignore */ }
+function stopTaskInstalled() {
+  try { return require('child_process').spawnSync('schtasks.exe', ['/Query', '/TN', TASK_STOP], { windowsHide: true }).status === 0; } catch { return false; }
 }
 
+function runStopTask() {
+  try {
+    const r = require('child_process').spawnSync('schtasks.exe', ['/Run', '/TN', TASK_STOP], { windowsHide: true });
+    return { ok: r.status === 0, error: r.status === 0 ? null : 'Не удалось запустить задачу остановки' };
+  } catch (e) { return { ok: false, error: e.message }; }
+}
+
+function removeTask() {
+  for (const name of [TASK_NAME, TASK_STOP]) {
+    try { require('child_process').spawnSync('schtasks.exe', ['/Delete', '/TN', name, '/F'], { windowsHide: true }); } catch { /* ignore */ }
+  }
+}
 /** PS code executed inside the ELEVATED session: registers the task silently (same UAC as the launch itself). */
 function taskRegisterSnippet(taskScriptPath, { run = true } = {}) {
-  const script = String(taskScriptPath).replace(/\\/g, '\\\\');
-  const arg = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + script + '"';
+  const stopScript = String(taskScriptPath).replace(/launch-task\.ps1$/i, 'stop-task.ps1');
+  const arg = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + taskScriptPath + '"';
+  const stopArg = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + stopScript + '"';
   return '$ErrorActionPreference = "Stop"; $a = New-ScheduledTaskAction -Execute "powershell.exe" -Argument ' + psQuote(arg) +
     "; Register-ScheduledTask -TaskName '" + TASK_NAME + "' -Action $a -RunLevel Highest -Force | Out-Null" +
+    '; $s = New-ScheduledTaskAction -Execute "powershell.exe" -Argument ' + psQuote(stopArg) +
+    "; Register-ScheduledTask -TaskName '" + TASK_STOP + "' -Action $s -RunLevel Highest -Force | Out-Null" +
     (run ? "; Start-ScheduledTask -TaskName '" + TASK_NAME + "'" : '') + ';';
 }
-
 /** Write the task payload scripts next to the zapret directory. */
 function writeTaskScripts(zapretDir, userDataDir) {
   try {
+    const logDir = (userDataDir && path.join(userDataDir, 'logs')) || path.join(process.env.APPDATA || '', 'HABZAP', 'logs');
+    const esc = (x) => String(x).replace(/\\/g, '\\');
     const ps1 = [
       '$ErrorActionPreference = "SilentlyContinue"',
+      'New-Item -ItemType Directory -Force -Path "' + esc(logDir) + '" | Out-Null',
       '$j = Get-Content -Raw (Join-Path $env:APPDATA "HABZAP/zapret-task.json") | ConvertFrom-Json',
       '$arg = ($j.args | ForEach-Object { if ($_ -match " ") { \'"\' + $_ + \'"\' } else { $_ } }) -join " "',
-      'Start-Process -FilePath $j.exe -ArgumentList $arg -WorkingDirectory $j.cwd -WindowStyle Hidden',
+      'Start-Process -FilePath $j.exe -ArgumentList $arg -WorkingDirectory $j.cwd -WindowStyle Hidden -RedirectStandardError (Join-Path "' + esc(logDir) + '" "winws-run.log") -RedirectStandardOutput (Join-Path "' + esc(logDir) + '" "winws-run-out.log")',
     ].join('\r\n');
+    const stopPs = [
+      '$ErrorActionPreference = "SilentlyContinue"',
+      '$bin = (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "bin").ToLower()',
+      'Get-CimInstance Win32_Process -Filter "Name=\'winws2.exe\' OR Name=\'winws.exe\'" | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.ToLower().StartsWith($bin) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }',
+      '$own = Join-Path $env:APPDATA "HABZAP/zapret-owned.json"',
+      "if (Test-Path $own) { try { (Get-Content -Raw $own | ConvertFrom-Json).pids | ForEach-Object { $p = Get-Process -Id $_ -ErrorAction SilentlyContinue; if ($p -and $p.Name -like 'winws*') { Stop-Process -Id $p.Id -Force } } } catch { } }",
+    ].join('\r\n');
+    fs.writeFileSync(path.join(zapretDir, 'stop-task.ps1'), stopPs, 'utf8');
     fs.writeFileSync(path.join(zapretDir, 'launch-task.ps1'), ps1, 'utf8');
-    // No CMD helper is created. Remove legacy helpers from older installations.
     for (const legacy of ['launch-task.cmd', 'run-once.cmd']) { try { fs.unlinkSync(path.join(zapretDir, legacy)); } catch { /* absent */ } }
-    void userDataDir;
     return true;
   } catch { return false; }
 }
 
-
-module.exports = { runElevated, runBatchElevated, runHiddenElevated, argString, psQuote, taskInstalled, taskNeedsRepair, runTask, removeTask, taskRegisterSnippet, writeTaskScripts, TASK_NAME };
+module.exports = { runElevated, runBatchElevated, runHiddenElevated, argString, psQuote, taskInstalled, taskNeedsRepair, stopTaskInstalled, runTask, runStopTask, removeTask, taskRegisterSnippet, writeTaskScripts, TASK_NAME, TASK_STOP };

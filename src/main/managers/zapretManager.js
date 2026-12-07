@@ -10,7 +10,7 @@ const path = require('path');
 const { execFile } = require('child_process');
 const paths = require('../core/paths');
 const logger = require('../core/logger');
-const { runElevated, runBatchElevated, runHiddenElevated, taskInstalled, taskNeedsRepair, runTask, taskRegisterSnippet, writeTaskScripts } = require('../core/elevation');
+const { runElevated, runBatchElevated, runHiddenElevated, taskInstalled, taskNeedsRepair, stopTaskInstalled, runTask, runStopTask, taskRegisterSnippet, writeTaskScripts } = require('../core/elevation');
 const { buildLaunch } = require('./strategyLauncher');
 
 const WINWS_NAMES = ['winws2.exe', 'winws.exe'];
@@ -190,7 +190,7 @@ class ZapretManager {
           logger.warn('Zapret: task path error — falling back to UAC: ' + (e.message || e));
         }
       }
-      if (launch.exe && (!existingTask || repairTask)) {
+      if (launch.exe && (!existingTask || repairTask || !stopTaskInstalled())) {
         logger.info(`Zapret: registering or repairing hidden scheduled task for ${path.basename(launch.exe)}`);
         writeTaskScripts(this.dir());
         fs.writeFileSync(path.join(paths.userDataDir(), 'zapret-task.json'), JSON.stringify({ exe: launch.exe, args: launch.args, cwd: launch.cwd }), 'utf8');
@@ -228,7 +228,7 @@ class ZapretManager {
     this._launchPending = true;
     this._hiddenLaunch = hidden;
     // Hidden direct launch is fast (~3 s); .bat fallback may take longer (update check)
-    const attempts = hidden ? 40 : 80;
+    const attempts = hidden ? 120 : 80;
     for (let i = 0; i < attempts; i++) {
       await new Promise((r) => setTimeout(r, 500));
       const st = await this.isRunning();
@@ -274,8 +274,16 @@ class ZapretManager {
     }
     await new Promise((r) => setTimeout(r, 700));
     let after = await this.isRunning();
-    const stillOwn = after.running;
+    let stillOwn = after.running;
     const stillExt = force && after.external;
+    if (stillOwn && !stillExt && taskInstalled()) {
+      // our own elevated processes: the registered stop task kills them without UAC
+      const r = runStopTask();
+      if (r.ok) {
+        for (let i = 0; i < 10; i++) { await new Promise((rr) => setTimeout(rr, 600)); after = await this.isRunning(); stillOwn = after.running; if (!stillOwn) break; }
+        logger.info(stillOwn ? 'Zapret: stop task did not finish in time' : 'Zapret: stopped via scheduled stop task');
+      } else logger.warn('Zapret: stop task failed — falling back to UAC: ' + (r.error || ''));
+    }
     if (stillOwn || stillExt) {
       // elevated attempt: kill by PID only (never by image name)
       const res = await runElevated('powershell.exe', [

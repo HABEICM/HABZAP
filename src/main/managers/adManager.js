@@ -109,7 +109,7 @@ class AdManager {
     // Keep the built-in SVG in a real user-data path; file:/// cannot reliably read app.asar assets.
     const local = path.join(this.adsDir(), 'habzap-fallback.svg');
     try {
-      if (!fs.existsSync(local)) fs.copyFileSync(path.join(__dirname, '..', '..', 'renderer', 'assets', 'ads', 'fallback.svg'), local);
+      if (!fs.existsSync(local)) fs.writeFileSync(local, fs.readFileSync(path.join(__dirname, '..', '..', 'renderer', 'assets', 'ads', 'fallback.svg')));
     } catch (e) { logger.warn('Ads fallback copy failed: ' + (e.message || e)); }
     return {
       id: 'fallback', format: 'svg', local,
@@ -137,7 +137,10 @@ class AdManager {
   }
 
   _garbageCollect(keepLocalPaths) {
-    const keep = new Set(keepLocalPaths.map((p) => path.resolve(p).toLowerCase()));
+    // never wipe the cache when nothing was loaded, and never delete the built-in fallback asset
+    const keep = new Set((keepLocalPaths || []).map((p) => path.resolve(p).toLowerCase()));
+    if (!keep.size) return;
+    keep.add(path.resolve(path.join(this.adsDir(), 'habzap-fallback.svg')).toLowerCase());
     try {
       for (const f of fs.readdirSync(this.adsDir())) {
         const full = path.join(this.adsDir(), f);
@@ -145,7 +148,6 @@ class AdManager {
       }
     } catch { /* ignore */ }
   }
-
   async refresh() {
     if (this.refreshing) return this.refreshing;
     this.refreshing = this._refresh().finally(() => { this.refreshing = null; });
@@ -175,10 +177,15 @@ class AdManager {
       const sig = JSON.stringify(v.campaigns.map((c) => [c.id, c.file, c.active, c.priority, c.clickUrl]));
       const wantRotation = manifest.rotation === true;
       if (sig === this.state.manifestSig && this.banners.length) {
-        this.state.manifestVersion = manifest.version;
-        if (this.rotation !== wantRotation) { this.rotation = wantRotation; this._notify(); }
-        this._saveState();
-        return { ok: true, updated: false, count: this.banners.length };
+        // self-heal: a cached asset can vanish (disk cleanup, old buggy GC) — re-download instead of a broken slot
+        const missing = this.banners.some((b) => b.active !== false && (!b.local || !fs.existsSync(b.local)));
+        if (!missing) {
+          this.state.manifestVersion = manifest.version;
+          if (this.rotation !== wantRotation) { this.rotation = wantRotation; this._notify(); }
+          this._saveState();
+          return { ok: true, updated: false, count: this.banners.length };
+        }
+        logger.warn('Ads: cached banner file missing — re-downloading');
       }
       if (!v.campaigns.length) {
         // no campaigns on the server → built-in HABZAP banner, nothing else
@@ -218,8 +225,16 @@ class AdManager {
         // nothing downloaded: keep previous good cache, report failure honestly
         throw new Error('не удалось загрузить ни один баннер');
       }
-      this.banners = loaded;
-      this._garbageCollect(loaded.map((b) => b.local));
+      const activeCount = v.campaigns.filter((c) => c.active).length;
+      if (loaded.length && loaded.length >= activeCount) {
+        this.banners = loaded;
+        this._garbageCollect(loaded.map((b) => b.local));
+      } else if (loaded.length) {
+        // partial download: keep still-valid previous files
+        this.banners = [...loaded, ...this.banners.filter((b) => !loaded.some((l) => l.id === b.id) && b.local && fs.existsSync(b.local))];
+      } else {
+        this.banners = [];
+      };
       this.state.manifestVersion = manifest.version;
       this.state.lastGoodFetch = new Date().toISOString();
       this.state.manifestSig = sig;
