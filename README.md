@@ -1,5 +1,10 @@
 # HABZAP
 
+![CI](https://github.com/HABEICM/HABZAP/actions/workflows/build.yml/badge.svg)
+![Latest release](https://img.shields.io/github/v/release/HABEICM/HABZAP?include_prereleases&label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-blue)
+![License](https://img.shields.io/github/license/HABEICM/HABZAP)
+
 **Один интерфейс для всего обхода**: Zapret (обход DPI для Discord и YouTube), TG WS Proxy (Telegram) и игровые профили — с установкой, автообновлением и центром поддержки.
 
 · [Сайт](https://habeicm.github.io/HABZAP/) · [Скачать](https://habeicm.github.io/HABZAP/download.html) · [Демо в браузере](https://habeicm.github.io/HABZAP/demo.html) · [Поддержка](https://habeicm.github.io/HABZAP/support.html)

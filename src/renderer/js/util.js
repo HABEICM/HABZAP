@@ -77,32 +77,42 @@ async function busy(btn, fn) {
 
 function renderAdInto(canvas, ad) {
   if (!canvas) return;
-  canvas.classList.remove('empty');
-  canvas.querySelectorAll('.aderr, .ad-tag').forEach((n) => n.remove());
+  canvas.querySelectorAll('.aderr').forEach((n) => n.remove());
+  const slot = canvas.closest('.ad-slot');
   if (!ad || !ad.local) { canvas.innerHTML = ''; canvas.classList.add('empty'); return; }
   const src = 'file:///' + String(ad.local).replace(/\\/g, '/').replace(/^\/+/, '');
   const isVideo = ad.format === 'mp4' || ad.format === 'webm';
-  const old = canvas.querySelector('img, video');
-  const slot = canvas.closest('.ad-slot');
+  // idempotent render: re-drawing the SAME banner (theme switch, settings refresh) must not
+  // stack a second layer, duplicate the badge or count another impression
+  const nodes = [...canvas.querySelectorAll('img, video')];
+  const same = nodes.filter((n) => (n.getAttribute('src') || '') === src);
+  if (same.length) {
+    nodes.forEach((n) => { if (!same.includes(n)) { try { n.remove(); } catch { /* gone */ } } });
+    canvas.querySelectorAll('.ad-tag').forEach((t, i) => { if (i > 0) t.remove(); });
+    canvas.classList.remove('empty');
+    if (slot) slot.style.height = '';
+    return;
+  }
+  const old = nodes[nodes.length - 1];
   // freeze the slot height during the cross-fade so a different banner ratio does not jerk the layout
   if (slot && old) { slot.style.height = old.getBoundingClientRect().height + 'px'; }
   const node = isVideo
     ? el('video', { src, controls: '', muted: '', loop: '', playsinline: '', autoplay: '' })
     : el('img', { src, alt: 'Реклама', draggable: 'false' });
   node.className = 'ad-fade';
-  // graceful degradation: broken media → inline notice
+  // graceful degradation: broken media → hide the whole slot (no dead text blocks)
   node.addEventListener('error', () => {
     node.remove();
     canvas.innerHTML = '';
     canvas.classList.add('empty');
     if (slot) slot.hidden = true;
   });
-  // cross-fade: new layer fades in above the old one; old removed after the transition
+  // cross-fade: new layer fades in above the old one; ALL stale layers removed after the transition
   node.addEventListener('load', () => { requestAnimationFrame(() => node.classList.add('on')); });
   if (isVideo) node.addEventListener('loadeddata', () => requestAnimationFrame(() => node.classList.add('on')));
   canvas.appendChild(node);
   canvas.appendChild(el('span', { class: 'ad-tag', text: 'Реклама' }));
-  if (old) setTimeout(() => { try { old.remove(); if (slot) slot.style.height = ''; } catch { /* gone */ } }, 650);
+  if (old) setTimeout(() => { try { nodes.forEach((n) => n.remove()); if (slot) slot.style.height = ''; } catch { /* gone */ } }, 650);
   if (String(ad.id).startsWith('srv')) habzap.adPing(ad.id, 'impression');
   canvas.onclick = () => {
     if (String(ad.id).startsWith('srv')) habzap.adPing(ad.id, 'click');
