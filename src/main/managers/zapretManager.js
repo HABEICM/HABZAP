@@ -155,11 +155,23 @@ class ZapretManager {
       const stopRes = await this.stop();
       if (!stopRes.ok) return stopRes;
     } else if (before.external) {
-      return {
-        ok: false,
-        code: 'EXTERNAL_RUNNING',
-        error: 'Zapret уже запущен вне HABZAP (другая копия). Остановите его вручную или нажмите «Остановить всё» с подтверждением, чтобы HABZAP мог запустить свою стратегию.',
-      };
+      // an elevated winws whose ownership record was lost (crash/upgrade) looks "external";
+      // if OUR scheduled task exists, ask it to stop only processes inside OUR zapret\bin —
+      // a genuinely foreign zapret lives elsewhere and is never touched.
+      if (taskInstalled()) {
+        logger.info('Zapret: обнаружен winws без записи владения — пробую остановить через задачу HABZAP');
+        const r = runStopTask();
+        if (r.ok) {
+          for (let i = 0; i < 10; i++) { await new Promise((rr) => setTimeout(rr, 600)); before = await this.isRunning(); if (!before.running && !before.external) break; }
+        }
+      }
+      if (before.external) {
+        return {
+          ok: false,
+          code: 'EXTERNAL_RUNNING',
+          error: 'Zapret уже запущен вне HABZAP (другая копия). Остановите его вручную или нажмите «Остановить всё» с подтверждением, чтобы HABZAP мог запустить свою стратегию.',
+        };
+      }
     }
     logger.info(`Zapret: starting strategy ${file}`);
     // remember which winws processes exist BEFORE our launch; everything new is ours
