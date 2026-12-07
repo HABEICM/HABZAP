@@ -10,7 +10,7 @@ const path = require('path');
 const { execFile } = require('child_process');
 const paths = require('../core/paths');
 const logger = require('../core/logger');
-const { runElevated, runBatchElevated, runHiddenElevated, taskInstalled, runTask, taskRegisterSnippet, writeTaskScripts } = require('../core/elevation');
+const { runElevated, runBatchElevated, runHiddenElevated, taskInstalled, taskNeedsRepair, runTask, taskRegisterSnippet, writeTaskScripts } = require('../core/elevation');
 const { buildLaunch } = require('./strategyLauncher');
 
 const WINWS_NAMES = ['winws2.exe', 'winws.exe'];
@@ -170,7 +170,10 @@ class ZapretManager {
     let hidden = false;
     try {
       const launch = await buildLaunch(this.dir(), file);
-      if (launch.exe && taskInstalled()) {
+      const existingTask = taskInstalled();
+      const repairTask = existingTask && taskNeedsRepair();
+      if (repairTask) logger.warn('Zapret: старый способ запуска обнаружен — задача будет обновлена без CMD');
+      if (launch.exe && existingTask && !repairTask) {
         try {
           writeTaskScripts(this.dir());
           fs.writeFileSync(path.join(paths.userDataDir(), 'zapret-task.json'),
@@ -187,8 +190,8 @@ class ZapretManager {
           logger.warn('Zapret: task path error — falling back to UAC: ' + (e.message || e));
         }
       }
-      if (launch.exe && !taskInstalled()) {
-        logger.info(`Zapret: first launch — registering hidden scheduled task for ${path.basename(launch.exe)}`);
+      if (launch.exe && (!existingTask || repairTask)) {
+        logger.info(`Zapret: registering or repairing hidden scheduled task for ${path.basename(launch.exe)}`);
         writeTaskScripts(this.dir());
         fs.writeFileSync(path.join(paths.userDataDir(), 'zapret-task.json'), JSON.stringify({ exe: launch.exe, args: launch.args, cwd: launch.cwd }), 'utf8');
         // One-time UAC approval. The task starts winws directly through PowerShell, without a CMD window.

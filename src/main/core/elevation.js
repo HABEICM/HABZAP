@@ -93,6 +93,14 @@ function taskInstalled() {
   } catch { return false; }
 }
 
+function taskNeedsRepair() {
+  try {
+    const r = require('child_process').spawnSync('schtasks.exe', ['/Query', '/TN', TASK_NAME, '/XML'], { windowsHide: true, encoding: 'utf8' });
+    const xml = String(r.stdout || '');
+    return r.status === 0 && /<Command>[^<]*(?:launch-task\.cmd|run-once\.cmd)[^<]*<\/Command>/i.test(xml);
+  } catch { return false; }
+}
+
 function runTask() {
   try {
     const r = require('child_process').spawnSync('schtasks.exe', ['/Run', '/TN', TASK_NAME], { windowsHide: true });
@@ -131,4 +139,4 @@ function writeTaskScripts(zapretDir, userDataDir) {
 }
 
 
-module.exports = { runElevated, runBatchElevated, runHiddenElevated, argString, psQuote, taskInstalled, runTask, removeTask, taskRegisterSnippet, writeTaskScripts, TASK_NAME };
+module.exports = { runElevated, runBatchElevated, runHiddenElevated, argString, psQuote, taskInstalled, taskNeedsRepair, runTask, removeTask, taskRegisterSnippet, writeTaskScripts, TASK_NAME };
