@@ -16,7 +16,11 @@ Pages.settings = {
       el('div', { class: 'row-between' },
         el('div', {}, el('div', { class: 't', text: 'Мой ID' }), el('div', { class: 'd', text: 'Анонимный логин установки — называйте его при обращении в поддержку' })),
         el('div', { class: 'row' }, el('span', { class: 'ver', text: s.habId || 'HAB-????' }),
-          (() => { const b = el('button', { class: 'btn btn-sm', onclick: async () => { try { await navigator.clipboard.writeText(s.habId || ''); toast('ID скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'err'); } } }, 'Копировать'); return b; })())));
+          (() => { const b = el('button', { class: 'btn btn-sm', onclick: async () => { try { await navigator.clipboard.writeText(s.habId || ''); toast('ID скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'err'); } } }, 'Копировать'); return b; })()),
+      el('div', { class: 'row-between' },
+        el('div', {}, el('div', { class: 't', text: 'ID установки' }), el('div', { class: 'd', text: 'Вставьте его на странице поддержки сайта, чтобы найти ваши обращения' })),
+        el('div', { class: 'row' }, el('span', { class: 'ver', text: s.installId || '—' }),
+          (() => { const b = el('button', { class: 'btn btn-sm', onclick: async () => { try { await navigator.clipboard.writeText(s.installId || ''); toast('ID установки скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'err'); } } }, 'Копировать'); return b; })()))));
     const secTheme = el('section', { class: 'panel card' },
       el('div', { class: 't-h3', text: 'Оформление' }), el('div', { class: 'hr' }), this.themeRow(app, s), this.seasonRow(app, s));
     const secBehavior = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Поведение' }), el('div', { class: 'hr' }),

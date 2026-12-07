@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Скачать HABZAP для Windows 10/11 — Setup и Portable</title>
   <meta name="description" content="Скачайте установщик или portable-версию HABZAP с GitHub Releases. Бесплатно, MIT, SHA-256-суммы, инструкция установки и системные требования.">
   <meta name="color-scheme" content="light dark">
@@ -24,6 +24,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/HABZAP/assets/ico/favicon-32.png">
   <link rel="apple-touch-icon" href="/HABZAP/assets/img/icon-512.png">
   <link rel="stylesheet" href="/HABZAP/assets/css/site.css">
+  <link rel="stylesheet" href="/HABZAP/assets/css/premium.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HABZAP","operatingSystem":"Windows 10, Windows 11","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"HABEICM"},"description":"Бесплатное Windows-приложение, объединяющее Zapret и TG WS Proxy под единым управлением.","downloadUrl":"https://github.com/HABEICM/HABZAP/releases/latest/download/HABZAP-Setup-x64.exe","softwareHelp":"https://github.com/HABEICM/HABZAP/blob/main/HABZAP_INSTALLATION.md","screenshot":["https://habeicm.github.io/HABZAP/assets/img/page-home.jpg","https://habeicm.github.io/HABZAP/assets/img/page-zapret.jpg","https://habeicm.github.io/HABZAP/assets/img/page-tgproxy.jpg"]}</script>
 </head>
 <body><div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
@@ -51,29 +52,33 @@
     <p class="rel-line" style="margin-bottom:18px"><span class="rel-chip" data-release-chip hidden><span data-release-version></span><i>· последний релиз</i></span></p>
     <h1 class="rv">Скачать <b>HABZAP</b></h1>
     <p class="sub rv" style="--d:.05s">Установщик и portable-версия для Windows 10/11 x64. Файлы публикуются на GitHub Releases — ссылки всегда ведут на актуальную версию.</p>
-    <div class="hero-cta rv" style="--d:.1s">
-      <a class="btn btn-primary btn-lg" href="https://github.com/HABEICM/HABZAP/releases/latest/download/HABZAP-Setup-x64.exe" data-direct-dl="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"/></svg> HABZAP-Setup-x64.exe</a>
-      <a class="btn btn-ghost btn-lg" href="https://github.com/HABEICM/HABZAP/releases/latest/download/HABZAP-Portable-x64.exe" data-direct-dl="portable"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"/></svg> HABZAP-Portable-x64.exe</a>
-    </div>
-    <a class="gh-link rv" style="--d:.15s" href="https://github.com/HABEICM/HABZAP/releases" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>Все релизы на GitHub</a>
+    <p class="only-win rv" style="--d:.08s;justify-content:center;margin-top:14px"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Только Windows. Мобильные версии не поддерживаются.</p>
+    <a class="gh-link rv" style="--d:.12s" href="https://github.com/HABEICM/HABZAP/releases" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>Все релизы на GitHub</a>
   </section>
 
-  <!-- ===== DOWNLOAD CARDS ===== -->
-  <section><div class="wrap" style="padding-bottom:20px">
-    <div class="dl rv">
-      <div class="dl-item">
-        <div class="t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"/></svg>Установщик Windows x64</div>
-        <div class="m" data-release-size hidden></div>
-        <div class="m">Windows 10/11 · рекомендуется большинству</div>
-        <a class="btn btn-primary" href="https://github.com/HABEICM/HABZAP/releases/latest/download/HABZAP-Setup-x64.exe" data-direct-dl="setup">Скачать установщик</a>
-        <div class="m">Запустите файл → «Установить». Ярлыки создадутся автоматически, установка идёт в профиль пользователя.</div>
+  <!-- ===== DOWNLOAD GLASS CARD ===== -->
+  <section><div class="wrap" style="padding-bottom:26px">
+    <div class="dl-glass rv">
+      <div class="dg-info">
+        <span class="kick2">Загрузка</span>
+        <h2>HABZAP для <b>Windows</b></h2>
+        <p>Установите и нажмите «Запустить всё» — Zapret и Telegram Proxy поднимутся одним кликом. Установка идёт в профиль пользователя, без прав администратора.</p>
+        <div class="dg-meta">
+          <span class="rel-chip" data-release-chip hidden><span data-release-version></span></span>
+          <span class="meta-chip" data-release-date hidden></span>
+        </div>
       </div>
-      <div class="dl-item">
-        <div class="t"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 18h4"/></svg>Portable-версия</div>
-        <div class="m" data-release-size-portable hidden></div>
-        <div class="m">без установки</div>
-        <a class="btn btn-ghost" href="https://github.com/HABEICM/HABZAP/releases/latest/download/HABZAP-Portable-x64.exe" data-direct-dl="portable">Скачать portable</a>
-        <div class="m">Запускается из любой папки — удобно переносить на флешке.</div>
+      <div class="dg-actions">
+        <a class="btn btn-primary btn-xl" href="https://github.com/HABEICM/HABZAP/releases/latest/download/HABZAP-Setup-x64.exe" data-direct-dl="setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M6 10l6 6 6-6M5 20h14"/></svg> Скачать HABZAP</a>
+        <div class="dg-sub">
+          <span class="meta-chip">HABZAP-Setup-x64.exe</span>
+          <span class="meta-chip" data-release-size hidden></span>
+        </div>
+        <a class="btn btn-ghost" href="https://github.com/HABEICM/HABZAP/releases/latest/download/HABZAP-Portable-x64.exe" data-direct-dl="portable"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 18h4"/></svg> Portable-версия</a>
+        <div class="dg-sub">
+          <span class="meta-chip">HABZAP-Portable-x64.exe</span>
+          <span class="meta-chip" data-release-size-portable hidden></span>
+        </div>
       </div>
     </div>
     <p class="rv" style="margin-top:14px;color:var(--txt3);font-size:12.5px">Ссылки ведут напрямую на последний релиз GitHub. История версий и старые сборки — на странице <a href="https://github.com/HABEICM/HABZAP/releases" rel="noopener" style="color:var(--lime)">все релизы</a>; список изменений — в <a href="https://github.com/HABEICM/HABZAP/blob/main/CHANGELOG.md" rel="noopener" style="color:var(--lime)">CHANGELOG.md</a>.</p>

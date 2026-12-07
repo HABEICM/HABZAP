@@ -1,8 +1,12 @@
 'use strict';
-// HABZAP site scripts v3. Created by HABEICM.
+// HABZAP site scripts v3.1. Created by HABEICM.
 // Navigation · reveal choreography · counters · GitHub release data ·
-// gallery lightbox (native <dialog>, no external dependencies).
+// gallery lightbox (native <dialog>) · hero parallax · ad-slot showcase.
+// No external dependencies.
 (function () {
+
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var finePointer = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
 
   /* ================= mobile navigation ================= */
   var burger = document.getElementById('burger');
@@ -43,7 +47,7 @@
 
   /* ================= reveal choreography ================= */
   function revealAll() {
-    document.querySelectorAll('.rv, .rv-l, .rv-s').forEach(function (el) { el.classList.add('in'); });
+    document.querySelectorAll('.rv, .rv-l, .rv-s, .rv-f').forEach(function (el) { el.classList.add('in'); });
   }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
@@ -58,7 +62,7 @@
         io.unobserve(el);
       });
     }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
-    document.querySelectorAll('.rv, .rv-l, .rv-s').forEach(function (el) { io.observe(el); });
+    document.querySelectorAll('.rv, .rv-l, .rv-s, .rv-f').forEach(function (el) { io.observe(el); });
   } else {
     revealAll();
   }
@@ -151,7 +155,7 @@
 
   /* ================= hero tilt (fine pointers only) ================= */
   function attachTilt(target, zone, baseX, baseY) {
-    if (!target || !zone || !window.matchMedia('(pointer: fine)').matches) return;
+    if (!target || !zone || !finePointer || reduceMotion) return;
     zone.addEventListener('mousemove', function (e) {
       var r = target.getBoundingClientRect();
       var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
@@ -165,7 +169,7 @@
   var legacyShot = document.querySelector('.shot');
   if (legacyShot) {
     var legacyHero = legacyShot.closest('.hero');
-    if (legacyHero && window.matchMedia('(pointer: fine)').matches) {
+    if (legacyHero && finePointer && !reduceMotion) {
       legacyHero.addEventListener('mousemove', function (e) {
         var r = legacyShot.getBoundingClientRect();
         var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
@@ -174,6 +178,75 @@
       });
       legacyHero.addEventListener('mouseleave', function () { legacyShot.style.transform = ''; });
     }
+  }
+
+  /* ================= premium: hero parallax (floating chips) =================
+     Moves the whole floating layer a few pixels against the cursor via
+     CSS custom properties. Fine pointers only, disabled for
+     prefers-reduced-motion; touch devices never bind the listener. */
+  function attachParallax(zone) {
+    if (!zone || !finePointer || reduceMotion) return;
+    var raf = 0;
+    var mx = 0, my = 0;
+    var apply = function () {
+      raf = 0;
+      zone.style.setProperty('--px', mx.toFixed(3));
+      zone.style.setProperty('--py', my.toFixed(3));
+    };
+    zone.addEventListener('mousemove', function (e) {
+      var r = zone.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      if (!raf) raf = requestAnimationFrame(apply);
+    });
+    zone.addEventListener('mouseleave', function () {
+      mx = 0; my = 0;
+      if (!raf) raf = requestAnimationFrame(apply);
+    });
+  }
+  var heroVisual = document.querySelector('.hero-visual');
+  if (heroVisual) attachParallax(heroVisual);
+
+  /* ================= premium: gentle card tilt (gallery) ================= */
+  function attachTiltEx(target, zone, ampX, ampY) {
+    if (!target || !zone || !finePointer || reduceMotion) return;
+    zone.addEventListener('mousemove', function (e) {
+      var r = target.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+      var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+      if (!target.classList.contains('tilting')) target.classList.add('tilting');
+      target.style.transform = 'perspective(900px) rotateX(' + (-dy * ampY).toFixed(2) + 'deg) rotateY(' + (dx * ampX).toFixed(2) + 'deg)';
+    });
+    zone.addEventListener('mouseleave', function () {
+      target.classList.remove('tilting');
+      target.style.transform = '';
+    });
+  }
+  document.querySelectorAll('.gal-item').forEach(function (item) {
+    attachTiltEx(item, item, 2.2, 2);
+  });
+
+  /* ================= premium: ad-slot showcase switcher =================
+     Buttons toggle the data-mode of the preview stage; CSS decides which
+     placeholder is visible. Pure presentation — no invented numbers. */
+  var adslot = document.getElementById('adslot');
+  if (adslot) {
+    var slotTabs = Array.prototype.slice.call(document.querySelectorAll('[data-slot-btn]'));
+    var applySlotMode = function (mode) {
+      adslot.setAttribute('data-mode', mode);
+      slotTabs.forEach(function (b) {
+        var on = b.getAttribute('data-slot-btn') === mode;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    };
+    slotTabs.forEach(function (b) {
+      b.addEventListener('click', function () {
+        applySlotMode(b.getAttribute('data-slot-btn'));
+      });
+    });
+    applySlotMode(adslot.getAttribute('data-mode') || 'big');
   }
 
   /* ================= gallery lightbox (native <dialog>) ================= */
