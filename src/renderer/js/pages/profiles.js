@@ -15,12 +15,22 @@ Pages.profiles = {
       out.textContent = p ? `Обнаружена игра: ${p.name}` : 'Запущенных игр из профилей не найдено';
       out.style.color = p ? 'var(--lime)' : '';
     }));
+    const exp = el('button', { class: 'btn btn-ghost btn-sm', onclick: async () => {
+      const r = await habzap.profilesExport();
+      if (r && r.ok) toast(`Экспортировано профилей: ${r.count}`, 'ok');
+      else if (r && !r.canceled) toast(r.error || 'Ошибка экспорта', 'err');
+    } }, icon('upload'), 'Экспорт');
+    const imp = el('button', { class: 'btn btn-ghost btn-sm', onclick: async () => {
+      const r = await habzap.profilesImport();
+      if (r && r.ok) { toast(`Импортировано: ${r.imported}${r.skipped ? `, пропущено: ${r.skipped}` : ''}`, 'ok'); this.refresh(app); }
+      else if (r && !r.canceled) toast(r.error || 'Ошибка импорта', 'err', 6000);
+    } }, 'Импорт');
     const add = el('button', { class: 'btn btn-primary' }, icon('plus'), 'Добавить игру'); add.addEventListener('click', () => this.edit(app, null));
     page.appendChild(el('div', { class: 'head' },
-      el('div', {}, el('div', { class: 't-display', text: 'Игровые профили' }), el('div', { class: 'sub', text: 'Профиль связывает игру со стратегией zapret. При обнаружении запущенной игры HABZAP подскажет нужную стратегию.' })),
-      el('div', { class: 'row' }, el('span', { class: 't-sm muted', id: 'detect-result', text: 'Автоопределение — по нажатию' }), detect, add)));
+      el('div', {}, el('div', { class: 't-display', text: 'Игровые профили' }), el('div', { class: 'sub', text: 'Профиль связывает игру со стратегией zapret. При обнаружении запущенной игры HABZAP может автоматически применить нужную стратегию.' })),
+      el('div', { class: 'row wrap', style: 'gap:8px' }, el('span', { class: 't-sm muted', id: 'detect-result', text: 'Автоопределение — по нажатию' }), detect, exp, imp, add)));
 
-    // toolbar: search + categories
+    // toolbar: search + categories + auto-switch toggle
     const search = el('input', { class: 'input', id: 'pr-search', placeholder: 'Поиск по названию…', style: 'flex:1;max-width:300px;height:38px', oninput: () => this.refresh(app) });
     const chips = el('div', { class: 'seg' });
     for (const [v, l] of [['all', 'Все'], ['builtin', 'Встроенные'], ['user', 'Мои']]) {
@@ -28,7 +38,17 @@ Pages.profiles = {
       b.addEventListener('click', () => { this._cat = v; this.refresh(app); });
       chips.appendChild(b);
     }
-    page.appendChild(el('div', { class: 'row', style: 'gap:12px;margin-bottom:16px;flex-wrap:wrap' }, search, chips));
+    const autoCb = el('input', { type: 'checkbox' });
+    autoCb.checked = !!(app.settings && app.settings.autoGameProfile);
+    autoCb.addEventListener('change', async () => {
+      await habzap.settingsSet({ autoGameProfile: autoCb.checked });
+      await app.refreshSettings();
+      toast(autoCb.checked ? 'Автопереключение стратегий для игр включено' : 'Автопереключение отключено', 'ok');
+    });
+    const autoWrap = el('label', { class: 'row', style: 'gap:8px;margin-left:auto;cursor:pointer' },
+      el('span', { class: 't-sm muted', text: 'Автопереключение при запуске игры' }),
+      el('label', { class: 'switch' }, autoCb, el('span', { class: 'track' })));
+    page.appendChild(el('div', { class: 'row', style: 'gap:12px;margin-bottom:16px;flex-wrap:wrap' }, search, chips, autoWrap));
 
     page.appendChild(el('div', { class: 'grid-auto', id: 'pr-grid' }));
     this.refresh(app);

@@ -122,7 +122,6 @@ const app = {
     document.getElementById('btn-min').addEventListener('click', () => habzap.winMinimize());
     document.getElementById('btn-max').addEventListener('click', () => habzap.winMaximize());
     document.getElementById('btn-close').addEventListener('click', () => habzap.winClose());
-    const ls2 = document.getElementById('link-support'); if (ls2) ls2.addEventListener('click', (e) => e.preventDefault());
     const lg = document.getElementById('link-github'); if (lg) lg.addEventListener('click', (e) => { e.preventDefault(); habzap.shellOpen('https://github.com/HABEICM/HABZAP'); });
   },
 

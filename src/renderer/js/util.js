@@ -13,10 +13,12 @@ function el(tag, attrs = {}, ...children) {
     else if (k === 'disabled') node.disabled = !!v;
     else node.setAttribute(k, v);
   }
-  for (const c of children) {
-    if (c == null || c === false) continue;
+  const append = (c) => {
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) { for (const x of c) append(x); return; }
     node.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
-  }
+  };
+  for (const c of children) append(c);
   return node;
 }
 

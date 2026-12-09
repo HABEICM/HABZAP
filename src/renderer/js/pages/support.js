@@ -101,16 +101,21 @@ Pages.support = {
     const body = el('textarea', { class: 'input', style: 'height:110px;padding:10px', placeholder: 'Опишите подробно: что делали, что ожидали, что произошло. Текст ошибки — тоже сюда.' });
     const file = el('input', { type: 'file', accept: '.png,.jpg,.jpeg,.gif,.webp', style: 'display:none' });
     let attach = null;
-    const drop = el('div', { style: 'border:1px dashed var(--line2);border-radius:10px;padding:14px;text-align:center;color:var(--txt3);cursor:pointer;font-size:12.5px', text: 'Скриншот (PNG/JPG до 4 МБ) — по желанию' });
+    const drop = el('div', { style: 'border:1px dashed var(--line-2);border-radius:10px;padding:14px;text-align:center;color:var(--txt-3);cursor:pointer;font-size:12.5px', text: 'Скриншот (PNG/JPG до 4 МБ) — по желанию' });
     drop.addEventListener('click', () => file.click());
-    file.addEventListener('change', () => { const f = file.files[0]; if (f) { attach = f; drop.textContent = 'Прикреплено: ' + f.name; drop.style.color = 'var(--lime)'; drop.style.borderColor = 'rgba(198,244,50,.5)'; } });
+    file.addEventListener('change', () => {
+      const f = file.files[0];
+      if (!f) return;
+      if (f.size > 4 * 1024 * 1024) { toast('Файл больше 4 МБ — выберите изображение поменьше', 'err'); file.value = ''; return; }
+      attach = f; drop.textContent = 'Прикреплено: ' + f.name; drop.style.color = 'var(--lime)'; drop.style.borderColor = 'rgba(198,244,50,.5)';
+    });
     const send = el('button', { class: 'btn btn-primary', text: 'Отправить обращение' });
-    const cancel = el('button', { class: 'btn btn-ghost', onclick: () => this.showList(), text: 'Отмена' });
+    const cancel = el('button', { class: 'btn btn-ghost', onclick: () => this._app.closeModal(), text: 'Отмена' });
     send.addEventListener('click', async (e) => {
       if (subject.value.trim().length < 4) { toast('Опишите тему кратко', 'err'); return; }
       if (body.value.trim().length < 4) { toast('Опишите проблему подробнее', 'err'); return; }
       busy(send, async () => {
-        const r = await this.rpc('sp_ticket_create', { p_install_id: this._installId, p_subject: subject.value.trim(), p_category: cat.value, p_priority: prio.value, p_body: body.value.trim(), p_app_version: (this._app.settings && this._app.settings.appVersion) || '' });
+        const r = await this.rpc('sp_ticket_create', { p_install_id: this._installId, p_subject: subject.value.trim(), p_category: cat.value, p_priority: prio.value, p_body: body.value.trim(), p_app_version: (this._app.info && this._app.info.version) || '' });
         const tid = r.id;
         if (attach) {
           const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(',')[1]); fr.readAsDataURL(attach); });
@@ -150,7 +155,7 @@ Pages.support = {
       for (const m of d.messages || []) {
         const mine = m.sender === 'user';
         msgs.appendChild(el('div', { style: 'align-self:' + (mine ? 'flex-end' : 'flex-start') + ';max-width:82%' },
-          el('div', { style: 'background:' + (mine ? 'var(--ink3)' : 'rgba(198,244,50,.08)') + ';border:1px solid ' + (mine ? 'var(--line2)' : 'rgba(198,244,50,.25)') + ';border-radius:14px;padding:12px 15px' },
+          el('div', { style: 'background:' + (mine ? 'var(--ink-3)' : 'rgba(198,244,50,.08)') + ';border:1px solid ' + (mine ? 'var(--line-2)' : 'rgba(198,244,50,.25)') + ';border-radius:14px;padding:12px 15px' },
             el('div', { style: 'font-size:13.5px;line-height:1.6;white-space:pre-wrap', text: m.body }),
             el('div', { class: 't-xs muted', style: 'margin-top:6px;text-align:right', text: (m.sender === 'admin' ? 'Поддержка · ' : '') + m.created_at.slice(0, 16).replace('T', ' ') }))));
       }

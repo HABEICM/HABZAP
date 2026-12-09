@@ -25,8 +25,12 @@ jobs:
           if ($tag -ne $pkg) { throw "Version mismatch: tag v$tag vs package.json $pkg — релиз не публикуется" }
           Write-Host "Version consistent: $pkg"
 
-      - name: Unit tests
-        run: npm test
+      - name: Unit tests & syntax check
+        shell: pwsh
+        run: |
+          npm test
+          Get-ChildItem src -Recurse -Filter *.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { throw "Syntax error in $($_.FullName)" } }
+          npm run qa:ui
 
   build:
     needs: check

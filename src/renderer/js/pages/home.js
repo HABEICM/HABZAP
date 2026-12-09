@@ -20,6 +20,19 @@ Pages.home = {
         this.stat('Стратегия', 'h-strategy'), this.stat('Профиль', 'h-profile'),
         this.stat('Время работы', 'h-uptime'), this.stat('Последний запуск', 'h-last')));
 
+    const netCheck = el('button', { class: 'btn btn-ghost btn-sm', style: 'margin-top:10px' }, icon('activity'), 'Проверить доступность сервисов');
+    netCheck.addEventListener('click', (e) => busy(e.currentTarget, async () => {
+      const res = await habzap.zapretNetworkCheck();
+      const box = document.getElementById('home-net-probes');
+      if (!box) return;
+      box.innerHTML = '';
+      for (const p of res.results || []) {
+        box.appendChild(el('span', { class: `net-chip ${p.ok ? 'ok' : 'err'}`, title: p.error || `HTTP ${p.status}` },
+          el('i'), p.name, el('b', { text: p.ok ? `${p.ms} мс` : (p.error || 'ошибка') })));
+      }
+      toast(res.ok ? 'Все сервисы отвечают штатно' : 'Есть недоступные сервисы — попробуйте другую стратегию', res.ok ? 'ok' : 'warn', 5000);
+    }));
+
     const rail = el('div', { class: 'rail' },
       this.comp('zapret', 'Zapret', 'Обход DPI · Discord · YouTube'),
       this.comp('tgproxy', 'Telegram Proxy', 'MTProto → WebSocket · локально'),
@@ -28,7 +41,9 @@ Pages.home = {
         el('ol', {},
           el('li', { html: 'Выберите <b>стратегию</b> в карточке Zapret и нажмите <b>«Запустить всё»</b>' }),
           el('li', { html: 'Подтвердите права администратора — окно консоли не появится' }),
-          el('li', { html: 'В разделе <b>Telegram Proxy</b> нажмите «Открыть в Telegram»' }))));
+          el('li', { html: 'В разделе <b>Telegram Proxy</b> нажмите «Открыть в Telegram»' })),
+        netCheck,
+        el('div', { class: 'net-probes', id: 'home-net-probes' })));
 
     page.appendChild(el('div', { class: 'home' }, hero, rail));
     if (app.status) this.update(app, app.status);
@@ -102,7 +117,12 @@ Pages.home = {
     const tg = await habzap.tgwsStart();
     const zp = await habzap.zapretStart(strategy);
     if (zp.ok && tg.ok) { app.lastRunAt = Date.now(); toast('Всё работает — оба компонента запущены', 'ok'); return; }
-    if (!tg.ok) toast('Telegram Proxy: ' + tg.error, 'err', 7000);
+    if (!tg.ok) {
+      if (tg.code === 'PORT_BUSY' && tg.suggestedPort) {
+        const yes = await app.confirm('Конфликт порта Telegram Proxy', tg.error + `\n\nПереключить Telegram Proxy на свободный порт ${tg.suggestedPort} и запустить?`, `Порт ${tg.suggestedPort}`, false);
+        if (yes) { const r2 = await habzap.tgwsSetPort(tg.suggestedPort); toast(r2.ok ? `Telegram Proxy запущен на порту ${tg.suggestedPort}` : r2.error, r2.ok ? 'ok' : 'err', 7000); }
+      } else toast('Telegram Proxy: ' + tg.error, 'err', 7000);
+    }
     if (!zp.ok) {
       if (zp.code === 'EXTERNAL_RUNNING') {
         const yes = await app.confirm('Zapret уже запущен вне HABZAP', zp.error + '\n\nОстановить чужой экземпляр и запустить выбранную стратегию?', 'Остановить и запустить', true);

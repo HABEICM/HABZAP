@@ -164,6 +164,12 @@
               <div><b>Telegram Proxy</b><div style="color:#8D99A8;font-size:12px;margin-top:3px">MTProto → WebSocket · 127.0.0.1:1443</div></div>
               <button class="dbtn ghost" onclick="startAll()">Запустить всё</button>
             </div>
+            <div class="dhr"></div>
+            <div class="drow">
+              <div style="color:#8D99A8;font-size:12px">Быстрая диагностика доступности (симуляция)</div>
+              <button class="dbtn ghost sm" id="demo-net-btn">Проверить сеть</button>
+            </div>
+            <div id="demo-net-out" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"></div>
           </div>
           <div class="dgrid2">
             <div class="dcard"><b>Что дальше?</b><div style="color:#8D99A8;font-size:12.5px;margin:6px 0 10px">Откройте Zapret — попробуйте выбрать стратегию и фильтры так же, как в настоящем приложении.</div><button class="dbtn sm" onclick="go('zapret')">Открыть Zapret</button></div>
@@ -187,8 +193,11 @@
           <div class="dsub">Локальный MTProto-прокси поверх WebSocket для Telegram Desktop.</div>
           <div class="dcard"><div class="drow"><div><b>Движок</b><div style="color:#8D99A8;font-size:12px;margin-top:3px">Официальный бинарник v1.12.0 · SHA-256 проверен</div></div><span class="dstat" id="tgstat">Остановлен</span></div>
             <div class="dhr"></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dbtn" id="tgrun">Запустить</button><button class="dbtn ghost" id="tgstop">Остановить</button></div></div>
-          <div class="dcard"><b>Подключение Telegram</b><div style="color:#8D99A8;font-size:12.5px;margin:6px 0 10px">В настройках Telegram: Прокси → SOCKS5 → <b style="color:#E8EDF2">127.0.0.1:1443</b>. В приложении есть кнопка «Открыть в Telegram», которая делает это автоматически.</div><span class="dstat ok" id="tgport">Порт 1443 готов</span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dbtn" id="tgrun">Запустить</button><button class="dbtn ghost" id="tgstop">Остановить</button><button class="dbtn ghost sm" id="tg-sim-10048" style="margin-left:auto">Симуляция WinError 10048</button></div></div>
+          <div class="dcard" id="tg-conflict-demo" style="display:none;border-color:rgba(242,105,107,.45);background:rgba(242,105,107,.06)">
+            <div class="drow"><div><b style="color:#F2696B">Конфликт порта 1443 (WinError 10048)</b><div style="color:#8D99A8;font-size:12px;margin-top:3px">Порт занят другим процессом. HABZAP нашёл свободный порт 1444.</div></div><button class="dbtn sm" id="tg-fix-demo">Переключить на 1444</button></div>
+          </div>
+          <div class="dcard"><b>Подключение Telegram</b><div style="color:#8D99A8;font-size:12.5px;margin:6px 0 10px">В настройках Telegram: Прокси → SOCKS5 → <b style="color:#E8EDF2" id="tgaddr">127.0.0.1:1443</b>. В приложении есть кнопка «Открыть в Telegram», которая делает это автоматически.</div><span class="dstat ok" id="tgport">Порт 1443 готов</span></div>
         </section>
         <section class="dpage" id="dp-profiles">
           <div class="dtitle">Игровые профили</div>
@@ -387,7 +396,9 @@
     var s = document.getElementById('subj').value.trim() || 'Без темы';
     var flow = document.getElementById('ticket-flow'); flow.innerHTML = '';
     var mine = document.createElement('div'); mine.className = 'tmsg me';
-    mine.innerHTML = s + '<div class="tm">Только что · вы</div>';
+    mine.textContent = s;
+    var tm = document.createElement('div'); tm.className = 'tm'; tm.textContent = 'Только что · вы';
+    mine.appendChild(tm);
     flow.appendChild(mine);
     var waiting = document.createElement('div'); waiting.className = 'dstat spin'; waiting.style.marginTop = '10px'; waiting.textContent = 'Отправка…';
     flow.appendChild(waiting);
@@ -403,6 +414,30 @@
     var b = this; b.textContent = 'Скачивание…';
     setTimeout(function () { b.textContent = 'Проверка SHA-256…'; }, 900);
     setTimeout(function () { b.textContent = 'Установлено ✓'; b.className = 'dbtn ghost'; toast('Zapret обновлён (демо)'); }, 2100);
+  });
+
+  document.getElementById('demo-net-btn').addEventListener('click', function () {
+    var out = document.getElementById('demo-net-out');
+    out.innerHTML = '<span class="dstat spin">Проверка (демо)…</span>';
+    setTimeout(function () {
+      out.innerHTML = [['Discord', '42 мс'], ['YouTube', '58 мс'], ['Telegram Web', '34 мс'], ['Cloudflare', '19 мс']].map(function (x) {
+        return '<span class="dstat ok">' + x[0] + ' · ' + x[1] + '</span>';
+      }).join('');
+      toast('Демо-проверка сети завершена');
+    }, 800);
+  });
+
+  document.getElementById('tg-sim-10048').addEventListener('click', function () {
+    document.getElementById('tg-conflict-demo').style.display = '';
+    tgstat.className = 'dstat'; tgstat.textContent = 'Порт 1443 занят';
+    toast('Симуляция конфликта порта 1443 (WinError 10048)');
+  });
+  document.getElementById('tg-fix-demo').addEventListener('click', function () {
+    document.getElementById('tg-conflict-demo').style.display = 'none';
+    document.getElementById('tgaddr').textContent = '127.0.0.1:1444';
+    document.getElementById('tgport').textContent = 'Порт 1444 готов';
+    tgstat.className = 'dstat ok'; tgstat.textContent = 'Порт 1444 · готов';
+    toast('Порт переключён на 1444 (демо)');
   });
 })();
 </script>

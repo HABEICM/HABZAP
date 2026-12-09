@@ -47,6 +47,7 @@ class ZapretManager {
     this._adoptedPids = new Set(); // pids identified as ours while a launch was pending
     this._launchPending = false;
     this._preLaunchPids = new Set();
+    this._startPromise = null;
     this.listeners = new Set();
     this._dirOverride = null;     // for unit tests
     this._lastSeen = { running: false, processes: [], external: false };
@@ -145,11 +146,17 @@ class ZapretManager {
 
   /** Start a strategy by bat file name. Triggers standard UAC elevation. */
   async start(strategyFile) {
+    if (this._startPromise) return this._startPromise;
+    this._startPromise = this._doStart(strategyFile).finally(() => { this._startPromise = null; });
+    return this._startPromise;
+  }
+
+  async _doStart(strategyFile) {
     const file = strategyFile || 'general.bat';
     const bat = path.join(this.dir(), file);
     if (!fs.existsSync(bat)) return { ok: false, error: `Стратегия не найдена: ${file}` };
     if (!this.isInstalled()) return { ok: false, error: 'Zapret не установлен в resources/zapret' };
-    const before = await this.isRunning();
+    let before = await this.isRunning();
     if (before.running) {
       // already ours and running: switch strategy = restart with the new one
       const stopRes = await this.stop();
@@ -513,6 +520,29 @@ ZapretManager.prototype.diagnose = async function () {
     out.ok = out.checks.every((x) => x.ok);
   } catch (e) { out.ok = false; out.checks.push({ name: 'Диагностика', ok: false, detail: e.message }); }
   return out;
+};
+
+ZapretManager.prototype.networkCheck = async function () {
+  const https = require('https');
+  const targets = [
+    { name: 'Discord', url: 'https://discord.com/api/v10/gateway' },
+    { name: 'YouTube', url: 'https://www.youtube.com/generate_204' },
+    { name: 'Telegram Web', url: 'https://web.telegram.org/' },
+    { name: 'Cloudflare', url: 'https://1.1.1.1/cdn-cgi/trace' },
+    { name: 'GitHub API', url: 'https://api.github.com/' },
+  ];
+  const probe = (t) => new Promise((resolve) => {
+    const started = Date.now();
+    const req = https.get(t.url, { headers: { 'User-Agent': 'HABZAP-Diag/2.0' }, timeout: 5000 }, (res) => {
+      res.resume();
+      const ms = Date.now() - started;
+      resolve({ name: t.name, url: t.url, ok: res.statusCode >= 200 && res.statusCode < 500, status: res.statusCode, ms });
+    });
+    req.on('timeout', () => { req.destroy(); resolve({ name: t.name, url: t.url, ok: false, status: 0, ms: Date.now() - started, error: 'Таймаут' }); });
+    req.on('error', (err) => { resolve({ name: t.name, url: t.url, ok: false, status: 0, ms: Date.now() - started, error: err.code || err.message }); });
+  });
+  const results = await Promise.all(targets.map(probe));
+  return { ok: results.every((r) => r.ok), checkedAt: Date.now(), results };
 };
 
 module.exports = new ZapretManager();

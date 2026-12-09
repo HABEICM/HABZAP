@@ -23,6 +23,7 @@ class TelegramProxyManager {
     this.listening = false;
     this.mode = null; // 'engine' | 'tray'
     this.listeners = new Set();
+    this._startPromise = null;
   }
 
   enginePath() { return path.join(paths.tgwsDir(), ENGINE_NAME); }
@@ -38,6 +39,48 @@ class TelegramProxyManager {
 
   readConfig() {
     try { return JSON.parse(fs.readFileSync(this.configPath(), 'utf8')); } catch { return null; }
+  }
+
+  writeConfig(patch) {
+    const file = this.configPath();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const cur = this.readConfig() || { host: '127.0.0.1', port: 1443 };
+    const next = { ...cur, ...patch };
+    const tmp = file + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(next, null, 2), 'utf8');
+    fs.renameSync(tmp, file);
+    return next;
+  }
+
+  async findFreePort(startPort = 1443) {
+    const base = Math.max(1025, Math.min(65000, Number(startPort) || 1443));
+    for (let p = base; p < base + 40; p++) {
+      const free = await new Promise((resolve) => {
+        const srv = net.createServer();
+        srv.once('error', () => resolve(false));
+        srv.once('listening', () => srv.close(() => resolve(true)));
+        srv.listen(p, '127.0.0.1');
+      });
+      if (free) return p;
+    }
+    return null;
+  }
+
+  async setPort(port) {
+    const p = Number(port);
+    if (!Number.isInteger(p) || p < 1024 || p > 65535) {
+      return { ok: false, error: 'Порт должен быть числом от 1024 до 65535' };
+    }
+    const wasRunning = await this.isListening() || await this.isProcessRunning();
+    if (wasRunning) await this.stop();
+    const cfg = this.writeConfig({ port: p });
+    logger.info(`TG WS Proxy: port changed to ${p}`);
+    if (wasRunning) {
+      const r = await this.start();
+      return { ...r, config: cfg };
+    }
+    this._notify();
+    return { ok: true, config: cfg };
   }
 
   /** tg://proxy link built exactly like the original (secret prefixed with "dd"). */
@@ -98,47 +141,142 @@ class TelegramProxyManager {
     }
   }
 
+  _parseLogError() {
+    const tail = this.logTail(40);
+    if (!tail) return null;
+    if (/10048|address already in use/i.test(tail)) return { code: 'PORT_BUSY', text: 'WinError 10048: порт уже занят другим приложением' };
+    if (/10013|permission denied/i.test(tail)) return { code: 'PORT_FORBIDDEN', text: 'WinError 10013: порт заблокирован системой или брандмауэром' };
+    const lines = tail.split(/\r?\n/).filter((l) => /error|exception|traceback|winerror/i.test(l));
+    return lines.length ? { code: 'LOG_ERROR', text: lines[lines.length - 1].slice(0, 180) } : null;
+  }
+
   async start() {
-    if (!(await this.isProcessRunning())) {
-      const ens = await this.ensureInstalled();
-      if (!ens.ok) return { ok: false, error: ens.error || 'TgWsProxy не найден' };
-      const useEngine = this.hasEngine();
-      const bin = useEngine ? this.enginePath() : this.exePath();
-      this.mode = useEngine ? 'engine' : 'tray';
-      logger.info(`TG WS Proxy: launching ${useEngine ? 'headless engine' : 'official tray exe'}`);
-      try {
-        this.child = spawn(bin, [], { detached: true, stdio: 'ignore', windowsHide: true });
-        this.child.on('exit', (code) => {
-          logger.info(`TG WS Proxy: process exited (code ${code})`);
-          this.child = null;
-          this.listening = false;
-          this._notify();
-        });
-        this.child.unref();
-      } catch (e) {
-        return { ok: false, error: `Не удалось запустить: ${e}` };
+    if (this._startPromise) return this._startPromise;
+    this._startPromise = this._doStart().finally(() => { this._startPromise = null; });
+    return this._startPromise;
+  }
+
+  async _doStart() {
+    const cfg = this.readConfig() || {};
+    const host = cfg.host || '127.0.0.1';
+    const port = Number(cfg.port) || 1443;
+
+    // 1) Already listening? Adopt cleanly if it's TgWsProxy or report port conflict if foreign.
+    if (await this.isListening()) {
+      const who = await this.diagnosePort(port);
+      if (!who || /TgWsProxy/i.test(who.name) || (await this.isProcessRunning())) {
+        this.listening = true;
+        this.mode = this.mode || (this.hasEngine() ? 'engine' : 'tray');
+        this._notify();
+        logger.info(`TG WS Proxy: already listening on ${host}:${port} (adopted)`);
+        return { ok: true, mode: this.mode, adopted: true };
+      }
+      const suggestedPort = await this.findFreePort(port + 1);
+      return {
+        ok: false,
+        code: 'PORT_BUSY',
+        port,
+        conflict: who,
+        suggestedPort,
+        error: `Порт ${host}:${port} занят процессом «${who.name}» (PID ${who.pid}).${suggestedPort ? ` Можно переключить прокси на свободный порт ${suggestedPort}.` : ''}`,
+      };
+    }
+
+    // 2) Pre-check configured port AND 1080 (common SOCKS5 conflict) before spawning.
+    for (const checkPort of [...new Set([port, 1080])]) {
+      const busy = await this.diagnosePort(checkPort);
+      if (busy && !/TgWsProxy/i.test(busy.name) && checkPort === port) {
+        const suggestedPort = await this.findFreePort(port + 1);
+        return {
+          ok: false,
+          code: 'PORT_BUSY',
+          port,
+          conflict: busy,
+          suggestedPort,
+          error: `Порт ${host}:${port} занят процессом «${busy.name}» (PID ${busy.pid}).${suggestedPort ? ` Свободный порт: ${suggestedPort}.` : ''}`,
+        };
       }
     }
+
+    // 3) If a stale TgWsProxy process is hanging without listening, clean it up first.
+    if (await this.isProcessRunning()) {
+      logger.warn('TG WS Proxy: found stale non-listening process, restarting cleanly');
+      await this.stop();
+    }
+
+    const ens = await this.ensureInstalled();
+    if (!ens.ok) return { ok: false, error: ens.error || 'TgWsProxy не найден' };
+    const useEngine = this.hasEngine();
+    const bin = useEngine ? this.enginePath() : this.exePath();
+    this.mode = useEngine ? 'engine' : 'tray';
+    logger.info(`TG WS Proxy: launching ${useEngine ? 'headless engine' : 'official tray exe'} on ${host}:${port}`);
+
+    let exitedEarly = false;
+    let spawnErr = null;
+    try {
+      this.child = spawn(bin, [], { detached: true, stdio: 'ignore', windowsHide: true });
+      this.child.on('error', (e) => {
+        spawnErr = e;
+        exitedEarly = true;
+        logger.error(`TG WS Proxy: spawn error: ${e.message}`);
+      });
+      this.child.on('exit', (code) => {
+        logger.info(`TG WS Proxy: process exited (code ${code})`);
+        exitedEarly = true;
+        this.child = null;
+        this.listening = false;
+        this._notify();
+      });
+      this.child.unref();
+    } catch (e) {
+      return { ok: false, error: `Не удалось запустить: ${e.message || e}` };
+    }
+
     for (let i = 0; i < 30; i++) {
-      await new Promise((r) => setTimeout(r, 500));
+      await new Promise((r) => setTimeout(r, 400));
       if (await this.isListening()) {
         this.listening = true;
         this._notify();
         logger.info('TG WS Proxy: listening');
         return { ok: true, mode: this.mode };
       }
+      if (exitedEarly) break;
     }
-    const cfg = this.readConfig() || {};
-    const port = cfg.port || 1443;
+
+    if (spawnErr) {
+      return { ok: false, code: 'SPAWN_ERROR', error: `Ошибка запуска TgWsProxy: ${spawnErr.message}` };
+    }
+
     const who = await this.diagnosePort(port);
     if (who && !/TgWsProxy/i.test(who.name)) {
-      return { ok: false, code: 'PORT_BUSY', error: `Порт ${port} занят процессом «${who.name}» (PID ${who.pid}). Измените порт в настройках TG WS Proxy или закройте это приложение.` };
+      const suggestedPort = await this.findFreePort(port + 1);
+      return {
+        ok: false,
+        code: 'PORT_BUSY',
+        port,
+        conflict: who,
+        suggestedPort,
+        error: `Порт ${host}:${port} занят процессом «${who.name}» (PID ${who.pid}).${suggestedPort ? ` Свободный порт: ${suggestedPort}.` : ''}`,
+      };
     }
+
+    const logErr = this._parseLogError();
+    if (logErr && logErr.code === 'PORT_BUSY') {
+      const suggestedPort = await this.findFreePort(port + 1);
+      return {
+        ok: false,
+        code: 'PORT_BUSY',
+        port,
+        suggestedPort,
+        error: `${logErr.text}.${suggestedPort ? ` Переключите прокси на свободный порт ${suggestedPort}.` : ''}`,
+      };
+    }
+
     const running = await this.isProcessRunning();
     return {
       ok: false,
       code: running ? 'NOT_LISTENING' : 'PROCESS_EXITED',
-      error: running ? `Процесс TgWsProxy запущен, но порт ${port} не отвечает. Проверьте журналы.` : `Процесс TgWsProxy завершился, не открыв порт ${port}.`,
+      error: logErr ? logErr.text : (running ? `Процесс TgWsProxy запущен, но порт ${port} не отвечает. Проверьте журналы.` : `Процесс TgWsProxy завершился, не открыв порт ${port}.`),
     };
   }
 
@@ -167,7 +305,10 @@ class TelegramProxyManager {
   }
 
   async checkAvailability() {
-    return { running: await this.isProcessRunning(), listening: await this.isListening(), mode: this.mode };
+    const [running, listening] = await Promise.all([this.isProcessRunning(), this.isListening()]);
+    this.listening = listening;
+    if (listening && !this.mode) this.mode = this.hasEngine() ? 'engine' : 'tray';
+    return { running, listening, mode: this.mode };
   }
 
   onStatus(fn) { this.listeners.add(fn); }

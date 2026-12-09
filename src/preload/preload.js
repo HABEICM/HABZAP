@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('habzap', {
   zapretList: () => invoke('zapret:list'),
   zapretStart: (strategy) => invoke('zapret:start', strategy),
   zapretDiagnose: () => invoke('zapret:diagnose'),
+  zapretNetworkCheck: () => invoke('zapret:networkCheck'),
   zapretStop: (opts) => invoke('zapret:stop', opts),
   zapretRestart: (strategy) => invoke('zapret:restart', strategy),
   gameFilterGet: () => invoke('zapret:gameFilter:get'),
@@ -32,6 +33,8 @@ contextBridge.exposeInMainWorld('habzap', {
   tgwsStop: () => invoke('tgws:stop'),
   tgwsRestart: () => invoke('tgws:restart'),
   tgwsConfig: () => invoke('tgws:config'),
+  tgwsSetPort: (port) => invoke('tgws:setPort', port),
+  tgwsFindFreePort: (start) => invoke('tgws:findFreePort', start),
   tgwsLink: () => invoke('tgws:link'),
   tgwsLogs: () => invoke('tgws:logs'),
   tgwsOpenInTelegram: (url) => invoke('tgws:openInTelegram', url),
@@ -43,6 +46,8 @@ contextBridge.exposeInMainWorld('habzap', {
   profileActivate: (id) => invoke('profiles:activate', id),
   profileRemove: (id) => invoke('profiles:remove', id),
   profilesDetect: () => invoke('profiles:detect'),
+  profilesExport: () => invoke('profiles:export'),
+  profilesImport: () => invoke('profiles:import'),
   pickExe: () => invoke('profiles:pickExe'),
 
   updatesCheck: () => invoke('updates:check'),
@@ -65,7 +70,6 @@ contextBridge.exposeInMainWorld('habzap', {
   adsRefresh: () => invoke('ads:refresh'),
   adsNext: () => invoke('ads:next'),
   adPing: (srvId, kind) => invoke('ad:ping', String(srvId), String(kind)),
-
 
   winMinimize: () => invoke('window:minimize'),
   winMaximize: () => invoke('window:maximize'),

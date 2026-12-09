@@ -47,11 +47,12 @@ Pages.updates = {
       grid0.appendChild(ph); placeholders.push(ph);
     }
     const keys = ['habzap', 'zapret', 'tgws'];
-    const results = await Promise.allSettled(keys.map((k) => habzap.updatesCheck().then((all) => all[k])));
+    let all = null;
+    try { all = await habzap.updatesCheck(); } catch (e) { all = { _error: String((e && e.message) || e) }; }
     if (!grid0.isConnected) return;
-    results.forEach((r, i) => {
-      const v = r.status === 'fulfilled' ? r.value : { error: String((r.reason && r.reason.message) || r.reason) };
-      if (placeholders[i] && placeholders[i].isConnected) placeholders[i].replaceWith(this.card(app, keys[i], v));
+    keys.forEach((k, i) => {
+      const v = all && !all._error ? (all[k] || { error: 'Нет данных' }) : { error: (all && all._error) || 'Ошибка проверки' };
+      if (placeholders[i] && placeholders[i].isConnected) placeholders[i].replaceWith(this.card(app, k, v));
     });
     const l = document.getElementById('upd-checked'); if (l) l.textContent = 'Проверено: ' + fmtTime(Date.now());
     this.history(app);
@@ -127,6 +128,8 @@ Pages.updates = {
     const box = document.getElementById('upd-history'); if (!box) return;
     box.innerHTML = '';
     for (const [ver, text] of [
+      ['2.0.0-beta.34', 'Быстрая проверка сети, исправление конфликтов портов TG Proxy (WinError 10048), импорт/экспорт и автопереключение игровых профилей, исправления UI и безопасности'],
+      ['2.0.0-beta.33', 'Улучшенная диагностика Zapret, обновлённый интерфейс Signal, центр поддержки с вложениями'],
       ['2.0.0-beta.8', 'Сезонные темы, веб-админка, backend, исправление обновлений Zapret (ENOENT), реклама под управлением сервера'],
       ['1.0.0-beta.2', 'Рекламная система с публикацией в GitHub, безопасная остановка Zapret, offline-кэш рекламы'],
       ['1.0.0-beta.1', 'Первый публичный релиз: Zapret + TG WS Proxy, трей, профили, обновления'],

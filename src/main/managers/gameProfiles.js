@@ -183,6 +183,29 @@ class GameProfilesManager {
     return { ok: true, profile: this.get(id), conflicts: this.conflicts() };
   }
 
+  exportProfiles() {
+    return {
+      format: 'habzap-profiles-v1',
+      exportedAt: new Date().toISOString(),
+      profiles: this.list().filter((p) => !p.builtin || p.strategy || p.exePath || p.enabled),
+    };
+  }
+
+  importProfiles(payload) {
+    const arr = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.profiles) ? payload.profiles : null);
+    if (!arr) return { ok: false, error: 'Некорректный формат файла профилей' };
+    let imported = 0, skipped = 0;
+    const errors = [];
+    for (const raw of arr) {
+      if (!raw || typeof raw !== 'object') { skipped++; continue; }
+      const candidate = { ...raw, enabled: false }; // never auto-enable conflicting profiles on import
+      const r = this.upsert(candidate);
+      if (r.ok) imported++;
+      else { skipped++; errors.push(`${raw.name || raw.id || '?'}: ${r.error}`); }
+    }
+    return { ok: imported > 0 || skipped === 0, imported, skipped, errors };
+  }
+
   _notify() {
     for (const fn of this.listeners) { try { fn(this.list()); } catch { /* ignore */ } }
   }

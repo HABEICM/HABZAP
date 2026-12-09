@@ -27,7 +27,8 @@ Pages.settings = {
       this.autostartRow(),
       sw('Запускать свёрнутым (в трей)', 'Окно не показывается при старте', 'autostartMinimized'),
       sw('Сворачивать в трей вместо закрытия', 'Крестик скрывает окно, компоненты продолжают работать', 'closeToTray'),
-      sw('Включать Zapret и Telegram Proxy автоматически', 'При запуске HABZAP включается то, что работало раньше. Вместе с автозапуском Windows — после перезагрузки компьютера всё включится само', 'restoreStateOnStart'));
+      sw('Включать Zapret и Telegram Proxy автоматически', 'При запуске HABZAP включается то, что работало раньше. Вместе с автозапуском Windows — после перезагрузки компьютера всё включится само', 'restoreStateOnStart'),
+      sw('Автопереключение стратегий для игр', 'При запуске игры из активного профиля Zapret переключится на её стратегию автоматически', 'autoGameProfile'));
     const secUpdates = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Обновления и уведомления' }), el('div', { class: 'hr' }),
       sw('Проверять обновления', 'HABZAP, Zapret и TG WS Proxy', 'checkUpdates'),
       sw('Спрашивать перед установкой', 'Подтверждение перед обновлением', 'autoUpdateConfirm'),

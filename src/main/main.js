@@ -3,6 +3,7 @@
 const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, dialog, shell, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { spawn } = require('child_process');
 const nodeCrypto = require('crypto');
 const nodeOs = require('os');
 
@@ -249,11 +250,10 @@ function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array
 function patchOk(patch) {
   if (!isPlainObject(patch)) return false;
   const allowed = ['theme', 'autostart', 'autostartMinimized', 'startMinimized', 'closeToTray', 'checkUpdates', 'updateIntervalHours',
-    'autoUpdateConfirm', 'restoreStateOnStart', 'disableAnimations', 'notifications', 'lastStrategy', 'season', 'telemetry',
+    'autoUpdateConfirm', 'restoreStateOnStart', 'autoGameProfile', 'disableAnimations', 'notifications', 'lastStrategy', 'season', 'telemetry',
     'lastGameProfile', 'restoreComponents', 'language', 'adContacts', 'lastNotifiedVersion'];
   for (const k of Object.keys(patch)) if (!allowed.includes(k)) return false;
   if ('theme' in patch && !['light', 'dark', 'system'].includes(patch.theme)) return false;
-  if ('adManifestUrl' in patch && patch.adManifestUrl !== '' && !/^https:\/\//i.test(String(patch.adManifestUrl))) return false;
   if ('updateIntervalHours' in patch && ![1, 3, 6, 12, 24].includes(Number(patch.updateIntervalHours))) return false;
   return true;
 }
@@ -386,7 +386,7 @@ function registerIpc() {
   ipcMain.handle('tgws:stop', async () => {
     const res = await tgws.stop();
     telemetryEvent('tgws.stop', 'tgws', 'info', 'Остановка Telegram Proxy');
- settings.set({ restoreComponents: { ...settings.get('restoreComponents'), tgproxy: false } });
+    if (res.ok) settings.set({ restoreComponents: { ...settings.get('restoreComponents'), tgproxy: false } });
     broadcast('components:status', await fullStatus());
     refreshTray();
     return res;
@@ -397,6 +397,13 @@ function registerIpc() {
     return res;
   });
   ipcMain.handle('tgws:config', () => tgws.readConfig());
+  ipcMain.handle('tgws:setPort', async (e, port) => {
+    const res = await tgws.setPort(port);
+    broadcast('components:status', await fullStatus());
+    refreshTray();
+    return res;
+  });
+  ipcMain.handle('tgws:findFreePort', (e, start) => tgws.findFreePort(start));
   ipcMain.handle('tgws:link', () => tgws.proxyLink());
   ipcMain.handle('tgws:logs', () => tgws.logTail(200));
   ipcMain.handle('tgws:openInTelegram', async (e, url) => {
@@ -417,6 +424,31 @@ function registerIpc() {
   ipcMain.handle('profiles:activate', (e, id) => gameProfiles.activate(String(id)));
   ipcMain.handle('profiles:remove', (e, id) => gameProfiles.remove(String(id)));
   ipcMain.handle('profiles:detect', () => gameProfiles.detectRunning());
+  ipcMain.handle('profiles:export', async () => {
+    const data = gameProfiles.exportProfiles();
+    const r = await dialog.showSaveDialog(mainWindow, {
+      title: 'Экспорт игровых профилей HABZAP',
+      defaultPath: 'habzap-profiles.json',
+      filters: [{ name: 'JSON', extensions: ['json'] }],
+    });
+    if (r.canceled || !r.filePath) return { ok: false, canceled: true };
+    fs.writeFileSync(r.filePath, JSON.stringify(data, null, 2), 'utf8');
+    return { ok: true, path: r.filePath, count: data.profiles.length };
+  });
+  ipcMain.handle('profiles:import', async () => {
+    const r = await dialog.showOpenDialog(mainWindow, {
+      title: 'Импорт игровых профилей HABZAP',
+      filters: [{ name: 'JSON', extensions: ['json'] }],
+      properties: ['openFile'],
+    });
+    if (r.canceled || !r.filePaths.length) return { ok: false, canceled: true };
+    try {
+      const parsed = JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8'));
+      return gameProfiles.importProfiles(parsed);
+    } catch (err) {
+      return { ok: false, error: 'Не удалось прочитать файл: ' + err.message };
+    }
+  });
   ipcMain.handle('profiles:pickExe', async () => {
     const r = await dialog.showOpenDialog(mainWindow, {
       title: 'Выберите исполняемый файл игры',
@@ -435,6 +467,7 @@ function registerIpc() {
   });
 
   ipcMain.handle('zapret:diagnose', () => zapret.diagnose());
+  ipcMain.handle('zapret:networkCheck', () => zapret.networkCheck());
   ipcMain.handle('settings:get', () => settings.all());
   // telemetry: anonymous install registration + central event queue (offline-safe).
   // The dedicated "Анонимная статистика" setting (telemetry) gates everything; default ON.
@@ -464,12 +497,12 @@ function registerIpc() {
     } catch { return { ok: false }; }
   });
 
-  if (settings.get('checkUpdates') !== false) {
+  if (settings.get('telemetry') !== false) {
     telemetryEvent('app.start', 'main', 'info', 'Запуск приложения');
     // tick driven by the renderer's reliable interval (proven working timer)
     setInterval(() => { try { telemetry.tick(settings, paths.version()); } catch { /* never break */ } }, 30000);
     telemetry.tick(settings, paths.version(), updateManager.currentVersion('zapret'), updateManager.currentVersion('tgws'));
-    logger.info('Telemetry: scheduled (checkUpdates=' + settings.get('checkUpdates') + ')');
+    logger.info('Telemetry: scheduled (telemetry=' + settings.get('telemetry') + ')');
   }
 
   ipcMain.handle('settings:set', (e, patch) => {
@@ -561,8 +594,27 @@ app.whenReady().then(async () => {
     }, 2500);
   }
 
+  let lastAutoProfileId = null;
   statusTimer = setInterval(async () => {
     const st = await fullStatus();
+    if (settings.get('autoGameProfile') && st.zapret && st.zapret.running) {
+      try {
+        const detected = await gameProfiles.detectRunning();
+        if (detected && detected.strategy && detected.id !== lastAutoProfileId && detected.strategy !== st.zapret.strategy) {
+          lastAutoProfileId = detected.id;
+          logger.info(`GameProfiles: auto-switching to ${detected.strategy} for ${detected.name}`);
+          const r = await zapret.restart(detected.strategy);
+          if (r && r.ok) {
+            settings.set({ lastGameProfile: detected.id });
+            if (settings.get('notifications') && Notification.isSupported()) {
+              new Notification({ title: `HABZAP · ${detected.name}`, body: `Применена стратегия ${detected.strategy.replace(/\.bat$/i, '')}`, icon: iconPath() }).show();
+            }
+          }
+        } else if (!detected) {
+          lastAutoProfileId = null;
+        }
+      } catch { /* ignore */ }
+    }
     broadcast('components:status', st);
     refreshTray();
   }, 5000);
