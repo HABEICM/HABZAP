@@ -1,22 +1,21 @@
 'use strict';
-// HABZAP 3.0 app shell: router, status loop, modal, theme, ad slot, splash.
+// HABZAP 3.0 Aurora app shell: router, command palette, status loop, modal, theme, ad slot.
 // Created by HABEICM.
 const NAV_GROUPS = [
   { label: 'Управление', items: [
-    { id: 'home', label: 'Главная', icon: 'home' },
-    { id: 'zapret', label: 'Zapret', icon: 'zap' },
-    { id: 'tgproxy', label: 'Telegram Proxy', icon: 'send' },
+    { id: 'home', label: 'Главная', icon: 'home', kbd: '1' },
+    { id: 'zapret', label: 'Zapret', icon: 'zap', kbd: '2' },
+    { id: 'tgproxy', label: 'Telegram Proxy', icon: 'send', kbd: '3' },
   ]},
   { label: 'Инструменты', items: [
-    { id: 'profiles', label: 'Игровые профили', icon: 'game' },
-    { id: 'testing', label: 'Тестирование', icon: 'flask' },
+    { id: 'profiles', label: 'Игровые профили', icon: 'game', kbd: '4' },
+    { id: 'testing', label: 'Тестирование', icon: 'flask', kbd: '5' },
   ]},
   { label: 'Система', items: [
-    { id: 'ads', label: 'Реклама', icon: 'megaphone' },
-    { id: 'support', label: 'Поддержка', icon: 'send' },
-    { id: 'updates', label: 'Обновления', icon: 'refresh' },
-    { id: 'settings', label: 'Настройки', icon: 'settings' },
-    { id: 'about', label: 'О программе', icon: 'info' },
+    { id: 'support', label: 'Поддержка', icon: 'help', kbd: '6' },
+    { id: 'updates', label: 'Обновления', icon: 'refresh', kbd: '7' },
+    { id: 'settings', label: 'Настройки', icon: 'settings', kbd: '8' },
+    { id: 'about', label: 'О программе', icon: 'info', kbd: '9' },
   ]},
 ];
 const NAV = NAV_GROUPS.flatMap((g) => g.items);
@@ -31,7 +30,6 @@ const app = {
   ad: null,
   lastRunAt: null,
 
-  /** Show an error ON TOP of the splash instead of an eternal loader, then reveal the app. */
   failSplash(message) {
     const sp = document.getElementById('splash');
     if (sp) {
@@ -53,55 +51,76 @@ const app = {
       this.info = await habzap.appInfo();
       this.applyTheme();
       this.buildNav();
-    // sidebar user block (HAB-id)
-    const hab = this.settings.habId;
-    const su = document.getElementById('side-user');
-    if (su && hab) { document.getElementById('side-hab').textContent = hab; const ix = document.getElementById('side-hab-ix'); if (ix) ix.textContent = hab.slice(-2); }
+
+      const hab = this.settings.habId;
+      const su = document.getElementById('side-user');
+      if (su && hab) {
+        document.getElementById('side-hab').textContent = hab;
+        const ix = document.getElementById('side-hab-ix');
+        if (ix) ix.textContent = hab.slice(-2);
+      }
+      if (su) {
+        su.addEventListener('click', async () => {
+          if (!this.settings || !this.settings.habId) return;
+          try { await navigator.clipboard.writeText(this.settings.habId); toast('Скопировано: ' + this.settings.habId, 'ok'); }
+          catch { toast('Не удалось скопировать ID', 'err'); }
+        });
+      }
       this.bindChrome();
 
-    const content = document.getElementById('content');
-    const pages = el('div', { class: 'pages' });
-    content.appendChild(pages);
-    for (const n of NAV) {
-      const pg = el('div', { class: 'page', id: 'page-' + n.id });
-      pages.appendChild(pg);
-      this.pages[n.id] = pg;
-    }
-    // ad slot is the last row of the content column (never overlaps page content)
-    content.appendChild(el('div', { class: 'ad-slot', id: 'ad-slot', hidden: '' },
-      el('div', { class: 'canvas empty', id: 'ad-canvas' })));
+      const content = document.getElementById('content');
+      const pages = el('div', { class: 'pages' });
+      content.appendChild(pages);
+      for (const n of NAV) {
+        const pg = el('div', { class: 'page', id: 'page-' + n.id });
+        pages.appendChild(pg);
+        this.pages[n.id] = pg;
+      }
+      content.appendChild(el('div', { class: 'ad-slot', id: 'ad-slot', hidden: '' },
+        el('div', { class: 'canvas empty', id: 'ad-canvas' })));
 
-    habzap.on('components:status', (st) => this.applyStatus(st));
-    habzap.on('ads:current', (ad) => this.renderAd(ad));
-    habzap.on('nav', (id) => this.navigate(id));
-    const ls = document.getElementById('link-support');
-    if (ls) ls.addEventListener('click', (e) => { e.preventDefault(); this.navigate('support'); });
-    habzap.on('updates:available', (res) => this.updateBadge(res));
+      habzap.on('components:status', (st) => this.applyStatus(st));
+      habzap.on('ads:current', (ad) => this.renderAd(ad));
+      habzap.on('nav', (id) => this.navigate(id));
+      habzap.on('updates:available', (res) => this.updateBadge(res));
 
-    // optional, non-blocking: a slow/failing status or ads must NOT hold the splash
-    const withTimeout = (p, ms, fallback) => Promise.race([
-      p.catch(() => fallback),
-      new Promise((res) => setTimeout(() => res(fallback), ms)),
-    ]);
-    withTimeout(habzap.fullStatus(), 12000, null).then((st) => { if (st) this.applyStatus(st); else this.applyStatus({ zapret: { running: false, external: false, processes: [], strategy: null, startedAt: null, gameFilter: { mode: 'disabled' }, ipset: 'loaded' }, tgproxy: { running: false, listening: false, port: 1443, host: '127.0.0.1', link: '' }, allRunning: false, activeProfile: null }); });
-    withTimeout(habzap.adsCurrent(), 8000, null).then((ad) => { this.ad = ad; this.renderAd(ad); });
+      const withTimeout = (p, ms, fallback) => Promise.race([
+        p.catch(() => fallback),
+        new Promise((res) => setTimeout(() => res(fallback), ms)),
+      ]);
+      withTimeout(habzap.fullStatus(), 12000, null).then((st) => {
+        if (st) this.applyStatus(st);
+        else this.applyStatus({ zapret: { running: false, external: false, processes: [], strategy: null, startedAt: null, gameFilter: { mode: 'disabled' }, ipset: 'loaded' }, tgproxy: { running: false, listening: false, port: 1443, host: '127.0.0.1', link: '' }, allRunning: false, activeProfile: null });
+      });
+      withTimeout(habzap.adsCurrent(), 8000, null).then((ad) => { this.ad = ad; this.renderAd(ad); });
 
-    this.navigate('home');
-    hide(); // guaranteed: the app is usable from here on
+      this.navigate('home');
+      hide();
 
-    // background activity
-    // banner rotation is server-controlled: only when the owner enabled it in the admin panel and ≥2 campaigns are active
-    setInterval(async () => {
-      const st = await withTimeout(habzap.adsStatus(), 8000, null);
-      if (st && st.rotation && (st.banners || []).filter((b) => b.active).length > 1) this.renderAd(await habzap.adsNext());
-    }, 60000);
-    setInterval(() => { if (this.page === 'home' && this.status) Pages.home.update(this, this.status); }, 1000);
+      setInterval(async () => {
+        const st = await withTimeout(habzap.adsStatus(), 8000, null);
+        if (st && st.rotation && (st.banners || []).filter((b) => b.active).length > 1) this.renderAd(await habzap.adsNext());
+      }, 60000);
+      setInterval(() => { if (this.page === 'home' && this.status) Pages.home.update(this, this.status); }, 1000);
+      setTimeout(() => this.checkSupportUnread(), 4000);
+      setInterval(() => this.checkSupportUnread(), 90000);
     } catch (e) {
-      // visible failure instead of an eternal loader
       console.error('init failed:', e);
       try { this.navigate('home'); } catch { /* keep splash message */ }
       this.failSplash('Не удалось завершить запуск: ' + (e && e.message ? e.message : e));
     }
+  },
+
+  async checkSupportUnread() {
+    try {
+      const id = this.settings && this.settings.installId;
+      if (!id) return;
+      const r = await habzap.supportRpc('sp_ticket_list_user', { p_install_id: id });
+      const rows = (r && r.rows) || [];
+      const unread = rows.filter((t) => t.unread_user > 0 && t.last_sender === 'admin').length;
+      const pill = document.getElementById('sup-pill');
+      if (pill) { pill.hidden = unread === 0; pill.textContent = unread ? String(unread) : ''; }
+    } catch { /* offline-safe */ }
   },
 
   buildNav() {
@@ -110,8 +129,10 @@ const app = {
     for (const g of NAV_GROUPS) {
       list.appendChild(el('div', { class: 'nav-group', text: g.label }));
       for (const n of g.items) {
-        const b = el('button', { class: 'nav-item', 'data-page': n.id, title: n.label }, icon(n.icon), el('span', { text: n.label }));
+        const b = el('button', { class: 'nav-item', 'data-page': n.id, title: `${n.label} (Ctrl+${n.kbd})` }, icon(n.icon), el('span', { text: n.label }));
         if (n.id === 'updates') b.appendChild(el('span', { class: 'pill', id: 'upd-pill', hidden: '' }));
+        if (n.id === 'support') b.appendChild(el('span', { class: 'pill', id: 'sup-pill', hidden: '' }));
+        b.appendChild(el('span', { class: 'kbd', text: '⌃' + n.kbd }));
         b.addEventListener('click', () => this.navigate(n.id));
         list.appendChild(b);
       }
@@ -122,7 +143,76 @@ const app = {
     document.getElementById('btn-min').addEventListener('click', () => habzap.winMinimize());
     document.getElementById('btn-max').addEventListener('click', () => habzap.winMaximize());
     document.getElementById('btn-close').addEventListener('click', () => habzap.winClose());
-    const lg = document.getElementById('link-github'); if (lg) lg.addEventListener('click', (e) => { e.preventDefault(); habzap.shellOpen('https://github.com/HABEICM/HABZAP'); });
+    const cmdBtn = document.getElementById('btn-cmdk');
+    if (cmdBtn) cmdBtn.addEventListener('click', () => this.openCmdK());
+    const lg = document.getElementById('link-github');
+    if (lg) lg.addEventListener('click', (e) => { e.preventDefault(); habzap.shellOpen('https://github.com/HABEICM/HABZAP'); });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        this.openCmdK();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && /^[1-9]$/.test(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (NAV[idx]) { e.preventDefault(); this.navigate(NAV[idx].id); }
+      }
+    });
+  },
+
+  openCmdK() {
+    const prev = document.getElementById('cmdk-back');
+    if (prev) { prev.remove(); return; }
+    const cmds = [
+      { sec: 'Действия', label: 'Запустить всё (Zapret + TG Proxy)', icon: 'play', hint: 'Старт', run: () => habzap.startAll().then(() => toast('Запуск выполнен', 'ok')) },
+      { sec: 'Действия', label: 'Остановить всё', icon: 'stop', hint: 'Стоп', run: () => habzap.stopAll({ force: false }).then(() => toast('Компоненты остановлены', 'ok')) },
+      { sec: 'Действия', label: 'Быстрая проверка сети', icon: 'wifi', hint: 'Discord · YouTube · TG', run: () => { this.navigate('home'); setTimeout(() => { const b = document.getElementById('home-net-btn'); if (b) b.click(); }, 120); } },
+      { sec: 'Действия', label: 'Переключить светлую / тёмную тему', icon: 'sun', hint: 'Оформление', run: async () => {
+        const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        await habzap.settingsSet({ theme: cur });
+        await this.refreshSettings();
+        toast(cur === 'dark' ? 'Включена тёмная тема' : 'Включена светлая тема', 'ok');
+      } },
+      ...NAV.map((n) => ({ sec: 'Разделы', label: `Перейти: ${n.label}`, icon: n.icon, hint: `Ctrl+${n.kbd}`, run: () => this.navigate(n.id) })),
+    ];
+
+    let selIdx = 0;
+    const input = el('input', { placeholder: 'Введите команду или название раздела…' });
+    const list = el('div', { class: 'cmdk-list' });
+    const box = el('div', { class: 'cmdk' }, input, list);
+    const back = el('div', { class: 'cmdk-back', id: 'cmdk-back' }, box);
+    const close = () => back.remove();
+    back.addEventListener('click', (e) => { if (e.target === back) close(); });
+
+    const renderList = () => {
+      const q = input.value.trim().toLowerCase();
+      const filtered = q ? cmds.filter((c) => c.label.toLowerCase().includes(q) || c.sec.toLowerCase().includes(q)) : cmds;
+      list.innerHTML = '';
+      if (!filtered.length) { list.appendChild(el('div', { class: 'cmdk-empty', text: 'Ничего не найдено' })); return []; }
+      selIdx = Math.max(0, Math.min(selIdx, filtered.length - 1));
+      let lastSec = null;
+      filtered.forEach((c, i) => {
+        if (c.sec !== lastSec) { list.appendChild(el('div', { class: 'cmdk-sec', text: c.sec })); lastSec = c.sec; }
+        const row = el('div', { class: 'cmdk-item' + (i === selIdx ? ' sel' : '') }, icon(c.icon), el('span', { text: c.label }), el('span', { class: 'hint', text: c.hint }));
+        row.addEventListener('mouseenter', () => { selIdx = i; list.querySelectorAll('.cmdk-item').forEach((n, j) => n.classList.toggle('sel', j === selIdx)); });
+        row.addEventListener('click', () => { close(); c.run(); });
+        list.appendChild(row);
+      });
+      return filtered;
+    };
+
+    let current = renderList();
+    input.addEventListener('input', () => { selIdx = 0; current = renderList(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); selIdx = (selIdx + 1) % Math.max(1, current.length); current = renderList(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); selIdx = (selIdx - 1 + current.length) % Math.max(1, current.length); current = renderList(); }
+      else if (e.key === 'Enter' && current[selIdx]) { e.preventDefault(); close(); current[selIdx].run(); }
+    });
+
+    document.body.appendChild(back);
+    setTimeout(() => input.focus(), 20);
   },
 
   navigate(id) {
@@ -164,7 +254,6 @@ const app = {
     if (theme === 'system') theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
     document.body.classList.toggle('no-anim', !!this.settings.disableAnimations);
-    // seasonal theme
     const season = this.seasonFor(this.settings.season);
     if (season) {
       document.documentElement.setAttribute('data-season', season);
@@ -194,13 +283,13 @@ const app = {
     if (!slot) return;
     if (ad) this.ad = ad;
     const cur = ad || this.ad;
-    // ads are server-controlled since 2.0: always shown, no user toggle
     const empty = !cur || !cur.local;
     slot.hidden = empty;
     const canvas = document.getElementById('ad-canvas');
     if (slot.hidden) { if (canvas) { canvas.innerHTML = ''; canvas.classList.add('empty'); } return; }
     if (canvas) renderAdInto(canvas, cur);
   },
+
   modal(title, body, { width } = {}) {
     this.closeModal();
     const m = el('div', { class: 'modal' }, el('h3', { text: title }), body);

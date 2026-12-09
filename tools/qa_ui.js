@@ -71,7 +71,7 @@ app.whenReady().then(async () => {
     await win.loadFile(path.join(__dirname, '..', 'src', 'renderer', 'index.html'));
     await new Promise((r) => setTimeout(r, 800));
 
-    const pages = ['home', 'zapret', 'tgproxy', 'profiles', 'testing', 'ads', 'support', 'updates', 'settings', 'about'];
+    const pages = ['home', 'zapret', 'tgproxy', 'profiles', 'testing', 'support', 'updates', 'settings', 'about'];
     for (const p of pages) {
       const okPage = await win.webContents.executeJavaScript(`
         (function() {
@@ -83,6 +83,8 @@ app.whenReady().then(async () => {
       if (!okPage) errors.push(`Page '${p}' failed to render`);
       await new Promise((r) => setTimeout(r, 150));
     }
+    const adsRemoved = await win.webContents.executeJavaScript(`!document.querySelector('[data-page="ads"]') && !!document.getElementById('btn-cmdk')`);
+    if (!adsRemoved) errors.push('Ads tab must be removed and btn-cmdk present');
 
     const zapretChecks = await win.webContents.executeJavaScript(`
       (async function() {
