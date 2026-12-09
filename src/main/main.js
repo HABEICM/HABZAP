@@ -250,7 +250,7 @@ function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array
 function patchOk(patch) {
   if (!isPlainObject(patch)) return false;
   const allowed = ['theme', 'autostart', 'autostartMinimized', 'startMinimized', 'closeToTray', 'checkUpdates', 'updateIntervalHours',
-    'autoUpdateConfirm', 'restoreStateOnStart', 'autoGameProfile', 'disableAnimations', 'notifications', 'lastStrategy', 'season', 'telemetry',
+    'autoUpdateConfirm', 'restoreStateOnStart', 'autoGameProfile', 'disableAnimations', 'glassEffect', 'notifications', 'lastStrategy', 'season', 'telemetry',
     'lastGameProfile', 'restoreComponents', 'language', 'adContacts', 'lastNotifiedVersion'];
   for (const k of Object.keys(patch)) if (!allowed.includes(k)) return false;
   if ('theme' in patch && !['light', 'dark', 'system'].includes(patch.theme)) return false;

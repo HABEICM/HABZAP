@@ -4,138 +4,309 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>HABZAP Admin — Центр управления экосистемой</title>
+<title>HABZAP Admin — Liquid Glass Control Center</title>
 <link rel="icon" href="/HABZAP/assets/ico/favicon-32.png">
 <style>
 :root {
-  --bg:#0B0F14; --bg2:#11161e; --bg3:#161d27; --bg4:#1e2632;
-  --line:#232d3b; --line2:#2c3846;
-  --txt:#eef2f7; --txt2:#94a3b8; --txt3:#64748b;
-  --lime:#c6f432; --lime2:#d9ff5c; --lime-dim:rgba(198,244,50,.12);
-  --err:#f2696b; --ok:#45c6d9; --warn:#f0b429;
-  --fd:'Segoe UI Variable','Segoe UI',system-ui,sans-serif; --r:10px;
+  --bg:#080C11; --bg2:rgba(16,22,31,.72); --bg3:rgba(24,33,46,.72); --bg4:rgba(33,45,62,.85);
+  --glass:rgba(255,255,255,.038); --glass2:rgba(255,255,255,.078); --glass3:rgba(255,255,255,.12);
+  --line:rgba(255,255,255,.085); --line2:rgba(255,255,255,.15);
+  --txt:#F2F6FA; --txt2:#9BA9BC; --txt3:#64748B;
+  --lime:#C6F432; --lime2:#D9FF5C; --lime-dim:rgba(198,244,50,.13);
+  --err:#F2696B; --ok:#45C6D9; --warn:#F5B942; --info:#6EA8FE;
+  --fd:'Segoe UI Variable Display','Segoe UI Variable','Segoe UI',system-ui,sans-serif;
+  --mono:'Cascadia Code',Consolas,'SF Mono',monospace;
+  --r:12px; --rl:18px;
+  --blur:blur(24px) saturate(1.4);
+  --glow:inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(255,255,255,.04), 0 20px 50px -20px rgba(0,0,0,.72);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--txt);font-family:var(--fd);font-size:14px;line-height:1.5}
-::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+body{background:var(--bg);color:var(--txt);font-family:var(--fd);font-size:13.8px;line-height:1.5;min-height:100vh;overflow-x:hidden}
+body::before{
+  content:"";position:fixed;inset:-15%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(40% 35% at 86% 10%,rgba(198,244,50,.15),transparent 70%),
+    radial-gradient(36% 32% at 12% 88%,rgba(69,198,217,.12),transparent 72%),
+    radial-gradient(28% 26% at 50% 45%,rgba(110,168,254,.07),transparent 70%);
+  filter:blur(34px);animation:mesh 24s ease-in-out infinite alternate;
+}
+@keyframes mesh{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-2%,2%,0) scale(1.06)}}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:6px}
 a{color:var(--lime);text-decoration:none}button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit}
-.layout{display:flex;min-height:100vh}
-.sidebar{width:236px;background:rgba(13,17,23,.9);backdrop-filter:blur(14px);border-right:1px solid var(--line);padding:20px 0;position:fixed;top:0;bottom:0;left:0;z-index:10;display:flex;flex-direction:column;transition:transform .22s ease}
-.sidebar .brand{display:flex;align-items:center;gap:10px;padding:0 20px 20px;font-weight:700;letter-spacing:2px;font-size:15px}
-.sidebar .brand img{width:30px;height:30px;border-radius:8px}
+
+.layout{display:flex;min-height:100vh;position:relative;z-index:1}
+.sidebar{
+  width:248px;
+  background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 50%),rgba(11,16,23,.78);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-right:1px solid var(--line2);box-shadow:inset -1px 0 0 rgba(255,255,255,.05);
+  padding:18px 0 14px;position:fixed;top:0;bottom:0;left:0;z-index:20;display:flex;flex-direction:column;transition:transform .22s ease;
+}
+.sidebar .brand{display:flex;align-items:center;gap:11px;padding:0 20px 18px;font-weight:800;letter-spacing:2px;font-size:15px}
+.sidebar .brand img{width:34px;height:34px;border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 8px 20px -6px rgba(198,244,50,.5)}
 .sidebar .brand b{color:var(--lime)}
-.nav{display:flex;flex-direction:column;gap:2px;padding:0 10px;flex:1}
-.nav-sec{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--txt3);padding:12px 12px 4px}
-.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r);color:var(--txt2);font-size:13.5px;font-weight:500;transition:.15s}
-.nav a:hover{background:var(--bg3);color:var(--txt)}
-.nav a.on{background:var(--lime-dim);color:var(--lime)}
-.nav a .cnt{margin-left:auto;background:var(--lime);color:#0B0F14;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px}
-.main{margin-left:236px;flex:1;padding:24px 32px;min-width:0}
-.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:16px;flex-wrap:wrap}
-.topbar h1{font-size:20px;font-weight:700}
-.topbar .user{color:var(--txt2);font-size:12.5px;display:flex;align-items:center;gap:10px}
-.dot{width:8px;height:8px;background:var(--lime);border-radius:50%;box-shadow:0 0 8px var(--lime)}
-.alert-bar{display:none;background:rgba(242,105,107,.1);border:1px solid rgba(242,105,107,.35);border-radius:12px;padding:12px 16px;margin-bottom:16px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sidebar .brand .sub-b{display:block;font-size:9px;letter-spacing:2.2px;color:var(--txt3);font-weight:700;margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:3px;padding:0 10px;flex:1;overflow-y:auto}
+.nav-sec{font-size:10px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:var(--txt3);padding:13px 12px 4px}
+.nav a{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:11px;
+  color:var(--txt2);font-size:13.3px;font-weight:550;border:1px solid transparent;transition:.16s;
+}
+.nav a:hover{background:var(--glass2);color:var(--txt);border-color:var(--line)}
+.nav a.on{
+  background:linear-gradient(90deg,var(--lime-dim),rgba(255,255,255,.03));
+  color:var(--lime);border-color:rgba(198,244,50,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 6px 18px -10px rgba(198,244,50,.45);
+}
+.nav a svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.nav a.on svg{opacity:1;color:var(--lime)}
+.nav a .cnt{margin-left:auto;background:var(--lime);color:#0B0F14;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px}
+
+.main{margin-left:248px;flex:1;padding:22px 30px 40px;min-width:0}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:14px;flex-wrap:wrap;
+  padding:12px 18px;border-radius:16px;
+  background:linear-gradient(150deg,var(--glass2),var(--glass)),var(--bg2);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--line2);box-shadow:var(--glow);
+}
+.topbar h1{font-size:19px;font-weight:750;letter-spacing:-.3px}
+.topbar .tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.cmdk-trig{
+  display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;
+  background:rgba(0,0,0,.28);border:1px solid var(--line2);color:var(--txt2);font-size:12px;
+}
+.cmdk-trig:hover{border-color:rgba(198,244,50,.45);color:var(--txt)}
+.cmdk-trig kbd{font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:99px;background:var(--glass2);border:1px solid var(--line2);color:var(--txt3)}
+.dot{width:8px;height:8px;background:var(--lime);border-radius:50%;box-shadow:0 0 10px var(--lime);display:inline-block}
+
+.alert-bar{
+  display:none;background:linear-gradient(90deg,rgba(242,105,107,.16),rgba(242,105,107,.06));
+  backdrop-filter:var(--blur);border:1px solid rgba(242,105,107,.42);border-radius:14px;
+  padding:12px 16px;margin-bottom:16px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
 .alert-bar.show{display:flex}
-.health-strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.h-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:12px;color:var(--txt2)}
+
+.health-strip{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.h-chip{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;
+  background:linear-gradient(180deg,var(--glass2),var(--glass)),var(--bg2);
+  backdrop-filter:var(--blur);border:1px solid var(--line2);font-size:12px;color:var(--txt2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
 .h-chip i{width:7px;height:7px;border-radius:50%;background:var(--txt3)}
-.h-chip.ok i{background:var(--lime)}
+.h-chip.ok i{background:var(--lime);box-shadow:0 0 8px var(--lime)}
 .h-chip.err i{background:var(--err)}
-.card{background:rgba(17,22,30,.78);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
-.card h3{font-size:12.5px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
-.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
-.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.stat{background:rgba(17,22,30,.78);border:1px solid var(--line);border-radius:12px;padding:16px 18px;transition:transform .15s,border-color .15s}
-.stat:hover{transform:translateY(-2px);border-color:var(--line2)}
-.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--txt3);font-weight:600}
-.stat .v{font-family:var(--fd);font-size:24px;font-weight:700;margin-top:4px}
+
+.card{
+  background:linear-gradient(155deg,var(--glass2) 0%,var(--glass) 52%,rgba(255,255,255,.03) 100%),var(--bg2);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--line2);border-radius:var(--rl);padding:18px 20px;margin-bottom:16px;
+  box-shadow:var(--glow);position:relative;
+}
+.card h3{font-size:12px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:13px}
+.grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:14px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.stat{
+  background:linear-gradient(155deg,var(--glass2),var(--glass)),var(--bg2);
+  backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:1px solid var(--line2);border-radius:15px;padding:15px 17px;
+  box-shadow:var(--glow);transition:transform .16s,border-color .16s;
+}
+.stat:hover{transform:translateY(-2px);border-color:rgba(198,244,50,.38)}
+.stat .k{font-size:10.8px;text-transform:uppercase;letter-spacing:.6px;color:var(--txt3);font-weight:700}
+.stat .v{font-family:var(--fd);font-size:24px;font-weight:750;margin-top:4px;letter-spacing:-.4px}
 .stat .v.lime{color:var(--lime)}
+.stat .sub-kpi{font-size:11.5px;color:var(--txt2);margin-top:4px}
+
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
-.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);font-weight:600;padding:8px 12px;border-bottom:1px solid var(--line)}
-.tbl td{padding:10px 12px;border-bottom:1px solid var(--bg3);vertical-align:middle}
-.tbl tr:hover td{background:var(--bg3)}
-.mono{font-family:'Cascadia Code',Consolas,monospace;font-size:12px}
-.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
-.pill.ok{color:var(--ok);background:rgba(69,198,217,.1);border:1px solid rgba(69,198,217,.3)}
-.pill.lime{color:var(--lime);background:var(--lime-dim);border:1px solid rgba(198,244,50,.3)}
-.pill.err{color:var(--err);background:rgba(242,105,107,.1);border:1px solid rgba(242,105,107,.3)}
-.pill.warn{color:var(--warn);background:rgba(240,180,41,.1);border:1px solid rgba(240,180,41,.3)}
-.pill.gray{color:var(--txt3);background:var(--bg3);border:1px solid var(--line)}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);border:1px solid var(--line2);background:var(--bg3);color:var(--txt);font-size:13px;font-weight:600;transition:.15s}
-.btn:hover{background:var(--bg4);border-color:var(--txt3)}
+.tbl th{text-align:left;font-size:10.8px;text-transform:uppercase;letter-spacing:.6px;color:var(--txt3);font-weight:700;padding:9px 11px;border-bottom:1px solid var(--line2)}
+.tbl td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:hover td{background:rgba(255,255,255,.035)}
+.mono{font-family:var(--mono);font-size:12px}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:650;white-space:nowrap}
+.pill.ok{color:var(--ok);background:rgba(69,198,217,.12);border:1px solid rgba(69,198,217,.34)}
+.pill.lime{color:var(--lime);background:var(--lime-dim);border:1px solid rgba(198,244,50,.36)}
+.pill.err{color:var(--err);background:rgba(242,105,107,.12);border:1px solid rgba(242,105,107,.36)}
+.pill.warn{color:var(--warn);background:rgba(245,185,66,.12);border:1px solid rgba(245,185,66,.36)}
+.pill.info{color:var(--info);background:rgba(110,168,254,.12);border:1px solid rgba(110,168,254,.36)}
+.pill.gray{color:var(--txt2);background:var(--glass2);border:1px solid var(--line2)}
+
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:10px;
+  border:1px solid var(--line2);
+  background:linear-gradient(180deg,var(--glass3),var(--glass2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 4px 12px -4px rgba(0,0,0,.35);
+  color:var(--txt);font-size:12.8px;font-weight:650;transition:.16s;white-space:nowrap;
+}
+.btn:hover{background:var(--bg4);border-color:rgba(198,244,50,.4)}
 .btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--lime);color:#0B0F14;border:none;font-weight:700}
-.btn.primary:hover{background:var(--lime2)}
-.btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
-.btn.danger{color:var(--err);border-color:rgba(242,105,107,.4);background:transparent}
-.btn.danger:hover{background:rgba(242,105,107,.1)}
+.btn.primary{
+  background:linear-gradient(180deg,var(--lime2),var(--lime));color:#0B0F14;border-color:transparent;font-weight:750;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 22px -6px rgba(198,244,50,.55);
+}
+.btn.primary:hover{filter:brightness(1.04)}
+.btn.sm{padding:5px 11px;font-size:12px;border-radius:8px}
+.btn.danger{color:var(--err);border-color:rgba(242,105,107,.42);background:rgba(242,105,107,.06)}
+.btn.danger:hover{background:rgba(242,105,107,.16)}
+
 .fld{margin-bottom:12px}
-.fld label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bottom:5px}
-.fld input,.fld select,.fld textarea{width:100%;height:38px;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt);font-size:13.5px;outline:none;transition:border .15s}
-.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--lime);box-shadow:0 0 0 3px var(--lime-dim)}
-.fld textarea{height:76px;padding:10px 12px;resize:vertical}
+.fld label{display:block;font-size:12px;font-weight:650;color:var(--txt2);margin-bottom:5px}
+.fld input,.fld select,.fld textarea,.inp{
+  height:37px;padding:0 12px;border-radius:10px;
+  background:rgba(6,10,15,.65);border:1px solid var(--line2);color:var(--txt);font-size:13.2px;outline:none;transition:border .15s,box-shadow .15s;
+}
+.fld input,.fld select,.fld textarea{width:100%}
+.fld input:focus,.fld select:focus,.fld textarea:focus,.inp:focus{border-color:var(--lime);box-shadow:0 0 0 3px var(--lime-dim)}
+.fld textarea{height:78px;padding:10px 12px;resize:vertical}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-.login-box{width:380px;max-width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:40px 36px}
-.login-box .logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:24px}
-.login-box .logo img{width:42px;height:42px;border-radius:10px}
-.login-box .logo .t{font-size:22px;font-weight:700;letter-spacing:3px}
+
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;position:relative;z-index:2}
+.login-box{
+  width:400px;max-width:100%;
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),rgba(13,18,26,.82);
+  backdrop-filter:blur(28px) saturate(1.45);-webkit-backdrop-filter:blur(28px) saturate(1.45);
+  border:1px solid var(--line2);border-radius:24px;padding:40px 36px;box-shadow:var(--glow);
+}
+.login-box .logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px}
+.login-box .logo img{width:44px;height:44px;border-radius:12px;box-shadow:0 8px 24px -6px rgba(198,244,50,.5)}
+.login-box .logo .t{font-size:23px;font-weight:800;letter-spacing:3px}
 .login-box .logo .t b{color:var(--lime)}
-.login-box .sub{text-align:center;color:var(--txt3);font-size:12.5px;margin-bottom:24px}
+.login-box .sub{text-align:center;color:var(--txt2);font-size:12.5px;margin-bottom:24px}
 .login-box .err{color:var(--err);font-size:12.5px;text-align:center;margin-top:12px;min-height:18px}
-.chart{width:100%;height:210px}
+
+.chart{width:100%;height:196px}
 .chart svg{width:100%;height:100%}
-.chart .bar{fill:var(--lime);opacity:.82}
+.chart .bar{fill:var(--lime);opacity:.84;rx:4px;transition:opacity .15s}
+.chart .bar.alt{fill:var(--ok)}
 .chart .bar:hover{opacity:1}
 .chart .lbl{font-size:10px;fill:var(--txt3)}
-.ad-preview-bar{background:#0B0F14;border:1px solid var(--line2);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:14px;max-width:560px}
-.ad-preview-bar img,.ad-preview-bar video{height:48px;max-width:260px;border-radius:7px;object-fit:cover;background:var(--bg3)}
-.toast{position:fixed;bottom:24px;right:24px;background:var(--bg4);border:1px solid var(--line2);border-radius:var(--r);padding:12px 18px;font-size:13px;z-index:100;box-shadow:0 8px 30px rgba(0,0,0,.45);animation:sl .28s ease}
-.toast.ok{border-color:rgba(198,244,50,.45)}
-.toast.err{border-color:rgba(242,105,107,.5)}
+
+/* True Liquid Glass Ad Showcase Preview (matches Desktop App v3.0) */
+.ad-dock-sim{
+  position:relative;border-radius:18px;overflow:hidden;padding:8px;
+  border:1px solid rgba(255,255,255,.16);
+  background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.025)),rgba(14,19,27,.82);
+  backdrop-filter:blur(22px) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 16px 36px -14px rgba(0,0,0,.7),0 0 32px -12px rgba(198,244,50,.28);
+  display:flex;align-items:center;justify-content:center;gap:14px;width:fit-content;max-width:100%;margin:0 auto;
+}
+.ad-dock-sim.light{
+  background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(241,245,249,.86));
+  border-color:rgba(15,23,42,.14);color:#0B0F14;
+  box-shadow:inset 0 1px 0 #fff,0 14px 30px -12px rgba(15,23,42,.18);
+}
+.ad-dock-sim .sim-vis{
+  border-radius:12px;overflow:hidden;background:rgba(6,10,15,.5);line-height:0;flex:0 1 auto;min-width:0;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);
+}
+.ad-dock-sim img,.ad-dock-sim video{
+  display:block;width:auto;height:auto;max-width:100%;max-height:118px;object-fit:contain;border-radius:12px;
+}
+.ad-dock-sim .sim-rail{
+  flex:0 0 190px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:4px 6px 4px 0;
+}
+.ad-dock-sim.ultrawide .sim-rail{display:none}
+.ad-dock-sim .sim-kicker{
+  display:inline-flex;align-items:center;gap:5px;align-self:flex-start;
+  font-size:9px;font-weight:750;letter-spacing:1px;text-transform:uppercase;
+  padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:var(--txt2);
+}
+.ad-dock-sim.light .sim-kicker{background:rgba(15,23,42,.07);border-color:rgba(15,23,42,.12);color:#475569}
+.ad-dock-sim .sim-kicker i{width:6px;height:6px;border-radius:50%;background:var(--lime)}
+.ad-dock-sim .sim-title{font-weight:750;font-size:13px;line-height:1.25}
+.ad-dock-sim .sim-host{font-family:var(--mono);font-size:10.5px;opacity:.72;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-dock-sim .sim-cta{
+  align-self:flex-start;padding:3px 11px;border-radius:999px;font-size:11px;font-weight:750;
+  background:linear-gradient(180deg,var(--lime2),var(--lime));color:#0B0F14;
+}
+
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.media-card{
+  border:1px solid var(--line2);border-radius:14px;padding:10px;background:rgba(8,12,18,.55);
+  display:flex;flex-direction:column;gap:8px;
+}
+.media-thumb{
+  height:92px;border-radius:10px;background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.media-thumb img,.media-thumb video{max-width:100%;max-height:92px;width:auto;height:auto;object-fit:contain}
+
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:linear-gradient(145deg,var(--glass3),var(--glass)),rgba(16,22,31,.9);
+  backdrop-filter:var(--blur);border:1px solid var(--line2);border-radius:14px;
+  padding:12px 18px;font-size:13px;z-index:120;box-shadow:0 16px 40px rgba(0,0,0,.6);animation:sl .25s ease;
+}
+.toast.ok{border-color:rgba(198,244,50,.5)}
+.toast.err{border-color:rgba(242,105,107,.55)}
 @keyframes sl{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
-.modal-bk{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
-.modal{width:560px;max-width:96vw;max-height:88vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--line2);border-radius:16px;padding:26px}
-.modal h2{font-size:16px;font-weight:700;margin-bottom:16px}
-.empty{text-align:center;padding:30px;color:var(--txt3);font-size:13px}
-.burger{display:none;align-items:center;justify-content:center;width:38px;height:38px;border-radius:9px;border:1px solid var(--line2);background:var(--bg3);color:var(--txt)}
-.sp-inbox{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+
+.modal-bk{position:fixed;inset:0;background:rgba(4,7,11,.62);backdrop-filter:blur(12px);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{
+  width:580px;max-width:96vw;max-height:88vh;overflow-y:auto;
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02)),rgba(14,20,28,.92);
+  backdrop-filter:blur(28px) saturate(1.4);
+  border:1px solid var(--line2);border-radius:22px;padding:24px 26px;box-shadow:var(--glow);
+}
+.modal h2{font-size:17px;font-weight:750;margin-bottom:16px}
+.empty{text-align:center;padding:28px;color:var(--txt3);font-size:13px}
+.burger{display:none;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--line2);background:var(--glass2);color:var(--txt)}
+
+.sp-inbox{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}
 .sp-list{display:flex;flex-direction:column;gap:8px;max-height:660px;overflow-y:auto;padding-right:4px}
-.sp-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;transition:.15s}
-.sp-item:hover{border-color:var(--line2);background:var(--bg3)}
-.sp-item.on{border-color:rgba(198,244,50,.55);background:rgba(198,244,50,.06)}
+.sp-item{
+  padding:12px 14px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(8,12,18,.55);cursor:pointer;transition:.15s;display:flex;gap:10px;align-items:flex-start;
+}
+.sp-item:hover{border-color:var(--line2);background:var(--glass2)}
+.sp-item.on{border-color:rgba(198,244,50,.55);background:rgba(198,244,50,.07)}
 .sp-item.unread{border-left:3px solid var(--lime)}
-.sp-pane{min-height:540px;display:flex;flex-direction:column}
-.sp-chat{flex:1;max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.sp-pane{min-height:560px;display:flex;flex-direction:column}
+.sp-chat{flex:1;max-height:350px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px;background:rgba(6,10,15,.6);border:1px solid var(--line);border-radius:14px;margin:12px 0}
 .sp-msg{max-width:84%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.55;white-space:pre-wrap}
-.sp-msg.adm{align-self:flex-end;background:rgba(198,244,50,.1);border:1px solid rgba(198,244,50,.3)}
-.sp-msg.usr{align-self:flex-start;background:var(--bg3);border:1px solid var(--line2)}
+.sp-msg.adm{align-self:flex-end;background:rgba(198,244,50,.11);border:1px solid rgba(198,244,50,.32)}
+.sp-msg.usr{align-self:flex-start;background:var(--glass2);border:1px solid var(--line2)}
 .sp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.sp-tabs button{padding:5px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--txt2);font-size:12px;font-weight:600}
-.sp-tabs button.on{background:var(--lime-dim);color:var(--lime);border-color:rgba(198,244,50,.4)}
-.nav a svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.82}
-.nav a.on svg{opacity:1;color:var(--lime)}
-.stat .sub-kpi{font-size:11.5px;color:var(--txt3);margin-top:4px}
-.drawer-bk{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:60;display:flex;justify-content:flex-end}
-.drawer{width:480px;max-width:95vw;height:100vh;overflow-y:auto;background:var(--bg2);border-left:1px solid var(--line2);padding:24px;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
-.ad-strip-sim{position:relative;height:82px;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#0B0F14;display:flex;align-items:center;justify-content:center}
-.ad-strip-sim.light{background:#F3F5F8;border-color:#CDD5DF}
-.ad-strip-sim img,.ad-strip-sim video{max-height:82px;max-width:100%;object-fit:contain;position:relative;z-index:2;border-radius:8px}
-.ad-strip-sim .ad-sim-tag{position:absolute;top:6px;right:8px;z-index:4;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:rgba(11,15,20,.65);color:#eef2f7}
-.drop-zone{border:1px dashed var(--line2);border-radius:10px;padding:16px;text-align:center;color:var(--txt2);font-size:12.5px;cursor:pointer;transition:.15s;background:var(--bg)}
+.sp-tabs button,.chip-btn{
+  padding:5px 12px;border-radius:999px;border:1px solid var(--line2);
+  background:rgba(8,12,18,.55);color:var(--txt2);font-size:11.8px;font-weight:650;transition:.15s;
+}
+.sp-tabs button:hover,.chip-btn:hover{color:var(--txt);background:var(--glass2)}
+.sp-tabs button.on,.chip-btn.on{background:var(--lime-dim);color:var(--lime);border-color:rgba(198,244,50,.48)}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+.drawer-bk{position:fixed;inset:0;background:rgba(4,7,11,.6);backdrop-filter:blur(10px);z-index:90;display:flex;justify-content:flex-end}
+.drawer{
+  width:520px;max-width:96vw;height:100vh;overflow-y:auto;
+  background:linear-gradient(170deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(13,18,26,.94);
+  backdrop-filter:blur(28px) saturate(1.4);
+  border-left:1px solid var(--line2);padding:24px;box-shadow:-24px 0 60px rgba(0,0,0,.65);
+}
+.drop-zone{border:1px dashed var(--line2);border-radius:12px;padding:16px;text-align:center;color:var(--txt2);font-size:12.5px;cursor:pointer;transition:.15s;background:rgba(6,10,15,.5)}
 .drop-zone.over,.drop-zone:hover{border-color:var(--lime);color:var(--lime);background:var(--lime-dim)}
-.chip-row{display:flex;gap:6px;flex-wrap:wrap}
-.chip-btn{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--txt2);font-size:11.5px;font-weight:600}
-.chip-btn.on{border-color:rgba(198,244,50,.45);background:var(--lime-dim);color:var(--lime)}
-@media(max-width:1100px){.grid-4,.grid-3{grid-template-columns:repeat(2,1fr)}.grid-2,.sp-inbox{grid-template-columns:1fr}}
+
+/* Admin Command Palette */
+.acmd-bk{position:fixed;inset:0;background:rgba(4,7,11,.6);backdrop-filter:blur(12px);z-index:110;display:flex;justify-content:center;padding-top:11vh}
+.acmd{
+  width:min(580px,94vw);max-height:64vh;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(14,20,28,.94);
+  backdrop-filter:blur(28px);border:1px solid var(--line2);box-shadow:0 36px 90px rgba(0,0,0,.82);
+}
+.acmd input{height:52px;padding:0 18px;background:transparent;border:none;border-bottom:1px solid var(--line2);color:var(--txt);font-size:14.5px;outline:none}
+.acmd-list{overflow-y:auto;padding:7px}
+.acmd-it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:13px;color:var(--txt2)}
+.acmd-it:hover,.acmd-it.sel{background:var(--lime-dim);color:var(--txt)}
+.acmd-it b{color:var(--lime);font-weight:650}
+
+@media(max-width:1160px){.grid-4,.grid-3{grid-template-columns:repeat(2,1fr)}.grid-2,.sp-inbox{grid-template-columns:1fr}}
 @media(max-width:900px){
   .burger{display:flex}
-  .sidebar{transform:translateX(-105%);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .sidebar{transform:translateX(-105%);box-shadow:0 12px 40px rgba(0,0,0,.6)}
   .sidebar.open{transform:none}
-  .main{margin-left:0;padding:16px}
+  .main{margin-left:0;padding:14px}
   .grid-4,.grid-3{grid-template-columns:1fr}
 }
 </style>
@@ -144,29 +315,32 @@ input,select,textarea{font-family:inherit}
 <div class="login-wrap" id="scr-login">
   <div class="login-box">
     <div class="logo"><img src="/HABZAP/assets/img/icon-512.png" alt=""><span class="t">HAB<b>ZAP</b></span></div>
-    <div class="sub">Центр управления · серверная авторизация</div>
-    <div class="fld"><label>Логин</label><input id="lg-user" autocomplete="username" value="HABEICM"></div>
-    <div class="fld"><label>Пароль</label><input id="lg-pass" type="password" placeholder="Введите пароль" autocomplete="current-password"></div>
-    <button class="btn primary" style="width:100%;height:42px;justify-content:center" id="lg-btn">Войти</button>
+    <div class="sub">Liquid Glass Control Center · Серверная авторизация</div>
+    <div class="fld"><label>Логин администратора</label><input id="lg-user" autocomplete="username" value="HABEICM"></div>
+    <div class="fld"><label>Пароль</label><input id="lg-pass" type="password" placeholder="Введите пароль владельца" autocomplete="current-password"></div>
+    <button class="btn primary" style="width:100%;height:42px;justify-content:center" id="lg-btn">Войти в панель</button>
     <div class="err" id="lg-err"></div>
   </div>
 </div>
 
 <div class="layout" id="scr-app" style="display:none">
   <aside class="sidebar">
-    <div class="brand"><img src="/HABZAP/assets/img/icon-512.png" alt="">HAB<b>ZAP</b></div>
+    <div class="brand">
+      <img src="/HABZAP/assets/img/icon-512.png" alt="">
+      <div>HAB<b>ZAP</b><span class="sub-b">ADMIN STUDIO</span></div>
+    </div>
     <nav class="nav">
-      <div class="nav-sec">Мониторинг</div>
-      <a href="#" class="on" data-page="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Обзор</a>
-      <a href="#" data-page="users"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 15.2c2.6.2 4.6 1.7 5.3 4.3"/></svg> Пользователи</a>
-      <a href="#" data-page="logs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg> События и логи</a>
+      <div class="nav-sec">Аналитика и Мониторинг</div>
+      <a href="#" class="on" data-page="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Обзор и KPI</a>
+      <a href="#" data-page="users"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 15.2c2.6.2 4.6 1.7 5.3 4.3"/></svg> Пользователи CRM</a>
+      <a href="#" data-page="logs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg> Телеметрия и логи</a>
+      <div class="nav-sec">Продукт и Монетизация</div>
+      <a href="#" data-page="campaigns"><svg viewBox="0 0 24 24"><path d="M3 10v4l11 4V6L3 10z"/><path d="M14 8.5c2.5.5 4 1.8 4 3.5s-1.5 3-4 3.5"/><path d="M6 14.5V19a1.5 1.5 0 0 0 3 0v-3.5"/></svg> Реклама и Медиатека</a>
+      <a href="#" data-page="support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="M5.7 5.7l3.6 3.6M14.7 14.7l3.6 3.6M18.3 5.7l-3.6 3.6M9.3 14.7l-3.6 3.6"/></svg> Helpdesk Поддержка <span class="cnt" id="nav-sup-cnt" style="display:none">0</span></a>
+      <a href="#" data-page="releases"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg> Релизы и Загрузки</a>
       <div class="nav-sec">Управление</div>
-      <a href="#" data-page="campaigns"><svg viewBox="0 0 24 24"><path d="M3 10v4l11 4V6L3 10z"/><path d="M14 8.5c2.5.5 4 1.8 4 3.5s-1.5 3-4 3.5"/><path d="M6 14.5V19a1.5 1.5 0 0 0 3 0v-3.5"/></svg> Реклама</a>
-      <a href="#" data-page="support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="M5.7 5.7l3.6 3.6M14.7 14.7l3.6 3.6M18.3 5.7l-3.6 3.6M9.3 14.7l-3.6 3.6"/></svg> Поддержка <span class="cnt" id="nav-sup-cnt" style="display:none">0</span></a>
-      <a href="#" data-page="releases"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg> Релизы и версии</a>
-      <div class="nav-sec">Система</div>
-      <a href="#" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg> Настройки и аудит</a>
-      <a href="#" id="nav-logout" style="color:var(--txt3);margin-top:auto"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Выйти</a>
+      <a href="#" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg> Настройки и Бэкап</a>
+      <a href="#" id="nav-logout" style="color:var(--txt3);margin-top:auto"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Завершить сессию</a>
     </nav>
   </aside>
 
@@ -174,68 +348,115 @@ input,select,textarea{font-family:inherit}
     <div class="topbar">
       <div style="display:flex;align-items:center;gap:12px">
         <button class="burger" id="nav-burger" aria-label="Меню">☰</button>
-        <h1 id="page-title">Обзор</h1>
+        <h1 id="page-title">Обзор и KPI</h1>
       </div>
-      <div class="user">
+      <div class="tools">
+        <button class="cmdk-trig" id="btn-admin-cmdk" title="Быстрый поиск и команды (Ctrl+K)">
+          <span>Поиск HAB-ID, тикетов и команд…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <select id="auto-refresh-sel" class="inp" style="height:32px;font-size:12px;padding:0 9px" title="Автоматическое обновление данных">
+          <option value="0">Авто: выкл</option>
+          <option value="30">Live: 30 сек</option>
+          <option value="60">Live: 60 сек</option>
+        </select>
         <span id="last-sync" style="color:var(--txt3);font-size:11.5px"></span>
         <button class="btn sm" id="top-refresh">Обновить</button>
-        <span class="dot"></span> <span id="admin-role-lbl">Owner · HABEICM</span>
+        <span class="pill lime"><span class="dot" style="width:6px;height:6px"></span> <span id="admin-role-lbl">Owner · HABEICM</span></span>
       </div>
     </div>
 
     <div class="alert-bar" id="crit-alert">
-      <div id="crit-alert-txt" style="font-size:13px;color:var(--err);font-weight:600"></div>
-      <button class="btn sm danger" id="crit-alert-btn">Перейти к событиям</button>
+      <div id="crit-alert-txt" style="font-size:13px;color:var(--err);font-weight:650"></div>
+      <button class="btn sm danger" id="crit-alert-btn">Открыть журнал ошибок</button>
     </div>
 
+    <!-- ============ DASHBOARD ============ -->
     <div id="pg-dashboard">
-      <div class="health-strip" id="health-strip">
-        <span class="h-chip"><i></i>Supabase RPC</span>
-        <span class="h-chip"><i></i>Updates Edge Fn</span>
-        <span class="h-chip"><i></i>GitHub Releases</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <div class="health-strip" id="health-strip" style="margin-bottom:0">
+          <span class="h-chip"><i></i>Supabase RPC</span>
+          <span class="h-chip"><i></i>Updates Edge Fn</span>
+          <span class="h-chip"><i></i>GitHub Releases</span>
+        </div>
+        <div class="chip-row" id="dash-range">
+          <span style="font-size:11.5px;color:var(--txt3);margin-right:4px">Горизонт графиков:</span>
+          <button class="chip-btn" data-days="7">7 дней</button>
+          <button class="chip-btn on" data-days="14">14 дней</button>
+          <button class="chip-btn" data-days="30">30 дней</button>
+          <button class="chip-btn" data-days="90">90 дней</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat"><div class="k">Установок всего</div><div class="v lime" id="s-installs">—</div><div class="sub-kpi" id="s-latest-ver"></div></div>
+        <div class="stat"><div class="k">DAU · Активных за 24ч</div><div class="v" id="s-active24">—</div><div class="sub-kpi" id="s-active-rate"></div></div>
+        <div class="stat"><div class="k">WAU / MAU (7д / 30д)</div><div class="v" id="s-active7">—</div><div class="sub-kpi" id="s-stickiness"></div></div>
+        <div class="stat"><div class="k">Ошибок за 24ч</div><div class="v" id="s-errors" style="color:var(--err)">—</div><div class="sub-kpi" id="s-health-rate"></div></div>
       </div>
       <div class="grid-4">
-        <div class="stat"><div class="k">Установок всего</div><div class="v lime" id="s-installs">—</div></div>
-        <div class="stat"><div class="k">Активных за 24ч</div><div class="v" id="s-active24">—</div><div class="sub-kpi" id="s-active-rate"></div></div>
-        <div class="stat"><div class="k">Активных за 7 дней</div><div class="v" id="s-active7">—</div></div>
-        <div class="stat"><div class="k">Ошибок за 24ч</div><div class="v" id="s-errors" style="color:var(--err)">—</div></div>
-      </div>
-      <div class="grid-4">
-        <div class="stat"><div class="k">Запусков приложения</div><div class="v" id="s-launches">—</div></div>
-        <div class="stat"><div class="k">Показов рекламы</div><div class="v lime" id="s-impressions">—</div></div>
+        <div class="stat"><div class="k">Запусков приложения</div><div class="v" id="s-launches">—</div><div class="sub-kpi" id="s-avg-launches"></div></div>
+        <div class="stat"><div class="k">Показов рекламы</div><div class="v lime" id="s-impressions">—</div><div class="sub-kpi">уникальные сессии 1ч</div></div>
         <div class="stat"><div class="k">Кликов по рекламе</div><div class="v" id="s-clicks">—</div><div class="sub-kpi" id="s-ctr-all"></div></div>
-        <div class="stat"><div class="k">Активных кампаний</div><div class="v" id="s-camps">—</div></div>
+        <div class="stat"><div class="k">Кампании / Поддержка</div><div class="v" id="s-camps">—</div><div class="sub-kpi" id="s-sup-mini"></div></div>
       </div>
+
+      <div class="grid-3">
+        <div class="card" style="margin:0"><h3>Активные пользователи (DAU)</h3><div class="chart" id="ch-activity"></div></div>
+        <div class="card" style="margin:0"><h3>Новые установки</h3><div class="chart" id="ch-installs"></div></div>
+        <div class="card" style="margin:0"><h3>Объём событий телеметрии</h3><div class="chart" id="ch-events"></div></div>
+      </div>
+      <div style="height:15px"></div>
       <div class="grid-2">
-        <div class="card"><h3>Активность (14 дней)</h3><div class="chart" id="ch-activity"></div></div>
-        <div class="card"><h3>Новые установки (14 дней)</h3><div class="chart" id="ch-installs"></div></div>
+        <div class="card"><h3>Распределение версий HABZAP</h3><div id="pg-versions"></div></div>
+        <div class="card"><h3>Быстрые действия владельца</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button class="btn" onclick="document.querySelector('[data-page=campaigns]').click()">+ Управление рекламой</button>
+            <button class="btn" onclick="document.querySelector('[data-page=support]').click()">Открыть входящие тикеты</button>
+            <button class="btn" id="dash-export-json">Скачать JSON-снимок KPI</button>
+            <button class="btn" onclick="document.querySelector('[data-page=users]').click()">База установок CRM</button>
+          </div>
+          <div id="dash-sup-strip" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"></div>
+        </div>
       </div>
-      <div class="card"><h3>Версии приложения</h3><div id="pg-versions"></div></div>
     </div>
 
+    <!-- ============ USERS CRM ============ -->
     <div id="pg-users" style="display:none">
-      <div class="card" style="border-color:rgba(242,105,107,.35)">
-        <h3 style="color:var(--err)">Проблемные пользователи (ошибки за 7 дней)</h3>
+      <div class="card" style="border-color:rgba(242,105,107,.38)">
+        <h3 style="color:var(--err)">Проблемные установки (ошибки за последние 7 дней)</h3>
         <div style="overflow-x:auto"><table class="tbl" id="tbl-problems"></table></div>
       </div>
       <div class="card">
-        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
-          <input id="usr-q" style="flex:1;min-width:200px;height:36px;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt)" placeholder="Поиск по HAB-ID или версии… (клик по строке — детали)">
+        <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
+          <input id="usr-q" class="inp" style="flex:1;min-width:220px" placeholder="Поиск по HAB-ID, Install ID или версии… (клик по строке — карточка 360°)">
           <button class="btn sm" id="usr-find">Найти</button>
           <button class="btn sm" id="usr-csv">Экспорт CSV</button>
         </div>
+        <div class="chip-row" id="usr-cohort-chips" style="margin-bottom:13px">
+          <button class="chip-btn on" data-coh="all">Все</button>
+          <button class="chip-btn" data-coh="24h">Активны 24ч</button>
+          <button class="chip-btn" data-coh="7d">Активны 7д</button>
+          <button class="chip-btn" data-coh="loyal">Лояльные (10+ запусков)</button>
+          <button class="chip-btn" data-coh="notel">Телеметрия выкл</button>
+        </div>
+        <div id="usr-summary" style="font-size:12px;color:var(--txt3);margin-bottom:10px"></div>
         <div style="overflow-x:auto"><table class="tbl" id="tbl-users"></table></div>
       </div>
     </div>
 
+    <!-- ============ LOGS & TELEMETRY ============ -->
     <div id="pg-logs" style="display:none">
       <div class="card">
         <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
-          <input id="log-q" style="flex:1;min-width:180px;height:36px;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt)" placeholder="Поиск по сообщению, типу или ID…">
-          <select id="log-level" style="height:36px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt);padding:0 10px">
+          <input id="log-q" class="inp" style="flex:1;min-width:180px" placeholder="Поиск по тексту сообщения, типу или Install ID…">
+          <select id="log-level" class="inp">
             <option value="">Все уровни</option><option value="info">info</option><option value="warn">warn</option><option value="error">error</option>
           </select>
-          <button class="btn sm" id="log-find">Найти</button>
+          <select id="log-limit" class="inp">
+            <option value="300">300 строк</option><option value="600">600 строк</option><option value="1000">1000 строк</option>
+          </select>
+          <button class="btn sm" id="log-find">Загрузить</button>
           <button class="btn sm danger" id="log-only-err">Только ошибки</button>
           <button class="btn sm" id="log-csv">Экспорт CSV</button>
         </div>
@@ -246,45 +467,84 @@ input,select,textarea{font-family:inherit}
           <button class="chip-btn" data-comp="update">update</button>
           <button class="chip-btn" data-comp="main">main</button>
         </div>
-        <div style="overflow-x:auto;max-height:620px;overflow-y:auto"><table class="tbl" id="tbl-logs"></table></div>
+        <div id="log-stats-bar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
+        <div style="overflow-x:auto;max-height:640px;overflow-y:auto"><table class="tbl" id="tbl-logs"></table></div>
       </div>
     </div>
 
+    <!-- ============ AD STUDIO & MEDIA LIBRARY ============ -->
     <div id="pg-campaigns" style="display:none">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
-          <h3 style="margin:0">Рекламные кампании</h3>
-          <button class="btn primary" id="camp-new">+ Новая кампания</button>
+          <div>
+            <h3 style="margin:0">Рекламная студия HABZAP</h3>
+            <div style="font-size:12px;color:var(--txt3);margin-top:3px">Управление кампаниями, приоритетами, расписанием и Liquid Glass витриной в приложении</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sm" id="camp-csv">Экспорт CSV</button>
+            <button class="btn sm" id="camp-media-btn">Медиатека файлов</button>
+            <button class="btn primary" id="camp-new">+ Новая кампания</button>
+          </div>
         </div>
+
         <div class="grid-2" style="margin-bottom:16px">
-          <div class="card" style="margin:0">
+          <div class="card" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:12px">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
-              <div><b>Ротация баннеров</b><div style="font-size:12px;color:var(--txt3);margin-top:3px">Выкл. — статичный верхний баннер. Вкл. — смена каждые 60 сек.</div></div>
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap"><input type="checkbox" id="camp-rotation"> <span id="camp-rotation-lbl">Статичная</span></label>
+              <div><b>Режим ротации баннеров</b><div style="font-size:12px;color:var(--txt3);margin-top:3px">Выкл. — показывается кампания с наивысшим приоритетом. Вкл. — смена каждые 60 сек.</div></div>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap"><input type="checkbox" id="camp-rotation"> <span id="camp-rotation-lbl" class="pill gray">Статичная</span></label>
+            </div>
+            <div style="font-size:12px;color:var(--txt2);padding-top:10px;border-top:1px solid var(--line)">
+              Рекомендуемые пропорции баннеров: <b>2048×768</b> (витрина + карточка партнёра), <b>1200×400</b> или <b>960×120</b> (широкий формат). Масштаб сохраняется 1:1 без обрезки.
             </div>
           </div>
+
           <div class="card" style="margin:0">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-              <div style="font-size:11.5px;color:var(--txt3);font-weight:600;text-transform:uppercase">Предпросмотр Aurora (82 px)</div>
-              <button class="btn sm" id="ad-prev-theme" style="padding:2px 8px;font-size:11px">Светлый фон</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+              <div style="font-size:11.5px;color:var(--txt2);font-weight:700;text-transform:uppercase">Живой предпросмотр Liquid Glass</div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <select id="ad-prev-pick" class="inp" style="height:28px;font-size:11.5px;padding:0 8px;max-width:190px"></select>
+                <button class="btn sm" id="ad-prev-theme" style="padding:3px 9px;font-size:11px">Светлая тема</button>
+              </div>
             </div>
-            <div class="ad-strip-sim" id="ad-live-preview"><span style="color:var(--txt3);font-size:12px">Нет активного баннера — показывается стандартный баннер HABZAP</span></div>
+            <div id="ad-live-preview-wrap" style="padding:10px;border-radius:14px;background:rgba(0,0,0,.25)">
+              <div class="ad-dock-sim" id="ad-live-preview"><span style="color:var(--txt3);font-size:12px;padding:14px">Загрузка предпросмотра…</span></div>
+            </div>
           </div>
         </div>
+
         <div style="overflow-x:auto"><table class="tbl" id="tbl-camps"></table></div>
+      </div>
+
+      <div class="card" id="media-lib-card" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h3 style="margin:0">Медиатека загруженных баннеров (Supabase Storage)</h3>
+          <button class="btn sm" id="media-lib-close">Скрыть</button>
+        </div>
+        <div class="media-grid" id="media-lib-grid"><div class="empty">Загрузка медиатеки…</div></div>
       </div>
     </div>
 
+    <!-- ============ HELPDESK SUPPORT ============ -->
     <div id="pg-support" style="display:none">
+      <div class="grid-4" id="sup-kpi-row" style="margin-bottom:14px">
+        <div class="stat"><div class="k">Новые / Непрочитанные</div><div class="v lime" id="sk-new">—</div></div>
+        <div class="stat"><div class="k">В работе</div><div class="v" id="sk-prog">—</div></div>
+        <div class="stat"><div class="k">Ждут ответа пользователя</div><div class="v" id="sk-wait">—</div></div>
+        <div class="stat"><div class="k">Решено / Всего</div><div class="v" id="sk-res">—</div></div>
+      </div>
+
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
-          <h3 style="margin:0">Центр поддержки · Входящие</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <h3 style="margin:0">Helpdesk · Центр обращений пользователей</h3>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <button class="btn sm danger" id="sup-bulk-del" style="display:none">Удалить выбранные (<span id="sup-sel-cnt">0</span>)</button>
             <button class="btn sm" id="sup-tpl-btn">Шаблоны ответов</button>
             <button class="btn sm" id="sup-clean-btn">Архивировать решённые</button>
+            <button class="btn sm" id="sup-purge-arch">Очистить архив</button>
             <button class="btn sm" id="sup-refresh">Обновить</button>
           </div>
         </div>
+
         <div class="sp-tabs" id="sup-tabs">
           <button class="on" data-st="">Все</button>
           <button data-st="new">Новые</button>
@@ -292,50 +552,75 @@ input,select,textarea{font-family:inherit}
           <button data-st="waiting_user">Ждут ответа</button>
           <button data-st="resolved">Решённые</button>
           <button data-st="rejected">Отклонено</button>
+          <button data-st="archived">Архив</button>
         </div>
-        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2);cursor:pointer">
+            <input type="checkbox" id="sup-check-all"> Все
+          </label>
           <select id="sup-status" style="display:none"><option value=""></option><option value="new">new</option><option value="in_progress">in_progress</option><option value="waiting_user">waiting_user</option><option value="resolved">resolved</option><option value="rejected">rejected</option><option value="archived">archived</option></select>
-          <input id="sup-q" placeholder="Поиск по HAB-ID, номеру тикета или теме…" style="flex:1;min-width:200px;height:36px;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt)">
+          <select id="sup-cat" class="inp" style="height:36px">
+            <option value="">Все категории</option>
+            <option value="zapret">Zapret</option>
+            <option value="tgproxy">Telegram Proxy</option>
+            <option value="update">Обновления</option>
+            <option value="app_error">Ошибка приложения</option>
+            <option value="profiles">Игровые профили</option>
+            <option value="suggestion">Предложение</option>
+            <option value="other">Другое</option>
+          </select>
+          <input id="sup-q" class="inp" placeholder="Поиск по HAB-ID, номеру #TKT или теме…" style="flex:1;min-width:200px">
           <button class="btn sm" id="sup-find">Найти</button>
         </div>
+
         <div class="sp-inbox">
           <div class="sp-list" id="tbl-support"><div class="empty">Загрузка обращений…</div></div>
-          <div class="card sp-pane" id="sp-detail-pane" style="margin:0;background:var(--bg2)">
-            <div class="empty" style="margin:auto">Выберите обращение слева, чтобы открыть переписку и диагностику установки.</div>
+          <div class="card sp-pane" id="sp-detail-pane" style="margin:0">
+            <div class="empty" style="margin:auto">Выберите обращение слева, чтобы открыть переписку, вложения и диагностику установки.</div>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- ============ RELEASES ============ -->
     <div id="pg-releases" style="display:none">
       <div class="grid-3" id="rel-cards"></div>
       <div class="card">
-        <h3>Последний релиз HABZAP на GitHub</h3>
+        <h3>Последний релиз HABZAP на GitHub (ассеты и скачивания)</h3>
         <div id="rel-detail" class="empty">Загрузка данных GitHub Releases…</div>
       </div>
     </div>
 
+    <!-- ============ SETTINGS & BACKUP ============ -->
     <div id="pg-settings" style="display:none">
       <div class="grid-2">
         <div>
-          <div class="card"><h3>Контакты в рекламе</h3>
+          <div class="card"><h3>Контакты для рекламодателей</h3>
             <div class="fld"><label>Telegram</label><input id="st-tg" placeholder="@hasimzq"></div>
             <div class="fld"><label>E-mail</label><input id="st-email" placeholder="не указан"></div>
-            <button class="btn" id="st-save-contacts">Сохранить контакты</button>
+            <button class="btn primary" id="st-save-contacts">Сохранить контакты</button>
           </div>
           <div class="card"><h3>Объявление / Новости экосистемы</h3>
-            <div class="fld"><label>Заголовок объявления (необязательно)</label><input id="ann-title" placeholder="Например: Вышло обновление 2.0.0-beta.34"></div>
-            <div class="fld"><label>Текст объявления</label><textarea id="ann-body" placeholder="Краткое сообщение для сайта и панели…"></textarea></div>
+            <div class="fld"><label>Заголовок объявления</label><input id="ann-title" placeholder="Например: Вышло обновление HABZAP Liquid Glass"></div>
+            <div class="fld"><label>Текст объявления</label><textarea id="ann-body" placeholder="Краткое сообщение для панели и уведомлений…"></textarea></div>
             <button class="btn primary" id="ann-save">Сохранить объявление</button>
           </div>
         </div>
         <div>
-          <div class="card"><h3>Смена пароля администратора</h3>
+          <div class="card"><h3>Резервное копирование и экспорт данных</h3>
+            <div style="font-size:12.5px;color:var(--txt2);margin-bottom:12px">Выгрузите полный JSON-снимок статистики, версий, рекламных кампаний и журнала действий администратора для локального архива.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" id="st-export-full">Скачать полный JSON-бэкап</button>
+              <button class="btn" id="st-export-audit">Экспорт аудита CSV</button>
+            </div>
+          </div>
+          <div class="card"><h3>Безопасность · Смена пароля владельца</h3>
             <div class="fld"><label>Текущий пароль</label><input id="pw-cur" type="password"></div>
             <div class="fld"><label>Новый пароль (минимум 12 символов)</label><input id="pw-new" type="password"></div>
-            <button class="btn primary" id="pw-save">Сменить пароль</button>
+            <button class="btn danger" id="pw-save">Сменить пароль и сбросить сессии</button>
           </div>
-          <div class="card"><h3>Журнал действий администратора (сессия)</h3>
+          <div class="card"><h3>Журнал действий администратора (аудит)</h3>
             <div id="audit-log" style="max-height:220px;overflow-y:auto;font-size:12px;color:var(--txt2)"></div>
           </div>
         </div>
@@ -352,12 +637,18 @@ input,select,textarea{font-family:inherit}
   const SUPA = 'https://hhqoebmchqmmjkwbvfsb.supabase.co';
   const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhocW9lYm1jaHFtbWprd2J2ZnNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0OTU2OTQsImV4cCI6MjExMjA3MTY5NH0.yaovzxSdZ8PEejsQA3G585saHbOy_E9XhoPNLi9ZJMY';
   let token = '';
+  let dashDays = 14;
+  let autoRefreshTimer = null;
+  let lastOverview = null;
+  let lastCampaigns = [];
   const audit = [];
+
   function logAudit(action, detail) {
     audit.unshift({ ts: new Date().toLocaleTimeString('ru-RU'), action, detail: detail || '' });
     const box = $('audit-log');
-    if (box) box.innerHTML = audit.slice(0, 30).map((a) => `<div style="padding:5px 0;border-bottom:1px solid var(--bg3)"><b style="color:var(--lime)">${esc(a.ts)}</b> · ${esc(a.action)} <span style="color:var(--txt3)">${esc(a.detail)}</span></div>`).join('') || 'Действий пока нет';
+    if (box) box.innerHTML = audit.slice(0, 40).map((a) => `<div style="padding:5px 0;border-bottom:1px solid var(--line)"><b style="color:var(--lime)">${esc(a.ts)}</b> · ${esc(a.action)} <span style="color:var(--txt3)">${esc(a.detail)}</span></div>`).join('') || 'Действий пока нет';
   }
+
   try {
     const saved = JSON.parse(localStorage.getItem('habzap_admin_session') || 'null');
     if (saved && saved.token && saved.exp && Date.now() < saved.exp) token = saved.token;
@@ -366,10 +657,21 @@ input,select,textarea{font-family:inherit}
   function persistSession(tok) { try { localStorage.setItem('habzap_admin_session', JSON.stringify({ token: tok, exp: Date.now() + 12 * 3600 * 1000 })); } catch {} }
   function clearSession() { try { localStorage.removeItem('habzap_admin_session'); } catch {} }
 
-  function toast(msg, type) { const t = document.createElement('div'); t.className = 'toast ' + (type || ''); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 4000); }
+  function toast(msg, type) {
+    const t = document.createElement('div');
+    t.className = 'toast ' + (type || '');
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+  }
+
   async function rpc(fn, body) {
     const payload = token ? { token, ...(body || {}) } : { ...(body || {}) };
-    const r = await fetch(`${SUPA}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const r = await fetch(`${SUPA}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: { apikey: ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
     const txt = await r.text();
     if (r.status !== 200) {
       const e = (() => { try { return JSON.parse(txt); } catch { return {}; } })();
@@ -378,35 +680,71 @@ input,select,textarea{font-family:inherit}
     }
     return JSON.parse(txt);
   }
+
   function showLogin() { $('scr-login').style.display = 'flex'; $('scr-app').style.display = 'none'; }
-  function showApp() { $('scr-login').style.display = 'none'; $('scr-app').style.display = 'flex'; logAudit('Вход в панель', 'сессия подтверждена'); loadDashboard(); checkHealth(); }
+  function showApp() {
+    $('scr-login').style.display = 'none';
+    $('scr-app').style.display = 'flex';
+    logAudit('Вход в панель', 'сессия подтверждена');
+    loadDashboard();
+    checkHealth();
+  }
 
   $('lg-btn').addEventListener('click', async () => {
     try {
-      const r = await fetch(`${SUPA}/rest/v1/rpc/admin_login`, { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_username: $('lg-user').value, p_password: $('lg-pass').value }) });
+      const r = await fetch(`${SUPA}/rest/v1/rpc/admin_login`, {
+        method: 'POST',
+        headers: { apikey: ANON, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_username: $('lg-user').value, p_password: $('lg-pass').value }),
+      });
       const t = await r.text();
       if (r.status !== 200) { $('lg-err').textContent = (JSON.parse(t).message || 'Ошибка входа').replace(/_/g, ' '); return; }
-      token = JSON.parse(t).token; persistSession(token);
+      token = JSON.parse(t).token;
+      persistSession(token);
       showApp();
     } catch (e) { $('lg-err').textContent = e.message; }
   });
   $('lg-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('lg-btn').click(); });
-  $('nav-logout').addEventListener('click', (e) => { e.preventDefault(); rpc('admin_logout').catch(() => {}); token = ''; clearSession(); showLogin(); });
+  $('nav-logout').addEventListener('click', (e) => {
+    e.preventDefault();
+    rpc('admin_logout').catch(() => {});
+    token = '';
+    clearSession();
+    showLogin();
+  });
 
   let currentPage = 'dashboard';
   function goPage(name) {
     currentPage = name;
     document.querySelectorAll('.nav a').forEach((x) => x.classList.toggle('on', x.dataset.page === name));
-    document.querySelectorAll('[id^="pg-"]').forEach((p) => p.style.display = 'none');
+    document.querySelectorAll('[id^="pg-"]').forEach((p) => { if (p.id !== 'pg-versions') p.style.display = 'none'; });
     const el = $('pg-' + name);
     if (el) el.style.display = 'block';
     const link = document.querySelector(`.nav a[data-page="${name}"]`);
     if (link) $('page-title').textContent = link.textContent.trim().replace(/\s+\d+$/, '');
-    ({ dashboard: loadDashboard, users: () => { loadUsers(); loadProblems(); }, logs: loadLogs, campaigns: loadCampaigns, support: loadSupport, releases: loadReleases, settings: loadSettings })[name]?.();
+    ({
+      dashboard: loadDashboard,
+      users: () => { loadUsers(); loadProblems(); },
+      logs: loadLogs,
+      campaigns: loadCampaigns,
+      support: loadSupport,
+      releases: loadReleases,
+      settings: loadSettings,
+    })[name]?.();
   }
-  $('top-refresh').addEventListener('click', () => goPage(currentPage));
+
+  $('top-refresh').addEventListener('click', () => { goPage(currentPage); checkHealth(); });
   document.querySelectorAll('.nav a[data-page]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); goPage(a.dataset.page); }));
   $('crit-alert-btn').addEventListener('click', () => { $('log-level').value = 'error'; goPage('logs'); });
+
+  $('auto-refresh-sel').addEventListener('change', (e) => {
+    if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
+    const sec = Number(e.target.value) || 0;
+    if (sec > 0) {
+      autoRefreshTimer = setInterval(() => { if (token) goPage(currentPage); }, sec * 1000);
+      toast(`Live-обновление каждые ${sec} сек включено`, 'ok');
+    } else toast('Live-обновление отключено');
+  });
 
   function exportCsv(filename, headers, rows) {
     const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -418,6 +756,83 @@ input,select,textarea{font-family:inherit}
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
+  function downloadJson(filename, obj) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json;charset=utf-8' }));
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // ============ ADMIN COMMAND PALETTE (Ctrl+K) ============
+  function openAdminCmdK() {
+    if (!token) return;
+    const prev = $('acmd-bk');
+    if (prev) { prev.remove(); return; }
+    const bk = document.createElement('div');
+    bk.className = 'acmd-bk'; bk.id = 'acmd-bk';
+    bk.innerHTML = `<div class="acmd"><input id="acmd-in" placeholder="Введите команду, HAB-ID пользователя или #TKT номер тикета…"><div class="acmd-list" id="acmd-list"></div></div>`;
+    document.body.appendChild(bk);
+    const inp = bk.querySelector('#acmd-in');
+    const list = bk.querySelector('#acmd-list');
+    const close = () => bk.remove();
+    bk.addEventListener('click', (e) => { if (e.target === bk) close(); });
+
+    const actions = [
+      { label: 'Перейти: Обзор и KPI', hint: 'Аналитика', run: () => goPage('dashboard') },
+      { label: 'Перейти: Пользователи CRM', hint: 'База установок', run: () => goPage('users') },
+      { label: 'Перейти: Телеметрия и логи', hint: 'События', run: () => goPage('logs') },
+      { label: 'Перейти: Только ошибки клиентов', hint: 'Фильтр error', run: () => { $('log-level').value = 'error'; goPage('logs'); } },
+      { label: 'Перейти: Реклама и Медиатека', hint: 'Кампании', run: () => goPage('campaigns') },
+      { label: 'Действие: + Создать новую рекламную кампанию', hint: 'Ad Studio', run: () => { goPage('campaigns'); setTimeout(() => showCampaignModal(null), 120); } },
+      { label: 'Действие: Открыть медиатеку баннеров Supabase', hint: 'Storage', run: () => { goPage('campaigns'); setTimeout(() => openMediaLibrary(), 120); } },
+      { label: 'Перейти: Helpdesk Поддержка', hint: 'Тикеты', run: () => goPage('support') },
+      { label: 'Перейти: Релизы и Загрузки GitHub', hint: 'Updates', run: () => goPage('releases') },
+      { label: 'Действие: Скачать полный JSON-бэкап экосистемы', hint: 'Экспорт', run: () => exportEcosystemBackup() },
+    ];
+
+    const paint = () => {
+      const q = inp.value.trim();
+      const ql = q.toLowerCase();
+      list.innerHTML = '';
+      if (q.length >= 2) {
+        const findUsr = document.createElement('div');
+        findUsr.className = 'acmd-it sel';
+        findUsr.innerHTML = `<span>Найти пользователя в CRM: <b>${esc(q)}</b></span><span class="mono" style="font-size:11px">Enter</span>`;
+        findUsr.addEventListener('click', () => { close(); $('usr-q').value = q; goPage('users'); });
+        list.appendChild(findUsr);
+
+        const findSup = document.createElement('div');
+        findSup.className = 'acmd-it';
+        findSup.innerHTML = `<span>Найти обращение в Helpdesk: <b>${esc(q)}</b></span><span class="mono" style="font-size:11px">Тикеты</span>`;
+        findSup.addEventListener('click', () => { close(); $('sup-q').value = q; goPage('support'); });
+        list.appendChild(findSup);
+      }
+      actions.filter((a) => !ql || a.label.toLowerCase().includes(ql) || a.hint.toLowerCase().includes(ql)).forEach((a) => {
+        const it = document.createElement('div');
+        it.className = 'acmd-it';
+        it.innerHTML = `<span>${esc(a.label)}</span><span style="font-size:11px;color:var(--txt3)">${esc(a.hint)}</span>`;
+        it.addEventListener('click', () => { close(); a.run(); });
+        list.appendChild(it);
+      });
+    };
+    paint();
+    inp.addEventListener('input', paint);
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+      if (e.key === 'Enter') {
+        const first = list.querySelector('.acmd-it');
+        if (first) first.click();
+      }
+    });
+    setTimeout(() => inp.focus(), 20);
+  }
+  $('btn-admin-cmdk').addEventListener('click', openAdminCmdK);
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openAdminCmdK(); }
+  });
+
+  // ============ HEALTH & DASHBOARD ============
   async function checkHealth() {
     const strip = $('health-strip');
     const probes = [
@@ -425,127 +840,225 @@ input,select,textarea{font-family:inherit}
       { name: 'Updates Edge Fn', fn: () => fetch(`${SUPA}/functions/v1/updates`, { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: '{}' }) },
       { name: 'GitHub Releases', fn: () => fetch('https://api.github.com/repos/HABEICM/HABZAP/releases/latest') },
     ];
-    const res = await Promise.all(probes.map(async (p) => { try { const r = await p.fn(); return { name: p.name, ok: r.ok }; } catch { return { name: p.name, ok: false }; } }));
-    strip.innerHTML = res.map((r) => `<span class="h-chip ${r.ok ? 'ok' : 'err'}"><i></i>${esc(r.name)}: ${r.ok ? 'OK' : 'ошибка'}</span>`).join('');
+    const res = await Promise.all(probes.map(async (p) => {
+      const t0 = performance.now();
+      try { const r = await p.fn(); return { name: p.name, ok: r.ok, ms: Math.round(performance.now() - t0) }; }
+      catch { return { name: p.name, ok: false, ms: 0 }; }
+    }));
+    strip.innerHTML = res.map((r) => `<span class="h-chip ${r.ok ? 'ok' : 'err'}"><i></i>${esc(r.name)}: ${r.ok ? `OK (${r.ms} мс)` : 'ошибка'}</span>`).join('');
   }
+
+  document.querySelectorAll('#dash-range button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#dash-range button').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    dashDays = Number(b.dataset.days) || 14;
+    loadDashboard();
+  }));
 
   async function loadDashboard() {
     try {
       const s = await rpc('stats_overview');
-      $('s-installs').textContent = s.installs; $('s-active24').textContent = s.active24h; $('s-active7').textContent = s.active7d;
-      $('s-errors').textContent = s.errors24h; $('s-launches').textContent = s.launches;
-      $('s-impressions').textContent = s.impressions; $('s-clicks').textContent = s.clicks;
+      lastOverview = s;
+      $('s-installs').textContent = s.installs;
+      $('s-latest-ver').textContent = s.latestAppVersion ? `последняя: v${s.latestAppVersion}` : '';
+      $('s-active24').textContent = s.active24h;
+      $('s-active7').textContent = `${s.active7d} / ${s.active30d ?? s.active7d}`;
+      $('s-errors').textContent = s.errors24h;
+      $('s-launches').textContent = s.launches;
+      $('s-impressions').textContent = s.impressions;
+      $('s-clicks').textContent = s.clicks;
       $('s-camps').textContent = `${s.campaignsActive}/${s.campaignsTotal}`;
-      $('s-active-rate').textContent = s.installs ? `${((s.active24h / s.installs) * 100).toFixed(1)}% от базы` : '';
-      $('s-ctr-all').textContent = s.impressions ? `CTR ${((s.clicks / s.impressions) * 100).toFixed(2)}%` : '';
-      const ls = $('last-sync'); if (ls) ls.textContent = 'Обновлено в ' + new Date().toLocaleTimeString('ru-RU');
+      $('s-active-rate').textContent = s.installs ? `${((s.active24h / s.installs) * 100).toFixed(1)}% от всех установок` : '';
+      const mau = s.active30d || s.active7d || 0;
+      $('s-stickiness').textContent = mau ? `Stickiness DAU/MAU: ${((s.active24h / mau) * 100).toFixed(1)}%` : '';
+      $('s-avg-launches').textContent = s.installs ? `в среднем ${(s.launches / s.installs).toFixed(1)} на установку` : '';
+      $('s-ctr-all').textContent = s.impressions ? `CTR ${((s.clicks / s.impressions) * 100).toFixed(2)}%` : 'CTR 0.00%';
+      $('s-health-rate').textContent = s.errors24h === 0 ? '100% без критических сбоев' : 'требует внимания';
+
+      const ls = $('last-sync');
+      if (ls) ls.textContent = 'Синхр. ' + new Date().toLocaleTimeString('ru-RU');
       const crit = $('crit-alert');
       if (s.errors24h > 0) {
         crit.classList.add('show');
-        $('crit-alert-txt').textContent = `Внимание: за последние 24 часа зафиксировано ${s.errors24h} ошибок на клиентах.`;
+        $('crit-alert-txt').textContent = `Внимание: за последние 24 часа зафиксировано ${s.errors24h} ошибок на клиентских установках.`;
       } else crit.classList.remove('show');
-      const [act, ver] = [await rpc('stats_activity', { days: 14 }), await rpc('stats_versions')];
-      drawBars('ch-activity', act.activity.map((r) => [r.d, r.users]), 'пользователей');
-      drawBars('ch-installs', act.installs.map((r) => [r.d, r.c]), 'установок');
+
+      const [act, ver] = await Promise.all([rpc('stats_activity', { days: dashDays }), rpc('stats_versions')]);
+      drawBars('ch-activity', (act.activity || []).map((r) => [r.d, r.users]), 'активных', false);
+      drawBars('ch-installs', (act.installs || []).map((r) => [r.d, r.c]), 'установок', false);
+      drawBars('ch-events', (act.activity || []).map((r) => [r.d, r.events || 0]), 'событий', true);
+
       const box = $('pg-versions'); box.innerHTML = '';
-      const max = Math.max(...ver.versions.map((v) => v.c), 1);
-      ver.versions.forEach((v) => {
-        const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:12px;margin-bottom:8px';
-        row.innerHTML = `<span style="width:140px;font-size:12.5px;color:var(--txt2)">${esc(v.v || '(не указана)')}</span><div style="flex:1;height:8px;background:var(--bg3);border-radius:4px;overflow:hidden"><div style="height:100%;width:${(v.c / max * 100).toFixed(1)}%;background:var(--lime);border-radius:4px"></div></div><span style="font-size:12px;font-weight:700">${esc(v.c)}</span>`;
+      const totalV = Math.max(1, (ver.versions || []).reduce((a, b) => a + (b.c || 0), 0));
+      const max = Math.max(...(ver.versions || []).map((v) => v.c), 1);
+      (ver.versions || []).forEach((v) => {
+        const share = ((v.c / totalV) * 100).toFixed(1);
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:12px;margin-bottom:9px';
+        row.innerHTML = `<span class="mono" style="width:142px;font-size:12px;color:var(--txt2)">${esc(v.v || '(не указана)')}</span><div style="flex:1;height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden"><div style="height:100%;width:${(v.c / max * 100).toFixed(1)}%;background:linear-gradient(90deg,var(--lime),var(--ok));border-radius:4px"></div></div><span style="font-size:12px;font-weight:700;min-width:76px;text-align:right">${esc(v.c)} <span style="color:var(--txt3);font-weight:500">(${share}%)</span></span>`;
         box.appendChild(row);
       });
+
       rpc('sp_support_stats').then((st) => {
         const cnt = $('nav-sup-cnt');
         const n = (st && (st.new || st.unread)) || 0;
         if (cnt) { cnt.style.display = n > 0 ? '' : 'none'; cnt.textContent = String(n); }
+        if ($('s-sup-mini')) $('s-sup-mini').textContent = `Тикетов: ${st.total || 0} (новых: ${st.new || 0})`;
+        const strip = $('dash-sup-strip');
+        if (strip) {
+          strip.innerHTML = `<span class="pill lime">Новые: ${esc(st.new || 0)}</span><span class="pill info">В работе: ${esc(st.in_progress || 0)}</span><span class="pill warn">Ждут ответа: ${esc(st.waiting_user || 0)}</span><span class="pill ok">Решено: ${esc(st.resolved || 0)}</span>`;
+        }
       }).catch(() => {});
     } catch (e) { toast(e.message, 'err'); }
   }
 
-  function drawBars(elId, data, label) {
-    const box = $(elId); box.innerHTML = '';
-    if (!data || !data.length) { box.innerHTML = '<div class="empty">Нет данных</div>'; return; }
-    const max = Math.max(...data.map((d) => d[1]), 1); const W = box.offsetWidth || 400, H = 180, n = data.length;
-    const bw = Math.max(4, Math.min(28, (W - 40) / n - 6));
+  function drawBars(elId, data, label, altColor) {
+    const box = $(elId); if (!box) return;
+    box.innerHTML = '';
+    if (!data || !data.length) { box.innerHTML = '<div class="empty">Нет данных за период</div>'; return; }
+    const max = Math.max(...data.map((d) => d[1]), 1);
+    const W = box.offsetWidth || 340, H = 180, n = data.length;
+    const bw = Math.max(4, Math.min(26, (W - 36) / n - 5));
     let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">`;
     data.forEach((d, i) => {
-      const h = (d[1] / max) * (H - 40); const x = 20 + i * ((W - 40) / n) + 2;
-      svg += `<rect class="bar" x="${x}" y="${H - 24 - h}" width="${bw}" height="${h}"><title>${esc(d[0])}: ${esc(d[1])} ${esc(label)}</title></rect>`;
-      if (n <= 14 || i % Math.ceil(n / 14) === 0) svg += `<text class="lbl" x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${esc(String(d[0]).slice(5))}</text>`;
+      const h = Math.max(2, (d[1] / max) * (H - 42));
+      const x = 18 + i * ((W - 36) / n) + 2;
+      svg += `<rect class="bar${altColor ? ' alt' : ''}" x="${x}" y="${H - 24 - h}" width="${bw}" height="${h}"><title>${esc(d[0])}: ${esc(d[1])} ${esc(label)}</title></rect>`;
+      if (n <= 12 || i % Math.ceil(n / 10) === 0) svg += `<text class="lbl" x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${esc(String(d[0]).slice(5))}</text>`;
     });
     box.innerHTML = svg + '</svg>';
   }
 
+  // ============ USERS CRM & COHORTS ============
   let lastUsers = [];
-  $('usr-find').addEventListener('click', loadUsers); $('usr-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadUsers(); });
+  let userCohort = 'all';
+  document.querySelectorAll('#usr-cohort-chips button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#usr-cohort-chips button').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    userCohort = b.dataset.coh || 'all';
+    paintUsers();
+  }));
+  $('usr-find').addEventListener('click', loadUsers);
+  $('usr-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadUsers(); });
   $('usr-csv').addEventListener('click', () => {
-    if (!lastUsers.length) return toast('Нет данных для экспорта', 'err');
-    exportCsv('habzap-users.csv', ['HAB-ID', 'Install ID', 'App', 'Zapret', 'Launches', 'First Seen', 'Last Seen'],
-      lastUsers.map((u) => [u.hab_id || '', u.install_id, u.app_version || '', u.zapret_version || '', u.launches, u.first_seen || '', u.last_seen || '']));
+    const rows = filterUserCohort(lastUsers);
+    if (!rows.length) return toast('Нет данных для экспорта', 'err');
+    exportCsv('habzap-users.csv', ['HAB-ID', 'Install ID', 'App', 'Zapret', 'TGProxy', 'OS', 'Launches', 'First Seen', 'Last Seen'],
+      rows.map((u) => [u.hab_id || '', u.install_id, u.app_version || '', u.zapret_version || '', u.tgws_version || '', u.os_version || '', u.launches, u.first_seen || '', u.last_seen || '']));
   });
+
+  function filterUserCohort(rows) {
+    const now = Date.now();
+    if (userCohort === '24h') return rows.filter((u) => u.last_seen && (now - Date.parse(u.last_seen)) <= 86400000);
+    if (userCohort === '7d') return rows.filter((u) => u.last_seen && (now - Date.parse(u.last_seen)) <= 7 * 86400000);
+    if (userCohort === 'loyal') return rows.filter((u) => (Number(u.launches) || 0) >= 10);
+    if (userCohort === 'notel') return rows.filter((u) => u.telemetry_enabled === false);
+    return rows;
+  }
+
   async function openUserDrawer(u) {
     const bk = document.createElement('div'); bk.className = 'drawer-bk';
     bk.innerHTML = `<div class="drawer">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <div><div style="font-size:18px;font-weight:700;color:var(--lime)">${esc(u.hab_id || '—')}</div><div class="mono" style="font-size:11px;color:var(--txt3)">${esc(u.install_id)}</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:16px">
+        <div>
+          <div style="font-size:20px;font-weight:800;color:var(--lime)">${esc(u.hab_id || 'HAB-????')}</div>
+          <div class="mono" style="font-size:11px;color:var(--txt3);word-break:break-all">${esc(u.install_id)}</div>
+        </div>
         <button class="btn sm" id="dr-close">Закрыть</button>
       </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn sm" id="dr-copy-hab">Копировать HAB-ID</button>
+        <button class="btn sm" id="dr-copy-inst">Копировать Install ID</button>
+        <button class="btn sm primary" id="dr-open-sup">Тикеты пользователя</button>
+      </div>
       <div class="card" style="padding:14px">
-        <div style="font-size:12.5px;line-height:1.9;color:var(--txt2)">
+        <div style="font-size:12.6px;line-height:1.95;color:var(--txt2)">
           Версия HABZAP: <b style="color:var(--txt)">${esc(u.app_version || '?')}</b><br>
-          Zapret: <b style="color:var(--txt)">${esc(u.zapret_version || '—')}</b><br>
-          TG Proxy: <b style="color:var(--txt)">${esc(u.tgws_version || '—')}</b><br>
-          Запусков: <b style="color:var(--txt)">${esc(u.launches)}</b><br>
+          Версия Zapret: <b style="color:var(--txt)">${esc(u.zapret_version || '—')}</b> · TG Proxy: <b style="color:var(--txt)">${esc(u.tgws_version || '—')}</b><br>
+          Система (OS): <b style="color:var(--txt)">${esc(u.os_version || 'Windows x64')}</b><br>
+          Всего запусков: <b style="color:var(--lime)">${esc(u.launches)}</b> · Телеметрия: <b>${u.telemetry_enabled === false ? 'отключена' : 'включена'}</b><br>
           Первый запуск: ${esc((u.first_seen || '').slice(0, 19).replace('T', ' '))}<br>
           Последняя активность: ${esc((u.last_seen || '').slice(0, 19).replace('T', ' '))}
         </div>
       </div>
-      <div class="card" style="padding:14px"><h3>Последние события установки</h3><div id="dr-evs" class="empty">Загрузка…</div></div>
+      <div class="card" style="padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 style="margin:0">Хронология событий установки</h3>
+          <select id="dr-ev-lvl" class="inp" style="height:28px;font-size:11.5px;padding:0 8px"><option value="">Все</option><option value="error">error</option><option value="warn">warn</option><option value="info">info</option></select>
+        </div>
+        <div id="dr-evs" class="empty">Загрузка…</div>
+      </div>
     </div>`;
     document.body.appendChild(bk);
     bk.addEventListener('click', (e) => { if (e.target === bk) bk.remove(); });
     bk.querySelector('#dr-close').addEventListener('click', () => bk.remove());
-    try {
-      const evs = (await rpc('events_list', { q: u.install_id, level: '', max_rows: 40 })).rows;
+    bk.querySelector('#dr-copy-hab').addEventListener('click', () => { navigator.clipboard.writeText(u.hab_id || ''); toast('HAB-ID скопирован', 'ok'); });
+    bk.querySelector('#dr-copy-inst').addEventListener('click', () => { navigator.clipboard.writeText(u.install_id || ''); toast('Install ID скопирован', 'ok'); });
+    bk.querySelector('#dr-open-sup').addEventListener('click', () => {
+      bk.remove();
+      $('sup-q').value = u.hab_id || u.install_id || '';
+      goPage('support');
+    });
+
+    let allEvs = [];
+    const renderEvs = () => {
+      const lvl = bk.querySelector('#dr-ev-lvl').value;
+      const list = lvl ? allEvs.filter((x) => x.level === lvl) : allEvs;
       const box = bk.querySelector('#dr-evs');
-      if (!evs.length) { box.textContent = 'Событий пока нет'; return; }
+      if (!list.length) { box.className = 'empty'; box.textContent = 'Событий по фильтру нет'; return; }
       box.className = '';
-      box.innerHTML = evs.map((ev) => `<div style="padding:6px 0;border-bottom:1px solid var(--bg3);font-size:12px">
-        <span class="pill ${ev.level === 'error' ? 'err' : ev.level === 'warn' ? 'warn' : 'ok'}" style="font-size:10px;padding:1px 6px">${esc(ev.type)}</span>
+      box.innerHTML = list.map((ev) => `<div style="padding:7px 0;border-bottom:1px solid var(--line);font-size:12px">
+        <span class="pill ${ev.level === 'error' ? 'err' : ev.level === 'warn' ? 'warn' : 'ok'}" style="font-size:10px;padding:1px 7px">${esc(ev.type)}</span>
         <span style="color:var(--txt3);margin-left:6px">${esc((ev.ts || '').slice(0, 16).replace('T', ' '))}</span>
         <div style="color:var(--txt2);margin-top:3px">${esc(ev.message || '')}</div>
       </div>`).join('');
+    };
+    bk.querySelector('#dr-ev-lvl').addEventListener('change', renderEvs);
+    try {
+      allEvs = (await rpc('events_list', { q: u.install_id, level: '', max_rows: 80 })).rows || [];
+      renderEvs();
     } catch (e) { bk.querySelector('#dr-evs').textContent = e.message; }
   }
+
   async function loadProblems() {
     try {
-      const rows = (await rpc('problem_users')).rows;
+      const rows = (await rpc('problem_users')).rows || [];
       const t = $('tbl-problems');
       if (!rows.length) { t.innerHTML = '<tr><td colspan="5" class="empty">Проблем нет — все пользователи работают штатно</td></tr>'; return; }
-      t.innerHTML = '<tr><th>Логин</th><th>Версия</th><th>Ошибок (7д)</th><th>Последняя ошибка</th><th>Текст</th></tr>';
+      t.innerHTML = '<tr><th>HAB-ID</th><th>Версия</th><th>Ошибок (7д)</th><th>Последняя ошибка</th><th>Текст</th></tr>';
       rows.forEach((u) => {
         const tr = document.createElement('tr');
+        tr.style.cursor = 'pointer';
         tr.innerHTML = `<td><b style="color:var(--lime)">${esc(u.hab_id || '—')}</b></td><td><span class="pill gray">${esc(u.app_version || '?')}</span></td><td><span class="pill err">${esc(u.errors)}</span></td><td>${esc((u.last_error_at || '').slice(0, 16))}</td><td style="max-width:380px;overflow:hidden;text-overflow:ellipsis">${esc(u.last_error || '')}</td>`;
-        t.appendChild(tr);
-      });
-    } catch (e) { toast(e.message, 'err'); }
-  }
-  async function loadUsers() {
-    try {
-      const rows = (await rpc('installs_list', { q: $('usr-q').value })).rows;
-      lastUsers = rows;
-      const t = $('tbl-users');
-      if (!rows.length) { t.innerHTML = '<tr><td colspan="7" class="empty">Пользователи не найдены</td></tr>'; return; }
-      t.innerHTML = '<tr><th>Логин</th><th>Install ID</th><th>Версия</th><th>Zapret</th><th>Запусков</th><th>Первый запуск</th><th>Активность</th></tr>';
-      rows.forEach((u) => {
-        const tr = document.createElement('tr'); tr.style.cursor = 'pointer';
-        tr.innerHTML = `<td><b style="color:var(--lime)">${esc(u.hab_id || '—')}</b></td><td class="mono" style="color:var(--txt2)">${esc(u.install_id.slice(0, 12))}…</td><td><span class="pill gray">${esc(u.app_version || '?')}</span></td><td>${esc(u.zapret_version || '—')}</td><td>${esc(u.launches)}</td><td>${esc((u.first_seen || '').slice(0, 16))}</td><td>${esc((u.last_seen || '').slice(0, 16))}</td>`;
-        tr.addEventListener('click', () => openUserDrawer(u));
+        tr.addEventListener('click', () => { $('usr-q').value = u.hab_id || ''; loadUsers(); });
         t.appendChild(tr);
       });
     } catch (e) { toast(e.message, 'err'); }
   }
 
+  function paintUsers() {
+    const rows = filterUserCohort(lastUsers);
+    const sum = $('usr-summary');
+    if (sum) sum.textContent = `Показано установок: ${rows.length} (всего загружено: ${lastUsers.length})`;
+    const t = $('tbl-users');
+    if (!rows.length) { t.innerHTML = '<tr><td colspan="7" class="empty">Пользователи по выбранной когорте не найдены</td></tr>'; return; }
+    t.innerHTML = '<tr><th>Логин</th><th>Install ID</th><th>Версия</th><th>Zapret</th><th>Запусков</th><th>Первый запуск</th><th>Активность</th></tr>';
+    rows.forEach((u) => {
+      const tr = document.createElement('tr'); tr.style.cursor = 'pointer';
+      tr.innerHTML = `<td><b style="color:var(--lime)">${esc(u.hab_id || '—')}</b></td><td class="mono" style="color:var(--txt2)">${esc((u.install_id || '').slice(0, 12))}…</td><td><span class="pill gray">${esc(u.app_version || '?')}</span></td><td>${esc(u.zapret_version || '—')}</td><td><b>${esc(u.launches)}</b></td><td>${esc((u.first_seen || '').slice(0, 16).replace('T', ' '))}</td><td>${esc((u.last_seen || '').slice(0, 16).replace('T', ' '))}</td>`;
+      tr.addEventListener('click', () => openUserDrawer(u));
+      t.appendChild(tr);
+    });
+  }
+
+  async function loadUsers() {
+    try {
+      lastUsers = (await rpc('installs_list', { q: $('usr-q').value })).rows || [];
+      paintUsers();
+    } catch (e) { toast(e.message, 'err'); }
+  }
+
+  // ============ LOGS ============
   let lastLogs = [];
   let logComp = '';
   document.querySelectorAll('#log-comp-chips button').forEach((b) => b.addEventListener('click', () => {
@@ -562,31 +1075,130 @@ input,select,textarea{font-family:inherit}
     exportCsv('habzap-events.csv', ['Time', 'Install ID', 'Type', 'Component', 'Level', 'Message'],
       lastLogs.map((e) => [e.ts || '', e.install_id || '', e.type, e.component || '', e.level || '', e.message || '']));
   });
+
   function paintLogs() {
     const t = $('tbl-logs');
     const rows = logComp ? lastLogs.filter((e) => (e.component || '').toLowerCase() === logComp) : lastLogs;
+    const sb = $('log-stats-bar');
+    if (sb) {
+      const errs = rows.filter((x) => x.level === 'error').length;
+      const warns = rows.filter((x) => x.level === 'warn').length;
+      sb.innerHTML = `<span class="pill gray">Всего: ${rows.length}</span><span class="pill err">Ошибок: ${errs}</span><span class="pill warn">Предупреждений: ${warns}</span>`;
+    }
     if (!rows.length) { t.innerHTML = '<tr><td colspan="5" class="empty">Событий не найдено</td></tr>'; return; }
     t.innerHTML = '<tr><th>Время</th><th>Установка</th><th>Событие</th><th>Компонент</th><th>Сообщение</th></tr>';
     rows.forEach((ev) => {
       const pill = ev.level === 'error' ? 'err' : ev.level === 'warn' ? 'warn' : 'ok';
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td style="white-space:nowrap;font-size:12px;color:var(--txt2)">${esc((ev.ts || '').slice(0, 19))}</td><td class="mono" style="color:var(--txt3)">${esc((ev.install_id || '').slice(0, 10))}</td><td><span class="pill ${pill}">${esc(ev.type)}</span></td><td>${esc(ev.component || '—')}</td><td style="max-width:420px;overflow:hidden;text-overflow:ellipsis">${esc(ev.message || '')}</td>`;
+      tr.innerHTML = `<td style="white-space:nowrap;font-size:12px;color:var(--txt2)">${esc((ev.ts || '').slice(0, 19).replace('T', ' '))}</td><td class="mono" style="color:var(--txt3);cursor:pointer" title="Найти установку">${esc((ev.install_id || '').slice(0, 10))}</td><td><span class="pill ${pill}">${esc(ev.type)}</span></td><td>${esc(ev.component || '—')}</td><td style="max-width:440px;overflow:hidden;text-overflow:ellipsis">${esc(ev.message || '')}</td>`;
+      tr.children[1].addEventListener('click', () => { $('usr-q').value = ev.install_id || ''; goPage('users'); });
       t.appendChild(tr);
     });
   }
+
   async function loadLogs() {
     try {
-      lastLogs = (await rpc('events_list', { q: $('log-q').value, level: $('log-level').value, max_rows: 300 })).rows;
+      const maxRows = Number($('log-limit').value) || 300;
+      lastLogs = (await rpc('events_list', { q: $('log-q').value, level: $('log-level').value, max_rows: maxRows })).rows || [];
       paintLogs();
     } catch (e) { toast(e.message, 'err'); }
   }
 
+  // ============ AD STUDIO & MEDIA LIBRARY ============
   $('ad-prev-theme')?.addEventListener('click', () => {
     const p = $('ad-live-preview');
     const light = p.classList.toggle('light');
-    $('ad-prev-theme').textContent = light ? 'Тёмный фон' : 'Светлый фон';
+    $('ad-prev-theme').textContent = light ? 'Тёмная тема' : 'Светлая тема';
   });
+  $('ad-prev-pick')?.addEventListener('change', () => renderAdStudioPreview());
   $('camp-new').addEventListener('click', () => showCampaignModal(null));
+  $('camp-csv').addEventListener('click', () => {
+    if (!lastCampaigns.length) return toast('Нет кампаний для экспорта', 'err');
+    exportCsv('habzap-campaigns.csv', ['ID', 'Name', 'Advertiser', 'Active', 'Priority', 'Impressions', 'Clicks', 'CTR%', 'Starts', 'Ends', 'URL'],
+      lastCampaigns.map((c) => [c.id, c.name, c.advertiser, c.active, c.priority, c.impressions, c.clicks, c.impressions ? ((c.clicks / c.impressions) * 100).toFixed(2) : '0', c.starts_at || '', c.ends_at || '', c.click_url || '']));
+  });
+
+  async function openMediaLibrary() {
+    const card = $('media-lib-card');
+    const grid = $('media-lib-grid');
+    card.style.display = 'block';
+    grid.innerHTML = '<div class="empty">Загрузка загруженных файлов из Supabase…</div>';
+    try {
+      const rows = (await rpc('banner_list')).rows || [];
+      if (!rows.length) { grid.innerHTML = '<div class="empty">В медиатеке пока нет загруженных файлов</div>'; return; }
+      grid.innerHTML = '';
+      rows.forEach((f) => {
+        const path = `/banners/${f.name}`;
+        const url = `${SUPA}/functions/v1/banner${path}`;
+        const isVid = ['mp4', 'webm'].includes(String(f.format || '').toLowerCase());
+        const kb = f.bytes > 1048576 ? `${(f.bytes / 1048576).toFixed(2)} МБ` : `${Math.max(1, Math.round((f.bytes || 0) / 1024))} КБ`;
+        const item = document.createElement('div');
+        item.className = 'media-card';
+        item.innerHTML = `
+          <div class="media-thumb">${isVid ? `<video src="${esc(url)}" muted loop autoplay></video>` : `<img src="${esc(url)}" alt="" loading="lazy">`}</div>
+          <div class="mono" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(f.name)}">${esc(f.name)}</div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--txt3)"><span>${esc((f.format || '').toUpperCase())} · ${esc(kb)}</span><span>${esc((f.created_at || '').slice(0, 10))}</span></div>
+          <div style="display:flex;gap:6px">
+            <button class="btn sm primary" style="flex:1;justify-content:center" data-use>В кампанию</button>
+            <button class="btn sm" data-url title="Копировать URL">🔗</button>
+          </div>`;
+        item.querySelector('[data-use]').addEventListener('click', () => {
+          showCampaignModal({ name: '', advertiser: 'HABEICM', priority: 20, active: true, banner_path: path, format: f.format || 'png' }, true);
+        });
+        item.querySelector('[data-url]').addEventListener('click', () => {
+          navigator.clipboard.writeText(url);
+          toast('Ссылка на файл баннера скопирована', 'ok');
+        });
+        grid.appendChild(item);
+      });
+    } catch (e) { grid.innerHTML = `<div class="empty" style="color:var(--err)">${esc(e.message)}</div>`; }
+  }
+  $('camp-media-btn').addEventListener('click', openMediaLibrary);
+  $('media-lib-close').addEventListener('click', () => { $('media-lib-card').style.display = 'none'; });
+
+  function safeHost(u) { try { return new URL(u).hostname.replace(/^www\./i, ''); } catch { return ''; } }
+
+  function renderAdStudioPreview() {
+    const prev = $('ad-live-preview');
+    const pick = $('ad-prev-pick');
+    if (!prev) return;
+    const chosenId = pick && pick.value ? Number(pick.value) : null;
+    const now = Date.now();
+    const activeDefault = lastCampaigns.find((c) => c.active && c.banner_path && (!c.starts_at || Date.parse(c.starts_at) <= now) && (!c.ends_at || Date.parse(c.ends_at) >= now));
+    const c = (chosenId ? lastCampaigns.find((x) => x.id === chosenId) : null) || activeDefault;
+    prev.classList.remove('ultrawide');
+    if (c && c.banner_path) {
+      const src = `${SUPA}/functions/v1/banner${c.banner_path}`;
+      const isVid = /\.(mp4|webm)$/i.test(c.banner_path);
+      const host = safeHost(c.click_url);
+      const title = c.headline || c.advertiser || c.name || 'Партнёр HABZAP';
+      const sub = c.description || (host ? `🔒 ${host}` : 'Проверенное размещение');
+      prev.innerHTML = `
+        <div class="sim-vis">${isVid ? `<video src="${esc(src)}" muted autoplay loop></video>` : `<img src="${esc(src)}" alt="" id="ad-sim-img">`}</div>
+        <div class="sim-rail">
+          <span class="sim-kicker"><i></i>РЕКЛАМА</span>
+          <div>
+            <div class="sim-title">${esc(title)}</div>
+            <div class="sim-host" style="margin-top:2px">${esc(sub)}</div>
+          </div>
+          <span class="sim-cta">${c.click_url ? 'Открыть ↗' : 'Партнёр'}</span>
+        </div>`;
+      const im = prev.querySelector('#ad-sim-img');
+      if (im) im.addEventListener('load', () => {
+        if (im.naturalWidth && im.naturalHeight && (im.naturalWidth / im.naturalHeight) >= 4.2) prev.classList.add('ultrawide');
+      });
+    } else {
+      prev.innerHTML = `<div style="display:flex;align-items:center;gap:12px;padding:6px 10px">
+        <img src="/HABZAP/assets/img/icon-512.png" style="width:38px;height:38px;border-radius:10px" alt="">
+        <div>
+          <div style="font-weight:750;font-size:13px">HAB<b style="color:var(--lime)">ZAP</b> · Стандартная Liquid Glass карточка</div>
+          <div style="font-size:11.5px;color:var(--txt3)">Показывается, когда нет активных рекламных кампаний</div>
+        </div>
+        <span class="sim-cta" style="margin-left:10px">Разместить ↗</span>
+      </div>`;
+    }
+  }
+
   function campaignStatePill(c) {
     if (!c.active) return '<span class="pill gray">пауза</span>';
     const now = Date.now();
@@ -594,45 +1206,53 @@ input,select,textarea{font-family:inherit}
     if (c.ends_at && Date.parse(c.ends_at) < now) return '<span class="pill err">истекла</span>';
     return '<span class="pill lime">активна</span>';
   }
+
   async function loadCampaigns() {
     try {
       const st = await rpc('settings_get', {});
-      const rot = st.ads_rotation === true;
+      const rot = (st.ads_rotation === true) || (st.contacts && st.contacts.ads_rotation === true);
       const cb = $('camp-rotation'); cb.checked = rot;
-      $('camp-rotation-lbl').textContent = rot ? 'Ротация включена' : 'Статичная';
+      $('camp-rotation-lbl').textContent = rot ? 'Ротация (60с)' : 'Статичная';
+      $('camp-rotation-lbl').className = 'pill ' + (rot ? 'lime' : 'gray');
     } catch {}
     try {
-      const rows = (await rpc('campaigns_list')).rows;
-      const now = Date.now();
-      const top = rows.find((c) => c.active && c.banner_path && (!c.starts_at || Date.parse(c.starts_at) <= now) && (!c.ends_at || Date.parse(c.ends_at) >= now));
-      const prev = $('ad-live-preview');
-      if (top) {
-        const src = `${SUPA}/functions/v1/banner${top.banner_path}`;
-        const isVid = /\.(mp4|webm)$/i.test(top.banner_path);
-        prev.innerHTML = `${isVid ? `<video src="${esc(src)}" muted autoplay loop></video>` : `<img src="${esc(src)}" alt="">`}<span class="ad-sim-tag">Реклама</span>`;
-      } else {
-        prev.innerHTML = '<span style="color:var(--txt3);font-size:12px">Нет активного баннера — показывается карточка HABZAP</span><span class="ad-sim-tag">Реклама</span>';
+      const rows = (await rpc('campaigns_list')).rows || [];
+      lastCampaigns = rows;
+      const pick = $('ad-prev-pick');
+      if (pick) {
+        pick.innerHTML = '<option value="">Активный баннер по умолчанию</option>' +
+          rows.filter((x) => x.banner_path).map((x) => `<option value="${x.id}">${esc(x.name)} (${esc(x.advertiser)})</option>`).join('');
       }
+      renderAdStudioPreview();
+
       const t = $('tbl-camps');
-      if (!rows.length) { t.innerHTML = '<tr><td colspan="7" class="empty">Кампаний нет. Создайте первую!</td></tr>'; return; }
-      t.innerHTML = '<tr><th>Название</th><th>Рекламодатель</th><th>Статус</th><th>Показы</th><th>Клики</th><th>CTR</th><th></th></tr>';
+      if (!rows.length) { t.innerHTML = '<tr><td colspan="8" class="empty">Кампаний пока нет. Нажмите «+ Новая кампания»!</td></tr>'; return; }
+      t.innerHTML = '<tr><th>Приор.</th><th>Кампания</th><th>Рекламодатель</th><th>Статус</th><th>Показы</th><th>Клики</th><th>CTR</th><th>Действия</th></tr>';
       rows.forEach((c) => {
-        const ctr = c.impressions ? ((c.clicks / c.impressions) * 100).toFixed(1) + '%' : '—';
+        const ctr = c.impressions ? ((c.clicks / c.impressions) * 100).toFixed(2) + '%' : '0.00%';
         const st = campaignStatePill(c);
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td><b>${esc(c.name)}</b></td><td>${esc(c.advertiser)}</td><td>${st}</td><td>${esc(c.impressions)}</td><td>${esc(c.clicks)}</td><td>${esc(ctr)}</td><td style="white-space:nowrap"><button class="btn sm" data-toggle="${c.id}">${c.active ? 'Пауза' : 'Вкл'}</button> <button class="btn sm" data-edit="${c.id}">✎</button> <button class="btn sm danger" data-del="${c.id}">✕</button></td>`;
+        tr.innerHTML = `<td><span class="pill info">${esc(c.priority ?? 10)}</span></td><td><b>${esc(c.name)}</b>${c.headline ? `<div style="font-size:11px;color:var(--txt3)">${esc(c.headline)}</div>` : ''}</td><td>${esc(c.advertiser)}</td><td>${st}</td><td><b>${esc(c.impressions)}</b></td><td>${esc(c.clicks)}</td><td><span class="pill ${c.clicks > 0 ? 'lime' : 'gray'}">${esc(ctr)}</span></td><td style="white-space:nowrap"><button class="btn sm" data-toggle="${c.id}">${c.active ? 'Пауза' : 'Вкл'}</button> <button class="btn sm" data-dup="${c.id}" title="Дублировать кампанию">⧉</button> <button class="btn sm" data-edit="${c.id}" title="Редактировать">✎</button> <button class="btn sm danger" data-del="${c.id}" title="Удалить">✕</button></td>`;
         tr.querySelector('[data-toggle]').addEventListener('click', async () => {
           await rpc('campaign_save', { data: { ...c, active: !c.active } });
           logAudit(c.active ? 'Пауза кампании' : 'Активация кампании', c.name);
-          toast(c.active ? 'Кампания на паузе' : 'Кампания активна', 'ok');
+          toast(c.active ? 'Кампания поставлена на паузу' : 'Кампания активирована', 'ok');
           loadCampaigns();
         });
-        tr.querySelector('[data-edit]').addEventListener('click', () => showCampaignModal(c));
+        tr.querySelector('[data-dup]').addEventListener('click', async () => {
+          const copy = { ...c, name: `${c.name} (копия)`, active: false };
+          delete copy.id; delete copy.impressions; delete copy.clicks; delete copy.created_at;
+          await rpc('campaign_save', { data: copy });
+          logAudit('Клонирование кампании', copy.name);
+          toast('Создана копия кампании (на паузе)', 'ok');
+          loadCampaigns();
+        });
+        tr.querySelector('[data-edit]').addEventListener('click', () => showCampaignModal(c, false));
         tr.querySelector('[data-del]').addEventListener('click', async () => {
           if (!confirm(`Удалить кампанию «${c.name}»?`)) return;
           await rpc('campaign_delete', { cid: c.id });
           logAudit('Удаление кампании', c.name);
-          toast('Удалено', 'ok');
+          toast('Кампания удалена', 'ok');
           loadCampaigns();
         });
         t.appendChild(tr);
@@ -640,22 +1260,35 @@ input,select,textarea{font-family:inherit}
     } catch (e) { toast(e.message, 'err'); }
   }
 
-  async function showCampaignModal(camp) {
+  async function showCampaignModal(camp, isPresetNew) {
+    const isEdit = !!(camp && camp.id && !isPresetNew);
     const bk = document.createElement('div'); bk.className = 'modal-bk';
-    bk.innerHTML = `<div class="modal"><h2>${camp ? 'Редактировать кампанию' : 'Новая кампания'}</h2>
-      <div class="fld"><label>Название</label><input id="mc-name" value="${esc(camp?.name || '')}"></div>
-      <div class="fld"><label>Рекламодатель</label><input id="mc-adv" value="${esc(camp?.advertiser || '')}"></div>
-      <div class="form-row"><div class="fld"><label>Заголовок</label><input id="mc-head" value="${esc(camp?.headline || '')}"></div><div class="fld"><label>Приоритет</label><input id="mc-pri" type="number" value="${esc(camp?.priority ?? 10)}"></div></div>
-      <div class="fld"><label>Описание</label><textarea id="mc-desc">${esc(camp?.description || '')}</textarea></div>
-      <div class="fld"><label>Ссылка перехода (HTTPS)</label><input id="mc-url" value="${esc(camp?.click_url || '')}" placeholder="https://…"></div>
-      <div class="form-row"><div class="fld"><label>Начало</label><input id="mc-start" type="date" value="${esc(camp?.starts_at ? camp.starts_at.slice(0, 10) : '')}"></div><div class="fld"><label>Окончание</label><input id="mc-end" type="date" value="${esc(camp?.ends_at ? camp.ends_at.slice(0, 10) : '')}"></div></div>
-      <div class="fld"><label>Баннер (PNG/JPG/WebP/SVG до 5 МБ, MP4/WebM до 25 МБ) ${camp?.banner_path ? '(заменить)' : ''}</label>
-        <div class="drop-zone" id="mc-drop">Перетащите файл сюда или нажмите для выбора</div>
-        <input type="file" id="mc-file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.mp4,.webm" style="display:none">
-        <div id="mc-meta" style="font-size:11.5px;color:var(--txt3);margin-top:6px"></div>
-        <div id="mc-prev">${camp?.banner_path ? `<img src="${SUPA}/functions/v1/banner${esc(camp.banner_path)}" style="max-height:82px;margin-top:8px;border-radius:8px">` : ''}</div>
+    bk.innerHTML = `<div class="modal"><h2>${isEdit ? 'Редактировать кампанию' : 'Новая рекламная кампания'}</h2>
+      <div class="form-row">
+        <div class="fld"><label>Название кампании</label><input id="mc-name" value="${esc(camp?.name || '')}" placeholder="Весенний промо-баннер"></div>
+        <div class="fld"><label>Рекламодатель</label><input id="mc-adv" value="${esc(camp?.advertiser || '')}" placeholder="Бренд / Партнёр"></div>
       </div>
-      <div style="display:flex;gap:10px;margin-top:16px"><button class="btn primary" id="mc-save">${camp ? 'Сохранить' : 'Создать'}</button><button class="btn" id="mc-cancel" style="margin-left:auto">Отмена</button></div></div>`;
+      <div class="form-row">
+        <div class="fld"><label>Витринный заголовок (карточка справа)</label><input id="mc-head" value="${esc(camp?.headline || '')}" placeholder="Необязательно"></div>
+        <div class="fld"><label>Приоритет показа</label><input id="mc-pri" type="number" value="${esc(camp?.priority ?? 10)}"></div>
+      </div>
+      <div class="fld"><label>Краткое описание (подзаголовок витрины)</label><textarea id="mc-desc">${esc(camp?.description || '')}</textarea></div>
+      <div class="fld"><label>Целевая ссылка перехода (строго HTTPS)</label><input id="mc-url" value="${esc(camp?.click_url || '')}" placeholder="https://…"></div>
+      <div class="form-row">
+        <div class="fld"><label>Дата старта (необязательно)</label><input id="mc-start" type="date" value="${esc(camp?.starts_at ? camp.starts_at.slice(0, 10) : '')}"></div>
+        <div class="fld"><label>Дата окончания (необязательно)</label><input id="mc-end" type="date" value="${esc(camp?.ends_at ? camp.ends_at.slice(0, 10) : '')}"></div>
+      </div>
+      <div class="fld"><label>Медиафайл баннера (PNG/JPG/WebP/SVG до 4 МБ, MP4/WebM до 20 МБ) ${camp?.banner_path ? '(уже выбран, можно заменить)' : ''}</label>
+        <div class="drop-zone" id="mc-drop">Перетащите изображение или видео сюда либо нажмите для выбора файла</div>
+        <input type="file" id="mc-file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.mp4,.webm" style="display:none">
+        <div id="mc-meta" style="font-size:11.5px;color:var(--txt3);margin-top:6px">${camp?.banner_path ? 'Текущий файл: ' + esc(camp.banner_path) : ''}</div>
+        <div id="mc-prev">${camp?.banner_path ? `<img src="${SUPA}/functions/v1/banner${esc(camp.banner_path)}" style="max-height:108px;max-width:100%;width:auto;height:auto;object-fit:contain;margin-top:8px;border-radius:10px">` : ''}</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn primary" id="mc-save">${isEdit ? 'Сохранить изменения' : 'Опубликовать кампанию'}</button>
+        <button class="btn" id="mc-cancel" style="margin-left:auto">Отмена</button>
+      </div>
+    </div>`;
     document.body.appendChild(bk);
     let chosenFile = null;
     const drop = bk.querySelector('#mc-drop');
@@ -668,12 +1301,15 @@ input,select,textarea{font-family:inherit}
       const isVid = /\.(mp4|webm)$/i.test(f.name);
       bk.querySelector('#mc-meta').textContent = `${f.name} · ${mb} МБ`;
       if (isVid) {
-        bk.querySelector('#mc-prev').innerHTML = `<video src="${url}" muted autoplay loop style="max-height:82px;margin-top:8px;border-radius:8px"></video>`;
+        bk.querySelector('#mc-prev').innerHTML = `<video src="${url}" muted autoplay loop style="max-height:108px;max-width:100%;margin-top:8px;border-radius:10px"></video>`;
       } else {
         const im = new Image();
-        im.onload = () => { bk.querySelector('#mc-meta').textContent = `${f.name} · ${im.naturalWidth}×${im.naturalHeight} px · ${mb} МБ`; };
+        im.onload = () => {
+          const ratio = (im.naturalWidth / Math.max(1, im.naturalHeight)).toFixed(2);
+          bk.querySelector('#mc-meta').textContent = `${f.name} · ${im.naturalWidth}×${im.naturalHeight} px (${ratio}:1) · ${mb} МБ`;
+        };
         im.src = url;
-        bk.querySelector('#mc-prev').innerHTML = `<img src="${url}" style="max-height:82px;margin-top:8px;border-radius:8px">`;
+        bk.querySelector('#mc-prev').innerHTML = `<img src="${url}" style="max-height:108px;max-width:100%;width:auto;height:auto;object-fit:contain;margin-top:8px;border-radius:10px">`;
       }
     };
     drop.addEventListener('click', () => fileInput.click());
@@ -682,23 +1318,41 @@ input,select,textarea{font-family:inherit}
     drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); handleFile(e.dataTransfer.files[0]); });
     fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
     bk.querySelector('#mc-cancel').addEventListener('click', () => bk.remove());
+    bk.addEventListener('click', (e) => { if (e.target === bk) bk.remove(); });
     bk.querySelector('#mc-save').addEventListener('click', async () => {
       try {
-        const body = { name: bk.querySelector('#mc-name').value.trim(), advertiser: bk.querySelector('#mc-adv').value.trim(), headline: bk.querySelector('#mc-head').value.trim(), description: bk.querySelector('#mc-desc').value.trim(), click_url: bk.querySelector('#mc-url').value.trim(), priority: Number(bk.querySelector('#mc-pri').value) || 10, starts_at: bk.querySelector('#mc-start').value || null, ends_at: bk.querySelector('#mc-end').value ? bk.querySelector('#mc-end').value + 'T23:59:59Z' : null, active: camp ? camp.active : true };
+        const body = {
+          name: bk.querySelector('#mc-name').value.trim(),
+          advertiser: bk.querySelector('#mc-adv').value.trim(),
+          headline: bk.querySelector('#mc-head').value.trim(),
+          description: bk.querySelector('#mc-desc').value.trim(),
+          click_url: bk.querySelector('#mc-url').value.trim(),
+          priority: Number(bk.querySelector('#mc-pri').value) || 10,
+          starts_at: bk.querySelector('#mc-start').value || null,
+          ends_at: bk.querySelector('#mc-end').value ? bk.querySelector('#mc-end').value + 'T23:59:59Z' : null,
+          active: camp ? camp.active !== false : true,
+        };
         if (!body.name || !body.advertiser) { toast('Заполните название и рекламодателя', 'err'); return; }
+        if (body.click_url && !/^https:\/\//i.test(body.click_url)) { toast('Ссылка должна начинаться с https://', 'err'); return; }
         const f = chosenFile || fileInput.files[0];
         if (f) {
           const isVid = /\.(mp4|webm)$/i.test(f.name);
-          const max = isVid ? 25 * 1024 * 1024 : 5 * 1024 * 1024;
-          if (f.size > max) { toast(`Файл превышает лимит (${isVid ? 25 : 5} МБ)`, 'err'); return; }
+          const max = isVid ? 20 * 1024 * 1024 : 4 * 1024 * 1024;
+          if (f.size > max) { toast(`Файл превышает серверный лимит (${isVid ? 20 : 4} МБ)`, 'err'); return; }
           const b64 = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(',')[1]); fr.readAsDataURL(f); });
           const up = await rpc('banner_upload', { p_name: f.name, p_fmt: (f.name.split('.').pop() || 'png').toLowerCase(), p_b64: b64 });
-          body.banner_path = up.path; body.format = up.format;
-        } else if (camp) { body.banner_path = camp.banner_path; body.format = camp.format; }
-        if (camp) body.id = camp.id;
+          body.banner_path = up.path;
+          body.format = up.format;
+        } else if (camp && camp.banner_path) {
+          body.banner_path = camp.banner_path;
+          body.format = camp.format || 'png';
+        }
+        if (isEdit) body.id = camp.id;
         await rpc('campaign_save', { data: body });
-        logAudit(camp ? 'Обновление кампании' : 'Создание кампании', body.name);
-        bk.remove(); toast(camp ? 'Сохранено' : 'Создано', 'ok'); loadCampaigns();
+        logAudit(isEdit ? 'Обновление кампании' : 'Создание кампании', body.name);
+        bk.remove();
+        toast(isEdit ? 'Кампания обновлена' : 'Кампания опубликована', 'ok');
+        loadCampaigns();
       } catch (e) { toast(e.message, 'err'); }
     });
   }
@@ -709,46 +1363,112 @@ input,select,textarea{font-family:inherit}
     cb.addEventListener('change', async () => {
       const want = cb.checked; cb.disabled = true;
       try {
-        const r = await rpc('settings_set', { contacts: { ads_rotation: want } });
-        const now = r && r.ads_rotation === true;
+        const cur = await rpc('settings_get').catch(() => ({ contacts: {} }));
+        const merged = { ...(cur.contacts || {}), ads_rotation: want };
+        const r = await rpc('settings_set', { contacts: merged });
+        const now = (r && r.ads_rotation === true) || want;
         cb.checked = now;
-        $('camp-rotation-lbl').textContent = now ? 'Ротация включена' : 'Статичная';
+        $('camp-rotation-lbl').textContent = now ? 'Ротация (60с)' : 'Статичная';
+        $('camp-rotation-lbl').className = 'pill ' + (now ? 'lime' : 'gray');
         logAudit('Переключение ротации рекламы', now ? 'вкл' : 'выкл');
-        toast(now ? 'Баннеры будут сменяться каждые 60 секунд' : 'Реклама статична у всех пользователей', 'ok');
+        toast(now ? 'Ротация баннеров включена' : 'Установлен статичный показ по приоритету', 'ok');
       } catch (e) { cb.checked = !want; toast(e.message, 'err'); }
       cb.disabled = false;
     });
   })();
 
+  // ============ HELPDESK SUPPORT PRO ============
   let activeTicketId = null;
+  let lastSupportRows = [];
+  const selectedTickets = new Set();
+
+  function updateBulkBar() {
+    const btn = $('sup-bulk-del');
+    const cnt = $('sup-sel-cnt');
+    if (cnt) cnt.textContent = String(selectedTickets.size);
+    if (btn) btn.style.display = selectedTickets.size > 0 ? '' : 'none';
+  }
+
+  $('sup-check-all').addEventListener('change', (e) => {
+    selectedTickets.clear();
+    if (e.target.checked) lastSupportRows.forEach((r) => selectedTickets.add(r.id));
+    document.querySelectorAll('.sp-chk').forEach((c) => { c.checked = e.target.checked; });
+    updateBulkBar();
+  });
+
+  $('sup-bulk-del').addEventListener('click', async () => {
+    if (!selectedTickets.size) return;
+    if (!confirm(`Удалить выбранные обращения (${selectedTickets.size} шт.) безвозвратно?`)) return;
+    try {
+      const ids = [...selectedTickets];
+      const r = await rpc('sp_support_bulk_delete', { p_ids: ids });
+      logAudit('Массовое удаление тикетов', `${r.deleted || ids.length} шт.`);
+      selectedTickets.clear();
+      $('sup-check-all').checked = false;
+      updateBulkBar();
+      toast(`Удалено обращений: ${r.deleted || ids.length}`, 'ok');
+      loadSupport();
+    } catch (e) { toast(e.message, 'err'); }
+  });
+
   document.querySelectorAll('#sup-tabs button').forEach((b) => b.addEventListener('click', () => {
     document.querySelectorAll('#sup-tabs button').forEach((x) => x.classList.remove('on'));
     b.classList.add('on');
     $('sup-status').value = b.dataset.st || '';
     loadSupport();
   }));
+  $('sup-cat').addEventListener('change', loadSupport);
 
   async function loadSupport() {
+    rpc('sp_support_stats').then((st) => {
+      if ($('sk-new')) $('sk-new').textContent = `${st.new || 0} / ${st.unread || 0}`;
+      if ($('sk-prog')) $('sk-prog').textContent = String(st.in_progress || 0);
+      if ($('sk-wait')) $('sk-wait').textContent = String(st.waiting_user || 0);
+      if ($('sk-res')) $('sk-res').textContent = `${st.resolved || 0} / ${st.total || 0}`;
+      const cnt = $('nav-sup-cnt');
+      const n = (st && (st.new || st.unread)) || 0;
+      if (cnt) { cnt.style.display = n > 0 ? '' : 'none'; cnt.textContent = String(n); }
+    }).catch(() => {});
+
     try {
-      const rows = (await rpc('sp_support_list', { p_status: $('sup-status').value, p_category: '', q: $('sup-q').value })).rows;
+      const rows = (await rpc('sp_support_list', {
+        p_status: $('sup-status').value,
+        p_category: $('sup-cat').value,
+        q: $('sup-q').value,
+      })).rows || [];
+      lastSupportRows = rows;
+      selectedTickets.clear();
+      $('sup-check-all').checked = false;
+      updateBulkBar();
+
       const list = $('tbl-support');
-      if (!rows.length) { list.innerHTML = '<div class="empty">Обращений по фильтру нет</div>'; return; }
+      if (!rows.length) { list.innerHTML = '<div class="empty">Обращений по текущему фильтру нет</div>'; return; }
       list.innerHTML = '';
       rows.forEach((x) => {
         const st = { new: 'Новое', queued: 'В очереди', in_progress: 'В работе', waiting_user: 'Ждёт ответа', resolved: 'Решено', rejected: 'Отклонено', archived: 'Архив' }[x.status] || x.status;
         const unread = x.unread_admin > 0 && x.last_sender === 'user';
-        const prioCls = x.priority === 'high' ? 'err' : 'gray';
+        const prioCls = x.priority === 'high' ? 'err' : x.status === 'resolved' ? 'ok' : 'gray';
         const item = document.createElement('div');
         item.className = `sp-item${unread ? ' unread' : ''}${activeTicketId === x.id ? ' on' : ''}`;
-        item.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px">
-            <span class="mono" style="color:var(--txt3);font-size:11px">${esc(x.number)} · <b style="color:var(--lime)">${esc(x.hab_id || '—')}</b></span>
-            <span class="pill ${x.status === 'new' ? 'lime' : prioCls}" style="font-size:10px;padding:2px 7px">${esc(st)}</span>
-          </div>
-          <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.subject)}</div>
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--txt3);margin-top:5px">
-            <span>${esc(x.category)}</span>
-            <span>${esc((x.last_message_at || '').slice(0, 16).replace('T', ' '))}</span>
+        item.innerHTML = `
+          <input type="checkbox" class="sp-chk" data-id="${x.id}" style="margin-top:4px">
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px">
+              <span class="mono" style="color:var(--txt3);font-size:11px">${esc(x.number)} · <b style="color:var(--lime)">${esc(x.hab_id || '—')}</b></span>
+              <span class="pill ${x.status === 'new' ? 'lime' : prioCls}" style="font-size:10px;padding:2px 7px">${esc(st)}${x.priority === 'high' ? ' · !' : ''}</span>
+            </div>
+            <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.subject)}</div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--txt3);margin-top:5px">
+              <span>${esc(x.category)}${x.app_version ? ' · v' + esc(x.app_version) : ''}</span>
+              <span>${esc((x.last_message_at || '').slice(0, 16).replace('T', ' '))}</span>
+            </div>
           </div>`;
+        const chk = item.querySelector('.sp-chk');
+        chk.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (chk.checked) selectedTickets.add(x.id); else selectedTickets.delete(x.id);
+          updateBulkBar();
+        });
         item.addEventListener('click', () => {
           activeTicketId = x.id;
           list.querySelectorAll('.sp-item').forEach((n) => n.classList.remove('on'));
@@ -763,7 +1483,7 @@ input,select,textarea{font-family:inherit}
   async function openSupportTicket(id) {
     const pane = $('sp-detail-pane');
     if (!pane) return;
-    pane.innerHTML = '<div class="empty">Загрузка переписки…</div>';
+    pane.innerHTML = '<div class="empty">Загрузка переписки и диагностики…</div>';
     try {
       const [d, tpls] = await Promise.all([rpc('sp_support_thread', { p_ticket_id: id }), rpc('sp_templates_list').catch(() => ({ rows: [] }))]);
       const tk = d.ticket;
@@ -776,17 +1496,18 @@ input,select,textarea{font-family:inherit}
         const mine = m.sender === 'admin';
         return `<div class="sp-msg ${mine ? 'adm' : 'usr'}"><div>${esc(m.body || '')}</div><div style="font-size:10.5px;color:var(--txt3);margin-top:5px;text-align:right">${mine ? 'Поддержка · ' : 'Пользователь · '}${esc((m.created_at || '').slice(0, 16).replace('T', ' '))}</div></div>`;
       }).join('');
-      const notesHtml = (d.notes || []).map((nn) => `<div style="background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.25);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:12px">📝 ${esc(nn.body || '')}</div>`).join('');
-      const tplOpts = (tpls.rows || []).map((t) => `<option value="${esc(t.body)}">${esc(t.title)}</option>`).join('');
-      const evs = (d.recent_events || []).slice(0, 5).map((e) => `<span class="pill gray" style="font-size:10.5px">${esc(e.type)}</span>`).join(' ');
+      const notesHtml = (d.notes || []).map((nn) => `<div style="background:rgba(245,185,66,.09);border:1px solid rgba(245,185,66,.28);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:12px">📝 ${esc(nn.body || '')}</div>`).join('');
+      const tplChips = (tpls.rows || []).map((t) => `<button class="chip-btn" type="button" data-tpl-body="${esc(t.body)}">+ ${esc(t.title)}</button>`).join('');
+      const evs = (d.recent_events || []).slice(0, 6).map((e) => `<span class="pill ${e.level === 'error' ? 'err' : 'gray'}" style="font-size:10.5px" title="${esc(e.message || '')}">${esc(e.type)}</span>`).join(' ');
       const attsHtml = (d.attachments || []).map((a) => `<button class="btn sm" data-att="${a.id}" data-att-name="${esc(a.name)}">📎 ${esc(a.name)} (${Math.max(1, Math.round((a.bytes || 0) / 1024))} КБ)</button>`).join(' ');
 
       pane.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
           <div>
-            <div style="font-size:16px;font-weight:700">${esc(tk.subject || '')} <span class="pill gray">${esc(tk.number || '')}</span></div>
-            <div style="font-size:12px;color:var(--txt3);margin-top:4px">
-              <b style="color:var(--lime)">${esc(tk.hab_id || '—')}</b> · v${esc(inst.app_version || '?')} · Zapret ${esc(inst.zapret_version || '?')} · TG Proxy ${esc(inst.tgws_version || '?')} · Запусков: ${esc(inst.launches || 0)}
+            <div style="font-size:16px;font-weight:750">${esc(tk.subject || '')} <span class="pill gray">${esc(tk.number || '')}</span></div>
+            <div style="font-size:12px;color:var(--txt2);margin-top:5px">
+              <a href="#" id="sp-open-usr" style="font-weight:800;color:var(--lime)" title="Открыть карточку установки 360°">${esc(tk.hab_id || '—')} ↗</a>
+              · v${esc(inst.app_version || tk.app_version || '?')} · Zapret ${esc(inst.zapret_version || '?')} · TG Proxy ${esc(inst.tgws_version || '?')} · Запусков: ${esc(inst.launches || 0)}
             </div>
             ${evs ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">${evs}</div>` : ''}
             ${attsHtml ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="sp-atts">${attsHtml}</div>` : ''}
@@ -794,22 +1515,35 @@ input,select,textarea{font-family:inherit}
           <button class="btn danger sm" id="sp-del">Удалить</button>
         </div>
         <div class="sp-chat" id="sp-chat-box">${msgsHtml || '<div class="empty">Сообщений нет</div>'}</div>
-        ${tplOpts ? `<select id="sp-tpl-pick" style="width:100%;height:34px;margin-bottom:8px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt);padding:0 8px"><option value="">— Вставить шаблон ответа —</option>${tplOpts}</select>` : ''}
-        <textarea id="sp-reply" style="width:100%;height:78px;padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt);font-family:inherit;font-size:13px;resize:vertical" placeholder="Ответ пользователю (Ctrl+Enter для отправки)…"></textarea>
+        ${tplChips ? `<div class="chip-row" style="margin-bottom:8px" id="sp-tpl-chips">${tplChips}</div>` : ''}
+        <textarea id="sp-reply" class="inp" style="width:100%;height:82px;padding:10px;resize:vertical" placeholder="Ответ пользователю (Ctrl+Enter — отправить)…"></textarea>
         <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
-          <select id="sp-status" style="height:34px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt);padding:0 10px">${stOptions}</select>
-          <button class="btn sm" id="sp-set-status">Применить статус</button>
+          <select id="sp-status" class="inp" style="height:34px;padding:0 10px">${stOptions}</select>
+          <button class="btn sm" id="sp-set-status">Сменить статус</button>
           <button class="btn primary sm" id="sp-send">Ответить</button>
-          <button class="btn sm" id="sp-note">В заметки</button>
+          <button class="btn sm" id="sp-send-resolve">Ответить и решить</button>
+          <button class="btn sm" id="sp-note">Внутренняя заметка</button>
         </div>
         <div id="sp-notes">${notesHtml}</div>`;
+
+      pane.querySelector('#sp-open-usr')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (inst && inst.install_id) openUserDrawer(inst);
+        else { $('usr-q').value = tk.hab_id || ''; goPage('users'); }
+      });
+
+      pane.querySelectorAll('[data-tpl-body]').forEach((b) => b.addEventListener('click', () => {
+        const box = $('sp-reply');
+        box.value = (box.value ? box.value + '\n' : '') + b.dataset.tplBody;
+        box.focus();
+      }));
 
       pane.querySelectorAll('[data-att]').forEach((ab) => ab.addEventListener('click', async () => {
         try {
           const att = await rpc('sp_support_attachment', { p_attachment_id: Number(ab.dataset.att) });
           const bk = document.createElement('div'); bk.className = 'modal-bk';
-          const src = `data:${att.mime || 'image/png'};base64,${att.b64 || ''}`;
-          bk.innerHTML = `<div class="modal" style="width:820px;max-width:95vw"><h2>${esc(att.name || 'Вложение')}</h2><img src="${src}" style="max-width:100%;max-height:70vh;border-radius:10px;display:block;margin:0 auto 14px"><button class="btn" id="att-x">Закрыть</button></div>`;
+          const src = `data:${att.mime || 'image/png'};base64,${att.data || att.b64 || ''}`;
+          bk.innerHTML = `<div class="modal" style="width:840px;max-width:95vw"><h2>${esc(att.name || 'Вложение')}</h2><img src="${src}" style="max-width:100%;max-height:72vh;border-radius:12px;display:block;margin:0 auto 14px"><button class="btn" id="att-x">Закрыть</button></div>`;
           document.body.appendChild(bk);
           bk.addEventListener('click', (e) => { if (e.target === bk) bk.remove(); });
           bk.querySelector('#att-x').addEventListener('click', () => bk.remove());
@@ -818,8 +1552,7 @@ input,select,textarea{font-family:inherit}
 
       const chatBox = $('sp-chat-box');
       if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
-      const tplSel = $('sp-tpl-pick');
-      if (tplSel) tplSel.addEventListener('change', () => { if (tplSel.value) $('sp-reply').value = tplSel.value; });
+
       $('sp-set-status').addEventListener('click', async () => {
         const nextSt = $('sp-status').value;
         let reason = '';
@@ -832,19 +1565,26 @@ input,select,textarea{font-family:inherit}
           loadSupport();
         } catch (e) { toast(e.message, 'err'); }
       });
-      const doSend = async () => {
+
+      const doSend = async (forceStatus) => {
         try {
-          await rpc('sp_support_reply', { p_ticket_id: id, p_body: $('sp-reply').value, p_new_status: $('sp-status').value });
-          logAudit('Ответ в тикет', tk.number);
-          toast('Ответ отправлен', 'ok');
+          const st = forceStatus || $('sp-status').value || 'waiting_user';
+          await rpc('sp_support_reply', { p_ticket_id: id, p_body: $('sp-reply').value, p_new_status: st });
+          logAudit('Ответ в тикет', `${tk.number} (${st})`);
+          toast('Ответ отправлен пользователю', 'ok');
           openSupportTicket(id);
           loadSupport();
         } catch (e) { toast(e.message, 'err'); }
       };
-      $('sp-send').addEventListener('click', doSend);
+      $('sp-send').addEventListener('click', () => doSend());
+      $('sp-send-resolve').addEventListener('click', () => doSend('resolved'));
       $('sp-reply').addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doSend(); } });
       $('sp-note').addEventListener('click', async () => {
-        try { await rpc('sp_support_note', { p_ticket_id: id, p_body: $('sp-reply').value }); toast('Заметка сохранена', 'ok'); openSupportTicket(id); } catch (e) { toast(e.message, 'err'); }
+        try {
+          await rpc('sp_support_note', { p_ticket_id: id, p_body: $('sp-reply').value });
+          toast('Внутренняя заметка добавлена', 'ok');
+          openSupportTicket(id);
+        } catch (e) { toast(e.message, 'err'); }
       });
       $('sp-del').addEventListener('click', async () => {
         if (!confirm('Удалить обращение безвозвратно?')) return;
@@ -867,68 +1607,163 @@ input,select,textarea{font-family:inherit}
       loadSupport();
     } catch (e) { toast(e.message, 'err'); }
   });
+
+  $('sup-purge-arch').addEventListener('click', async () => {
+    if (!confirm('Окончательно удалить все обращения со статусом «Архив»?')) return;
+    try {
+      const r = await rpc('sp_support_cleanup', { p_scope: 'archive' });
+      logAudit('Очистка архива тикетов', String(r.affected || 0));
+      toast(`Удалено из архива: ${r.affected || 0}`, 'ok');
+      loadSupport();
+    } catch (e) { toast(e.message, 'err'); }
+  });
+
   $('sup-tpl-btn').addEventListener('click', async () => {
     const tpls = await rpc('sp_templates_list').catch(() => ({ rows: [] }));
+    let editId = null;
     const bk = document.createElement('div'); bk.className = 'modal-bk';
-    const listHtml = (tpls.rows || []).map((t) => `<div style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px"><div><b>${esc(t.title)}</b><div style="font-size:12px;color:var(--txt3)">${esc(t.body)}</div></div><button class="btn sm danger" data-dtpl="${t.id}">✕</button></div>`).join('');
-    bk.innerHTML = `<div class="modal"><h2>Шаблоны ответов</h2><div id="tpl-list">${listHtml || '<div class="empty">Шаблонов нет</div>'}</div><div class="fld"><label>Название</label><input id="tpl-t"></div><div class="fld"><label>Текст ответа</label><textarea id="tpl-b"></textarea></div><div style="display:flex;gap:8px"><button class="btn primary" id="tpl-add">Добавить шаблон</button><button class="btn" id="tpl-x" style="margin-left:auto">Закрыть</button></div></div>`;
+    const listHtml = (tpls.rows || []).map((t) => `<div style="padding:9px 11px;border:1px solid var(--line2);border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+      <div style="min-width:0"><b>${esc(t.title)}</b><div style="font-size:12px;color:var(--txt2);margin-top:2px">${esc(t.body)}</div></div>
+      <div style="display:flex;gap:5px;flex:none">
+        <button class="btn sm" data-etpl="${t.id}" data-etitle="${esc(t.title)}" data-ebody="${esc(t.body)}">✎</button>
+        <button class="btn sm danger" data-dtpl="${t.id}">✕</button>
+      </div>
+    </div>`).join('');
+    bk.innerHTML = `<div class="modal"><h2>Шаблоны быстрых ответов</h2>
+      <div id="tpl-list" style="max-height:260px;overflow-y:auto;margin-bottom:12px">${listHtml || '<div class="empty">Шаблонов пока нет</div>'}</div>
+      <div class="fld"><label id="tpl-form-lbl">Новый шаблон · Название</label><input id="tpl-t" placeholder="Например: Переключение порта 1443"></div>
+      <div class="fld"><label>Текст ответа</label><textarea id="tpl-b" placeholder="Здравствуйте! Откройте раздел Telegram Proxy и нажмите…"></textarea></div>
+      <div style="display:flex;gap:8px"><button class="btn primary" id="tpl-add">Сохранить шаблон</button><button class="btn" id="tpl-x" style="margin-left:auto">Закрыть</button></div>
+    </div>`;
     document.body.appendChild(bk);
     bk.querySelector('#tpl-x').addEventListener('click', () => bk.remove());
-    bk.querySelectorAll('[data-dtpl]').forEach((b) => b.addEventListener('click', async () => { await rpc('sp_template_delete', { p_id: Number(b.dataset.dtpl) }); bk.remove(); toast('Шаблон удалён', 'ok'); }));
+    bk.addEventListener('click', (e) => { if (e.target === bk) bk.remove(); });
+    bk.querySelectorAll('[data-etpl]').forEach((b) => b.addEventListener('click', () => {
+      editId = Number(b.dataset.etpl);
+      bk.querySelector('#tpl-form-lbl').textContent = `Редактирование шаблона #${editId} · Название`;
+      bk.querySelector('#tpl-t').value = b.dataset.etitle || '';
+      bk.querySelector('#tpl-b').value = b.dataset.ebody || '';
+    }));
+    bk.querySelectorAll('[data-dtpl]').forEach((b) => b.addEventListener('click', async () => {
+      await rpc('sp_template_delete', { p_id: Number(b.dataset.dtpl) });
+      bk.remove();
+      toast('Шаблон удалён', 'ok');
+    }));
     bk.querySelector('#tpl-add').addEventListener('click', async () => {
-      await rpc('sp_template_save', { p_id: null, p_title: bk.querySelector('#tpl-t').value, p_body: bk.querySelector('#tpl-b').value });
-      bk.remove(); toast('Шаблон сохранён', 'ok');
+      const title = bk.querySelector('#tpl-t').value.trim();
+      const body = bk.querySelector('#tpl-b').value.trim();
+      if (!title || !body) return toast('Заполните название и текст шаблона', 'err');
+      await rpc('sp_template_save', { p_id: editId, p_title: title, p_body: body });
+      bk.remove();
+      toast(editId ? 'Шаблон обновлён' : 'Шаблон добавлен', 'ok');
+      if (activeTicketId) openSupportTicket(activeTicketId);
     });
   });
 
+  // ============ RELEASES & GITHUB DOWNLOAD STATS ============
   async function loadReleases() {
     const cards = $('rel-cards');
     const detail = $('rel-detail');
     try {
-      const r = await fetch(`${SUPA}/functions/v1/updates`, { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: '{}' });
-      const data = await r.json();
-      const s = data.sources || {};
+      const [updRes, ghRes] = await Promise.all([
+        fetch(`${SUPA}/functions/v1/updates`, { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: '{}' }).then((r) => r.json()),
+        fetch('https://api.github.com/repos/HABEICM/HABZAP/releases/latest').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
+      const s = (updRes && updRes.sources) || {};
       cards.innerHTML = ['habzap', 'zapret', 'tgws'].map((k) => {
         const x = s[k] || {};
-        return `<div class="stat"><div class="k">${esc(k.toUpperCase())}</div><div class="v lime" style="font-size:20px">${esc(x.latest || '—')}</div><div style="font-size:11.5px;color:var(--txt3);margin-top:4px">${x.publishedAt ? esc(x.publishedAt.slice(0, 10)) : 'нет данных'}</div></div>`;
+        return `<div class="stat"><div class="k">${esc(k.toUpperCase())}</div><div class="v lime" style="font-size:21px">${esc(x.latest || '—')}</div><div class="sub-kpi">${x.publishedAt ? 'Опубликован: ' + esc(x.publishedAt.slice(0, 10)) : 'нет данных'}</div></div>`;
       }).join('');
-      const hz = s.habzap || {};
-      const assets = (hz.assets || []).map((a) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bg3)"><span class="mono">${esc(a.name)}</span><span style="color:var(--txt3)">${a.size ? (a.size / 1048576).toFixed(1) + ' МБ' : ''}</span></div>`).join('');
-      detail.innerHTML = assets || 'Файлы релиза не найдены';
+      const assets = (ghRes && ghRes.assets) || (s.habzap && s.habzap.assets) || [];
+      if (!assets.length) { detail.innerHTML = '<div class="empty">Ассеты релиза не найдены</div>'; return; }
+      const totalDl = assets.reduce((a, b) => a + (b.download_count || 0), 0);
+      detail.className = '';
+      detail.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+          <div>Тег: <b style="color:var(--lime)">${esc((ghRes && ghRes.tag_name) || (s.habzap && s.habzap.latest) || '—')}</b></div>
+          ${totalDl ? `<span class="pill lime">Всего скачиваний этого релиза: ${esc(totalDl)}</span>` : ''}
+        </div>` +
+        assets.map((a) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap">
+          <span class="mono">${esc(a.name)}</span>
+          <div style="display:flex;gap:12px;align-items:center">
+            ${a.download_count !== undefined ? `<span class="pill info">${esc(a.download_count)} скач.</span>` : ''}
+            <span style="color:var(--txt2);font-size:12.5px">${a.size ? (a.size / 1048576).toFixed(1) + ' МБ' : ''}</span>
+            ${a.browser_download_url ? `<a class="btn sm" href="${esc(a.browser_download_url)}" target="_blank" rel="noopener">Скачать ↗</a>` : ''}
+          </div>
+        </div>`).join('');
     } catch (e) { detail.textContent = 'Не удалось загрузить релизы: ' + e.message; }
   }
+
+  // ============ SETTINGS & ECOSYSTEM BACKUP ============
+  async function exportEcosystemBackup() {
+    try {
+      const [ov, vers, camps, supSt] = await Promise.all([
+        rpc('stats_overview'),
+        rpc('stats_versions'),
+        rpc('campaigns_list'),
+        rpc('sp_support_stats').catch(() => ({})),
+      ]);
+      const snap = {
+        exportedAt: new Date().toISOString(),
+        overview: ov,
+        versions: vers.versions || [],
+        supportStats: supSt,
+        campaigns: camps.rows || [],
+        sessionAudit: audit,
+      };
+      downloadJson(`habzap-ecosystem-backup-${new Date().toISOString().slice(0, 10)}.json`, snap);
+      logAudit('Экспорт JSON-бэкапа', 'полный снимок');
+      toast('JSON-снимок экосистемы сохранён', 'ok');
+    } catch (e) { toast('Ошибка экспорта: ' + e.message, 'err'); }
+  }
+  $('dash-export-json')?.addEventListener('click', exportEcosystemBackup);
+  $('st-export-full')?.addEventListener('click', exportEcosystemBackup);
+  $('st-export-audit')?.addEventListener('click', () => {
+    if (!audit.length) return toast('Журнал аудита пуст', 'err');
+    exportCsv('habzap-admin-audit.csv', ['Time', 'Action', 'Detail'], audit.map((a) => [a.ts, a.action, a.detail]));
+  });
 
   async function loadSettings() {
     try {
       const s = await rpc('settings_get');
-      $('st-tg').value = (s.contacts && s.contacts.telegram) || '';
-      $('st-email').value = (s.contacts && s.contacts.email) || '';
-      $('ann-title').value = (s.contacts && s.contacts.announcement_title) || '';
-      $('ann-body').value = (s.contacts && s.contacts.announcement_body) || '';
+      const c = s.contacts || {};
+      $('st-tg').value = c.telegram || '';
+      $('st-email').value = c.email || '';
+      $('ann-title').value = c.announcement_title || '';
+      $('ann-body').value = c.announcement_body || '';
     } catch {}
     logAudit('Открыты настройки', '');
   }
+
+  async function patchContacts(patch) {
+    const cur = await rpc('settings_get').catch(() => ({ contacts: {} }));
+    const merged = { ...(cur.contacts || {}), ...patch };
+    return rpc('settings_set', { contacts: merged });
+  }
+
   $('st-save-contacts').addEventListener('click', async () => {
     try {
-      await rpc('settings_set', { contacts: { telegram: $('st-tg').value, email: $('st-email').value } });
+      await patchContacts({ telegram: $('st-tg').value.trim(), email: $('st-email').value.trim() });
       logAudit('Обновлены контакты', $('st-tg').value);
-      toast('Контакты сохранены', 'ok');
+      toast('Контакты сохранены (остальные настройки не затронуты)', 'ok');
     } catch (e) { toast(e.message, 'err'); }
   });
   $('ann-save').addEventListener('click', async () => {
     try {
-      await rpc('settings_set', { contacts: { announcement_title: $('ann-title').value, announcement_body: $('ann-body').value } });
+      await patchContacts({ announcement_title: $('ann-title').value.trim(), announcement_body: $('ann-body').value.trim() });
       logAudit('Обновлено объявление', $('ann-title').value);
       toast('Объявление сохранено', 'ok');
     } catch (e) { toast(e.message, 'err'); }
   });
+
   $('sup-refresh').addEventListener('click', loadSupport);
   $('sup-find').addEventListener('click', loadSupport);
   $('sup-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadSupport(); });
   $('pw-save').addEventListener('click', async () => {
     try {
       await rpc('admin_change_password', { current_pw: $('pw-cur').value, next_pw: $('pw-new').value });
-      toast('Пароль изменён. Войдите заново.', 'ok'); token = ''; clearSession(); setTimeout(showLogin, 1200);
+      toast('Пароль изменён. Войдите заново.', 'ok');
+      token = ''; clearSession();
+      setTimeout(showLogin, 1200);
     } catch (e) { toast(e.message, 'err'); }
   });
 

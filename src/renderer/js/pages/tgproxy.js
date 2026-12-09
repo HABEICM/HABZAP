@@ -31,12 +31,19 @@ Pages.tgproxy = {
       const r = await habzap.tgwsOpenInTelegram(link);
       if (!r || !r.ok) toast((r && r.error) || 'Не удалось открыть Telegram', 'err');
     });
-    const copy = el('button', { class: 'btn' }, icon('copy'), 'Копировать ссылку');
-    copy.addEventListener('click', async () => { await habzap.tgwsCopyLink(); toast('Ссылка скопирована', 'ok'); });
-    const probe = el('button', { class: 'btn btn-ghost' }, icon('activity'), 'Проверить доступность');
+    const copy = el('button', { class: 'btn' }, icon('copy'), 'Копировать tg://');
+    copy.addEventListener('click', async () => { await habzap.tgwsCopyLink(); toast('Ссылка tg:// скопирована', 'ok'); });
+    const copyWeb = el('button', { class: 'btn btn-ghost' }, icon('link'), 'Ссылка t.me');
+    copyWeb.addEventListener('click', async () => {
+      const link = await habzap.tgwsLink();
+      if (!link) return toast('Ссылка ещё не готова', 'warn');
+      const web = link.replace(/^tg:\/\/proxy\?/i, 'https://t.me/proxy?');
+      try { await navigator.clipboard.writeText(web); toast('Веб-ссылка https://t.me/proxy скопирована', 'ok'); } catch { toast('Не удалось скопировать', 'err'); }
+    });
+    const probe = el('button', { class: 'btn btn-ghost' }, icon('activity'), 'Проверить порт');
     probe.addEventListener('click', (e) => busy(e.currentTarget, async () => {
       const st = await habzap.fullStatus();
-      toast(st.tgproxy.listening ? `Порт ${st.tgproxy.port} доступен` : `Порт ${st.tgproxy.port} недоступен`, st.tgproxy.listening ? 'ok' : 'err');
+      toast(st.tgproxy.listening ? `Порт ${st.tgproxy.port} активен и принимает соединения` : `Порт ${st.tgproxy.port} сейчас не слушает`, st.tgproxy.listening ? 'ok' : 'err');
     }));
     const reload = el('button', { class: 'icon-btn', title: 'Обновить журнал', onclick: () => this.logs() }, icon('refresh'));
 
@@ -67,7 +74,7 @@ Pages.tgproxy = {
         el('div', { class: 'hr' }),
         el('div', { class: 'kv', id: 'tg-info' }),
         el('div', { class: 'hr' }),
-        el('div', { class: 'row wrap', style: 'gap:8px' }, openTg, copy, probe),
+        el('div', { class: 'row wrap', style: 'gap:8px' }, openTg, copy, copyWeb, probe),
         el('div', { class: 'hr' }),
         el('div', { class: 't-sm muted', style: 'margin-bottom:8px', text: 'Настройка локального порта (если 1443 или 1080 занят другим ПО)' }),
         el('div', { class: 'row wrap', style: 'gap:8px' }, portInput, savePortBtn, freeBtn),

@@ -5,6 +5,7 @@ window.Pages = window.Pages || {};
 Pages.zapret = {
   selected: null,
   _q: '',
+  _tag: 'all',
 
   render(page, app) {
     page.innerHTML = '';
@@ -36,10 +37,13 @@ Pages.zapret = {
       const res = await habzap.zapretNetworkCheck();
       const box = document.getElementById('zp-net-probes');
       if (!box) return;
-      box.innerHTML = '';
-      for (const p of res.results || []) {
-        box.appendChild(el('span', { class: `net-chip ${p.ok ? 'ok' : 'err'}`, title: p.error || `HTTP ${p.status}` },
-          el('i'), p.name, el('b', { text: p.ok ? `${p.ms} мс` : (p.error || 'ошибка') })));
+      if (Pages.home && Pages.home.renderProbeCards) Pages.home.renderProbeCards(box, res.results || []);
+      else {
+        box.innerHTML = '';
+        for (const p of res.results || []) {
+          box.appendChild(el('span', { class: `net-chip ${p.ok ? 'ok' : 'err'}`, title: p.error || `HTTP ${p.status}` },
+            el('i'), p.name, el('b', { text: p.ok ? `${p.ms} мс` : (p.error || 'ошибка') })));
+        }
       }
       toast(res.ok ? 'Все ключевые сервисы доступны' : 'Часть сервисов недоступна — попробуйте другую стратегию', res.ok ? 'ok' : 'warn', 5000);
     }) }, icon('activity'), 'Проверить сеть');
@@ -72,8 +76,22 @@ Pages.zapret = {
     const toTest = el('button', { class: 'btn btn-sm' }, icon('flask'), 'Найти лучшую стратегию');
     toTest.addEventListener('click', () => app.navigate('testing'));
 
+    const chipRow = el('div', { class: 'filter-chips', id: 'zp-chips' });
+    for (const [id, lbl] of [['all', 'Все'], ['alt', 'ALT'], ['fake', 'FAKE TLS'], ['simple', 'SIMPLE / МГТС']]) {
+      const cb = el('button', { class: 'f-chip' + (this._tag === id ? ' on' : ''), text: lbl });
+      cb.addEventListener('click', () => {
+        this._tag = id;
+        chipRow.querySelectorAll('.f-chip').forEach((x, idx) => x.classList.toggle('on', ['all', 'alt', 'fake', 'simple'][idx] === id));
+        this.renderGrid();
+      });
+      chipRow.appendChild(cb);
+    }
+
     page.appendChild(el('div', { class: 'row-between wrap', style: 'margin-bottom:10px;gap:10px' },
-      el('div', { class: 't-title', style: 'font-size:16px', text: 'Стратегии' }),
+      el('div', { class: 'row wrap', style: 'gap:10px' },
+        el('div', { class: 't-title', style: 'font-size:16px', text: 'Стратегии' }),
+        el('span', { class: 'tag lime', id: 'zp-count', text: '…' }),
+        chipRow),
       el('div', { class: 'row wrap', style: 'gap:8px' }, search, toTest)));
     page.appendChild(el('div', { class: 'grid-auto', id: 'zp-grid' }));
     this.refresh(app);
@@ -150,7 +168,12 @@ Pages.zapret = {
     const st = (this._app && this._app.status) || { zapret: {} };
     const select = document.getElementById('zp-select');
     const q = (this._q || '').trim().toLowerCase();
-    const list = q ? this._list.filter((s) => s.title.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)) : this._list;
+    let list = q ? this._list.filter((s) => s.title.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)) : this._list;
+    if (this._tag === 'alt') list = list.filter((s) => /\balt\b/i.test(s.title));
+    else if (this._tag === 'fake') list = list.filter((s) => /fake\s*tls/i.test(s.title));
+    else if (this._tag === 'simple') list = list.filter((s) => /simple|мгтс|mgts/i.test(s.title));
+    const cnt = document.getElementById('zp-count');
+    if (cnt) cnt.textContent = `${list.length} из ${this._list.length}`;
     if (!list.length) {
       grid.appendChild(el('div', { class: 'panel card muted t-sm', style: 'grid-column:1/-1;text-align:center', text: 'Стратегии по фильтру не найдены' }));
       return;

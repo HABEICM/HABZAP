@@ -1,5 +1,5 @@
 'use strict';
-// HABZAP 2.0 renderer utils. Created by HABEICM.
+// HABZAP 3.0 Liquid Glass renderer utils. Created by HABEICM.
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -77,6 +77,34 @@ async function busy(btn, fn) {
   finally { btn.disabled = false; btn.classList.remove('is-busy'); btn.innerHTML = prev; }
 }
 
+function safeHostOf(url) {
+  if (!url) return '';
+  try { return new URL(url).hostname.replace(/^www\./i, ''); } catch { return ''; }
+}
+
+function extractDominantGlow(imgEl, slot) {
+  if (!imgEl || !slot) return;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 8; c.height = 8;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.drawImage(imgEl, 0, 0, 8, 8);
+    const d = ctx.getImageData(0, 0, 8, 8).data;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 128) continue;
+      const lum = d[i] + d[i + 1] + d[i + 2];
+      if (lum < 60 || lum > 720) continue;
+      r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+    }
+    if (n > 4) {
+      r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
+      slot.style.setProperty('--ad-accent', `rgba(${r}, ${g}, ${b}, .48)`);
+    }
+  } catch { /* cross-origin or file taint: keep default --lime glow */ }
+}
+
 function renderAdInto(canvas, ad) {
   if (!canvas) return;
   canvas.querySelectorAll('.aderr').forEach((n) => n.remove());
@@ -84,47 +112,49 @@ function renderAdInto(canvas, ad) {
   if (!ad || (!ad.local && !ad.fallback)) {
     canvas.innerHTML = '';
     canvas.classList.add('empty');
-    if (slot) slot.classList.remove('clickable');
+    if (slot) { slot.classList.remove('clickable'); slot.style.removeProperty('--ad-accent'); }
     return;
   }
 
-  // Native theme-aware fallback card (no static SVG buttons)
+  // Native Liquid Glass fallback showcase card
   if (ad.fallback) {
-    if (slot) slot.classList.add('clickable');
+    if (slot) { slot.classList.add('clickable'); slot.style.removeProperty('--ad-accent'); }
     if (canvas.querySelector('.ad-fallback-card')) {
       canvas.classList.remove('empty');
       return;
     }
     canvas.innerHTML = '';
     canvas.classList.remove('empty');
-    const act = el('button', { class: 'btn btn-sm ad-fb-act', text: 'Разместить рекламу ↗' });
+    const act = el('button', { class: 'btn btn-sm btn-primary ad-fb-act', text: 'Разместить рекламу ↗' });
     act.addEventListener('click', (e) => {
       e.stopPropagation();
       habzap.shellOpen('https://habeicm.github.io/HABZAP/advertisers.html');
     });
     const card = el('div', { class: 'ad-fallback-card' },
-      el('img', { src: 'assets/brand/icon-128.png', alt: 'HABZAP', draggable: 'false' }),
+      el('div', { class: 'ad-fb-emblem' },
+        el('img', { src: 'assets/brand/icon-128.png', alt: 'HABZAP', draggable: 'false' })),
       el('div', { class: 'ad-fb-text' },
-        el('div', { class: 'ad-fb-title', html: 'HAB<b>ZAP</b> · Бесплатный проект с открытым кодом' }),
-        el('div', { class: 'ad-fb-sub', text: 'Zapret · Telegram Proxy · Автообновления и поддержка в одном окне' })),
+        el('div', { class: 'ad-fb-top' },
+          el('span', { class: 'ad-kicker' }, el('i'), 'РЕКЛАМА · HABZAP'),
+          el('div', { class: 'ad-fb-title', html: 'HAB<b>ZAP</b> · Бесплатный проект с открытым кодом' })),
+        el('div', { class: 'ad-fb-sub', text: 'Разместите свой бренд в окне HABZAP · PNG · WebP · SVG · MP4 · HTTPS' })),
       act);
     canvas.appendChild(card);
-    canvas.appendChild(el('span', { class: 'ad-tag', text: 'Реклама' }));
     canvas.onclick = () => habzap.shellOpen('https://habeicm.github.io/HABZAP/advertisers.html');
     return;
   }
 
   const src = 'file:///' + String(ad.local).replace(/\\/g, '/').replace(/^\/+/, '');
   const isVideo = ad.format === 'mp4' || ad.format === 'webm';
+  const isSvg = ad.format === 'svg';
   if (slot) slot.classList.toggle('clickable', !!ad.clickUrl);
 
-  // idempotent render: re-drawing the SAME banner must not stack layers or duplicate impressions
+  // Idempotent render: re-drawing the SAME banner must not stack layers or duplicate impressions
   const nodes = [...canvas.querySelectorAll('.ad-media')];
   const same = nodes.filter((n) => (n.getAttribute('src') || '') === src);
   if (same.length) {
     canvas.querySelectorAll('.ad-fallback-card').forEach((n) => n.remove());
     nodes.forEach((n) => { if (!same.includes(n)) { try { n.remove(); } catch { /* gone */ } } });
-    canvas.querySelectorAll('.ad-tag').forEach((t, i) => { if (i > 0) t.remove(); });
     canvas.classList.remove('empty');
     if (slot) slot.style.height = '';
     return;
@@ -134,25 +164,61 @@ function renderAdInto(canvas, ad) {
   canvas.classList.remove('empty');
 
   if (!isVideo) {
-    const bg = el('img', { class: 'ad-bg', src, alt: '', draggable: 'false' });
-    bg.addEventListener('error', () => bg.remove());
-    canvas.appendChild(bg);
+    const amb = el('img', { class: 'ad-ambient', src, alt: '', draggable: 'false' });
+    amb.addEventListener('error', () => amb.remove());
+    canvas.appendChild(amb);
   }
 
+  const showcase = el('div', { class: 'ad-showcase' });
+  const visual = el('div', { class: 'ad-visual' });
   const node = isVideo
     ? el('video', { src, muted: '', loop: '', playsinline: '', autoplay: '' })
     : el('img', { src, alt: 'Реклама', draggable: 'false' });
-  node.className = 'ad-media ad-fade';
+  node.className = 'ad-media ad-fade' + (isSvg ? ' is-svg' : '');
+
   node.addEventListener('error', () => {
     canvas.innerHTML = '';
     canvas.classList.add('empty');
     if (slot) slot.hidden = true;
   });
-  node.addEventListener('load', () => { requestAnimationFrame(() => node.classList.add('on')); });
-  if (isVideo) node.addEventListener('loadeddata', () => requestAnimationFrame(() => node.classList.add('on')));
-  canvas.appendChild(node);
-  canvas.appendChild(el('span', { class: 'ad-tag', text: 'Реклама' }));
-  if (ad.clickUrl) canvas.appendChild(el('span', { class: 'ad-cta-pill', text: 'Открыть ↗' }));
+
+  const applyAspect = (w, h) => {
+    if (w > 0 && h > 0) {
+      showcase.classList.toggle('is-ultrawide', (w / h) >= 4.2);
+    }
+  };
+
+  node.addEventListener('load', () => {
+    applyAspect(node.naturalWidth, node.naturalHeight);
+    extractDominantGlow(node, slot);
+    requestAnimationFrame(() => node.classList.add('on'));
+  });
+  if (isVideo) {
+    node.addEventListener('loadedmetadata', () => applyAspect(node.videoWidth, node.videoHeight));
+    node.addEventListener('loadeddata', () => requestAnimationFrame(() => node.classList.add('on')));
+  }
+
+  visual.appendChild(node);
+  visual.appendChild(el('span', { class: 'ad-corner-tag', text: 'Реклама' }));
+
+  const host = safeHostOf(ad.clickUrl);
+  const titleText = (ad.headline && ad.headline.trim()) || (ad.advertiser && ad.advertiser.trim()) || 'Партнёр HABZAP';
+  const subText = (ad.description && ad.description.trim()) || (host ? `🔒 ${host}` : 'Проверенное размещение');
+  const cta = ad.clickUrl
+    ? el('span', { class: 'ad-glass-cta', text: 'Открыть ↗' })
+    : el('span', { class: 'ad-glass-cta passive', text: 'Партнёр' });
+
+  const rail = el('div', { class: 'ad-meta-rail' },
+    el('div', { class: 'ad-kicker-row' },
+      el('span', { class: 'ad-kicker' }, el('i'), 'РЕКЛАМА')),
+    el('div', { style: 'min-width:0' },
+      el('div', { class: 'ad-brand-title', text: titleText }),
+      el('div', { class: 'ad-brand-host', style: 'margin-top:3px', text: subText })),
+    cta);
+
+  showcase.appendChild(visual);
+  showcase.appendChild(rail);
+  canvas.appendChild(showcase);
 
   if (String(ad.id).startsWith('srv')) habzap.adPing(ad.id, 'impression');
   canvas.onclick = () => {
@@ -161,11 +227,19 @@ function renderAdInto(canvas, ad) {
   };
 }
 
-// pointer-following light on buttons
+// Pointer-following Liquid Glass specular refraction on buttons & glass surfaces
 document.addEventListener('pointermove', (e) => {
-  const t = e.target.closest && e.target.closest('.btn');
-  if (!t) return;
-  const r = t.getBoundingClientRect();
-  t.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
-  t.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+  if (document.body.classList.contains('no-anim') || document.body.classList.contains('no-glass')) return;
+  const btn = e.target.closest && e.target.closest('.btn');
+  if (btn) {
+    const r = btn.getBoundingClientRect();
+    btn.style.setProperty('--mx', `${((e.clientX - r.left) / Math.max(1, r.width)) * 100}%`);
+    btn.style.setProperty('--my', `${((e.clientY - r.top) / Math.max(1, r.height)) * 100}%`);
+  }
+  const surf = e.target.closest && e.target.closest('.panel, .sc, .qa, .ad-slot');
+  if (surf) {
+    const r = surf.getBoundingClientRect();
+    surf.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    surf.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }
 });

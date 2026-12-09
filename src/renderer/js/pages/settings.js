@@ -35,7 +35,8 @@ Pages.settings = {
       this.intervalRow(s),
       sw('Уведомления Windows', 'Системные уведомления об обновлениях', 'notifications'),
       sw('Анонимная статистика', 'Помогает автору видеть ошибки и сбои. Без личных данных.', 'telemetry'));
-    const secFx = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Эффекты' }), el('div', { class: 'hr' }),
+    const secFx = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Эффекты и Жидкое стекло' }), el('div', { class: 'hr' }),
+      sw('Оптический эффект «Жидкое стекло»', 'Многослойное преломление света, матовое размытие и живые блики под курсором', 'glassEffect'),
       sw('Отключить анимации', 'Для слабых ПК и экономии батареи', 'disableAnimations'));
 
     page.appendChild(habCard);

@@ -16,6 +16,7 @@ const DEFAULTS = {
   restoreStateOnStart: false,
   autoGameProfile: false,
   disableAnimations: false,
+  glassEffect: true,
   notifications: true,
   telemetry: true,            // anonymous install stats (HAB-XXXX id, versions, errors) — no personal data
   adsEnabled: true,

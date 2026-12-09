@@ -56,6 +56,8 @@ function validateManifest(m) {
     campaigns.push({
       id,
       advertiser: String(c.advertiser || c.name || 'Рекламодатель').slice(0, 80),
+      headline: c.headline ? String(c.headline).slice(0, 140) : '',
+      description: c.description ? String(c.description).slice(0, 240) : '',
       file,
       format: fmt || formatOf(file),
       clickUrl: isHttps(c.clickUrl || '') ? c.clickUrl : null,

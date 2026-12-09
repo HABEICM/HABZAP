@@ -166,18 +166,37 @@ const app = {
   openCmdK() {
     const prev = document.getElementById('cmdk-back');
     if (prev) { prev.remove(); return; }
-    const cmds = [
+    const baseCmds = [
       { sec: 'Действия', label: 'Запустить всё (Zapret + TG Proxy)', icon: 'play', hint: 'Старт', run: () => habzap.startAll().then(() => toast('Запуск выполнен', 'ok')) },
       { sec: 'Действия', label: 'Остановить всё', icon: 'stop', hint: 'Стоп', run: () => habzap.stopAll({ force: false }).then(() => toast('Компоненты остановлены', 'ok')) },
-      { sec: 'Действия', label: 'Быстрая проверка сети', icon: 'wifi', hint: 'Discord · YouTube · TG', run: () => { this.navigate('home'); setTimeout(() => { const b = document.getElementById('home-net-btn'); if (b) b.click(); }, 120); } },
-      { sec: 'Действия', label: 'Переключить светлую / тёмную тему', icon: 'sun', hint: 'Оформление', run: async () => {
+      { sec: 'Действия', label: 'Быстрая проверка сети (радар задержек)', icon: 'wifi', hint: 'Discord · YouTube · TG', run: () => { this.navigate('home'); setTimeout(() => { const b = document.getElementById('home-net-btn'); if (b) b.click(); }, 120); } },
+      { sec: 'Действия', label: 'Полная диагностика системы', icon: 'shield', hint: 'Отчёт', run: () => { this.navigate('home'); setTimeout(() => { if (Pages.home && Pages.home.openFullDiagnostics) Pages.home.openFullDiagnostics(this); }, 80); } },
+      { sec: 'Действия', label: 'Скопировать мой HAB-ID', icon: 'copy', hint: (this.settings && this.settings.habId) || 'ID', run: async () => {
+        if (!this.settings || !this.settings.habId) return;
+        try { await navigator.clipboard.writeText(this.settings.habId); toast('Скопировано: ' + this.settings.habId, 'ok'); } catch { toast('Ошибка буфера', 'err'); }
+      } },
+      { sec: 'Оформление', label: 'Переключить светлую / тёмную тему', icon: 'sun', hint: 'Тема', run: async () => {
         const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
         await habzap.settingsSet({ theme: cur });
         await this.refreshSettings();
         toast(cur === 'dark' ? 'Включена тёмная тема' : 'Включена светлая тема', 'ok');
       } },
+      { sec: 'Оформление', label: 'Переключить эффект «Жидкое стекло»', icon: 'zap', hint: 'Стекло', run: async () => {
+        const next = this.settings && this.settings.glassEffect === false;
+        await habzap.settingsSet({ glassEffect: next });
+        await this.refreshSettings();
+        toast(next ? 'Жидкое стекло включено' : 'Жидкое стекло отключено', 'ok');
+      } },
+      ...[['default', 'Фирменный лайм'], ['winter', 'Зима (морозное стекло)'], ['spring', 'Весна'], ['summer', 'Лето'], ['autumn', 'Осень']].map(([sid, sname]) => ({
+        sec: 'Палитры', label: `Палитра: ${sname}`, icon: 'sun', hint: sid, run: async () => {
+          await habzap.settingsSet({ season: sid });
+          await this.refreshSettings();
+          toast('Палитра: ' + sname, 'ok');
+        },
+      })),
       ...NAV.map((n) => ({ sec: 'Разделы', label: `Перейти: ${n.label}`, icon: n.icon, hint: `Ctrl+${n.kbd}`, run: () => this.navigate(n.id) })),
     ];
+    let cmds = [...baseCmds];
 
     let selIdx = 0;
     const input = el('input', { placeholder: 'Введите команду или название раздела…' });
@@ -215,6 +234,23 @@ const app = {
 
     document.body.appendChild(back);
     setTimeout(() => input.focus(), 20);
+    habzap.zapretList().then((list) => {
+      if (!back.isConnected || !Array.isArray(list)) return;
+      const stratCmds = list.map((s) => ({
+        sec: 'Стратегии Zapret',
+        label: `Стратегия: ${s.title}`,
+        icon: 'zap',
+        hint: 'Применить',
+        run: async () => {
+          await habzap.settingsSet({ lastStrategy: s.file });
+          this.settings.lastStrategy = s.file;
+          const r = await habzap.zapretStart(s.file);
+          toast(r && r.ok ? `Запущена стратегия: ${s.title}` : ((r && r.error) || 'Стратегия сохранена'), r && r.ok ? 'ok' : 'warn');
+        },
+      }));
+      cmds = [...baseCmds, ...stratCmds];
+      current = renderList();
+    }).catch(() => {});
   },
 
   navigate(id) {
@@ -265,6 +301,7 @@ const app = {
     if (theme === 'system') theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
     document.body.classList.toggle('no-anim', !!this.settings.disableAnimations);
+    document.body.classList.toggle('no-glass', this.settings.glassEffect === false);
     const season = this.seasonFor(this.settings.season);
     if (season) {
       document.documentElement.setAttribute('data-season', season);

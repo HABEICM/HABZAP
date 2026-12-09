@@ -124,14 +124,22 @@ test('main.js & renderer regression checks', () => {
   const adminHtml = fs.readFileSync(path.join(ROOT, 'site/admin.html'), 'utf8');
   assert.ok(adminHtml.includes('const esc ='), 'admin.html must define esc() for XSS safety');
   assert.ok(adminHtml.includes('sp_support_attachment'), 'admin.html must support attachment viewer');
+  assert.ok(adminHtml.includes('sp_support_bulk_delete'), 'admin.html must support bulk ticket delete');
+  assert.ok(adminHtml.includes('banner_list'), 'admin.html must support Supabase media library');
 
   const utilJs = fs.readFileSync(path.join(ROOT, 'src/renderer/js/util.js'), 'utf8');
   assert.ok(utilJs.includes('ad-fallback-card'), 'util.js must render native fallback ad card');
+  assert.ok(utilJs.includes('ad-showcase'), 'util.js must render stylized Liquid Glass ad showcase');
   assert.ok(!utilJs.includes("controls: ''"), 'util.js must not show native video controls on ad strip');
+
+  const auroraCss = fs.readFileSync(path.join(ROOT, 'src/renderer/styles/aurora.css'), 'utf8');
+  assert.ok(auroraCss.includes('inline-size: auto'), 'aurora.css must reset legacy inline-size on .ad-slot .canvas');
+  assert.ok(auroraCss.includes('--lg-blur'), 'aurora.css must define Liquid Glass blur token');
 
   const settingsJs = fs.readFileSync(path.join(ROOT, 'src/renderer/js/pages/settings.js'), 'utf8');
   assert.ok(settingsJs.includes('page.appendChild(habCard)'), 'settings.js must mount habCard');
   assert.ok(settingsJs.includes("id: 'default'"), 'settings.js must include default Signature Lime theme');
+  assert.ok(settingsJs.includes("'glassEffect'"), 'settings.js must expose Liquid Glass toggle');
 
   const sitePages = ['index.html', 'download.html', 'demo.html', 'support.html', 'faq.html', 'versions.html', 'updates.html', 'advertisers.html', 'contacts.html', 'zapret.html', 'telegram-proxy.html', 'game-profiles.html', '404.html'];
   for (const name of sitePages) {

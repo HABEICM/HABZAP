@@ -28,15 +28,24 @@
 .demo-stage { max-width: 1180px; margin: 14px auto 30px; padding: 0 16px; }
 .demo-banner { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; color: var(--txt-3); font-size: 12.5px; margin: 10px auto 16px; max-width: 1180px; padding: 0 16px; text-align: center; }
 .demo-banner b { color: var(--lime); }
-.demo-shell { display: flex; flex-direction: column; height: min(660px, 80vh); border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #0B0F14; color: #E8EDF2; box-shadow: 0 40px 120px rgba(0,0,0,.5); }
-.dchrome { height: 38px; background: #0E1319; border-bottom: 1px solid #1A222C; display: flex; align-items: center; padding: 0 14px; gap: 8px; flex: none; }
+.demo-shell {
+  display: flex; flex-direction: column; height: min(700px, 82vh); border-radius: 22px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.15);
+  background:
+    radial-gradient(45% 40% at 88% 10%, rgba(198,244,50,.13), transparent 70%),
+    radial-gradient(40% 35% at 12% 90%, rgba(86,178,255,.10), transparent 72%),
+    #090D12;
+  color: #E8EDF2;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 40px 120px rgba(0,0,0,.65);
+}
+.dchrome { height: 38px; background: rgba(14,19,25,.72); backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; padding: 0 14px; gap: 8px; flex: none; }
 .dchrome .dots { display: flex; gap: 7px; }
 .dchrome .dots i { width: 11px; height: 11px; border-radius: 50%; background: #2A3441; display: block; }
 .dchrome .dots i.r { background: #E5484D; }
 .dchrome .ttl { font-size: 11px; letter-spacing: 2px; color: #6C7887; font-weight: 700; margin-left: 6px; }
 .dchrome .ver { margin-left: auto; font-size: 11px; color: #556374; }
 .dbody { display: flex; flex: 1; min-height: 0; }
-.dside { width: 216px; flex: none; background: #0E1319; border-right: 1px solid #1A222C; padding: 14px 10px 12px; display: flex; flex-direction: column; gap: 1px; overflow-y: auto; }
+.dside { width: 224px; flex: none; background: linear-gradient(170deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(13,18,25,.72); backdrop-filter: blur(20px); border-right: 1px solid rgba(255,255,255,.09); padding: 14px 10px 12px; display: flex; flex-direction: column; gap: 1px; overflow-y: auto; }
 .dbrand { display: flex; gap: 9px; align-items: center; padding: 4px 8px 12px; }
 .dbrand img { width: 30px; height: 30px; border-radius: 9px; }
 .dbrand .n { font-weight: 800; letter-spacing: 1.6px; font-size: 14px; }
@@ -60,8 +69,22 @@
 .dtitle { font-size: 21px; font-weight: 800; }
 .dsub { color: #8D99A8; font-size: 12.5px; margin: 5px 0 16px; max-width: 560px; }
 .dhr { height: 1px; background: #1A222C; margin: 14px 0; }
-.dcard { background: #121923; border: 1px solid #1E2833; border-radius: 14px; padding: 15px 17px; margin-bottom: 12px; transition: border-color .18s, transform .18s; }
-.dcard:hover { border-color: #2A3644; }
+.dcard {
+  background: linear-gradient(155deg, rgba(255,255,255,.075), rgba(255,255,255,.02)), rgba(16,23,32,.68);
+  backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 16px 36px -18px rgba(0,0,0,.6);
+  border-radius: 16px; padding: 15px 17px; margin-bottom: 12px; transition: border-color .18s, transform .18s;
+}
+.dcard:hover { border-color: rgba(198,244,50,.35); }
+.demo-ad-dock {
+  margin: 8px auto 0; max-width: 680px; border-radius: 18px; padding: 8px 14px 8px 10px;
+  display: flex; align-items: center; gap: 14px;
+  background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.025)), rgba(14,20,28,.76);
+  backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,.15);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 14px 32px -12px rgba(0,0,0,.65);
+}
 .drow { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .dgrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 900px) { .dgrid2 { grid-template-columns: 1fr; } }
@@ -131,7 +154,7 @@
   <main class="page-wrap" style="padding: 20px 18px 40px">
     <div class="demo-banner"><span class="bdot" aria-hidden="true"></span> <b>Интерактивная демонстрация</b> — это макет интерфейса в браузере. Никакие системные настройки и процессы не затрагиваются. <a href="download.html">Установить настоящее приложение →</a></div>
     <div class="demo-shell">
-      <div class="dchrome"><div class="dots"><i></i><i></i><i class="r"></i></div><span class="ttl">HABZAP</span><span class="ver">демо-режим · v2.0</span></div>
+      <div class="dchrome"><div class="dots"><i></i><i></i><i class="r"></i></div><span class="ttl">HABZAP</span><span class="ver">Liquid Glass демо · v2.0</span></div>
       <div class="dbody">
       <aside class="dside">
         <div class="dbrand"><img src="assets/img/icon-512.png" alt="" /><span><span class="n">HAB<b>ZAP</b></span><span class="s">BY HABEICM</span></span></div>
@@ -225,7 +248,8 @@
           <div class="dcard">
             <div class="drow" style="padding:8px 0"><span>Тёмная тема</span><div class="sw on" id="swDark"></div></div>
             <div class="dhr"></div>
-            <div class="drow" style="padding:8px 0"><span>Сезонное оформление: Зима</span><div class="sw on" data-toast="Зимняя тема: холодные акценты"></div></div>
+            <div class="drow" style="padding:8px 0"><span>Эффект «Жидкое стекло» (Liquid Glass)</span><div class="sw on" data-toast="Жидкое стекло: оптическое преломление активно"></div></div>
+            <div class="drow" style="padding:8px 0"><span>Сезонное оформление: Фирменный лайм</span><div class="sw on" data-toast="Палитра обновлена (демо)"></div></div>
             <div class="drow" style="padding:8px 0"><span>Автозапуск компонентов при старте</span><div class="sw" data-toast="Настройка сохранена (демо)"></div></div>
           </div>
           <div class="dcard"><div class="drow"><div><b>Профиль</b><div style="color:#8D99A8;font-size:12px;margin-top:3px">Анонимный логин установки — нужен для поддержки</div></div><span class="dstat ok">HAB-DEMO</span></div></div>
@@ -242,6 +266,14 @@
             <div id="ticket-flow" style="margin-top:14px"></div>
           </div>
         </section>
+        <div class="demo-ad-dock">
+          <img src="assets/img/icon-512.png" alt="HABZAP" style="width:38px;height:38px;border-radius:10px;flex:none">
+          <div style="min-width:0;flex:1">
+            <div style="font-size:12.8px;font-weight:750">HAB<b style="color:var(--lime)">ZAP</b> · Бесплатный проект с открытым кодом</div>
+            <div style="font-size:11px;color:#8D99A8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Витрина Liquid Glass с сохранением пропорций 1:1 · <span style="text-transform:uppercase;letter-spacing:.8px;font-size:9.5px;color:#AEB9C6">Реклама</span></div>
+          </div>
+          <a href="advertisers.html" class="dbtn sm" style="text-decoration:none;flex:none">Разместить ↗</a>
+        </div>
       </div>
       </div>
     </div>
