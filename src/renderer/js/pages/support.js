@@ -61,13 +61,13 @@ Pages.support = {
     // Self-help FAQ cards
     page.appendChild(el('div', { class: 'sp-faq' },
       el('details', {},
-        el('summary', { text: 'Zapret не запускается / блокирует антивирус' }),
+        el('summary', { text: 'Не запускается Zapret' }),
         el('p', { text: 'Добавьте папку HABZAP в исключения антивируса и нажмите «Диагностика Zapret» в разделе Zapret — она проверит наличие WinDivert и бинарников.' })),
       el('details', {},
-        el('summary', { text: 'Telegram Proxy: ошибка WinError 10048' }),
+        el('summary', { text: 'Telegram Proxy: ошибка 10048' }),
         el('p', { text: 'Порт 1443 или 1080 занят другим приложением (VPN/прокси). Откройте «Telegram Proxy» и нажмите «Подобрать свободный» → «Применить порт».' })),
       el('details', {},
-        el('summary', { text: 'Не открывается Discord или YouTube' }),
+        el('summary', { text: 'Не работает Discord / YouTube' }),
         el('p', { text: 'Откройте «Тестирование» → «Найти лучшую стратегию» или переключите стратегию (например, ALT6 / ALT11 / FAKE TLS AUTO) в разделе Zapret.' }))));
 
     page.appendChild(el('section', { class: 'panel card', id: 'sp-root' }));
@@ -81,18 +81,18 @@ Pages.support = {
     if (!box) return;
     box.innerHTML = '';
     this._view = null;
-    const create = el('button', { class: 'btn btn-primary' }, icon('plus'), 'Создать обращение');
+    const create = el('button', { class: 'btn btn-primary', style: 'flex:none' }, icon('plus'), 'Создать обращение');
     create.addEventListener('click', () => this.createForm());
     const search = el('input', {
       class: 'input',
       placeholder: 'Поиск по теме или номеру…',
       value: this._q,
-      style: 'max-width:240px;height:34px',
+      style: 'width:240px;flex:none;height:36px',
       oninput: (e) => { this._q = e.target.value; this.paintTickets(); },
     });
-    box.appendChild(el('div', { class: 'row-between wrap', style: 'gap:10px' },
+    box.appendChild(el('div', { class: 'row-between wrap', style: 'gap:12px' },
       el('div', {}, el('div', { class: 't-title', text: 'Мои обращения' }), el('div', { class: 't-sm muted', text: 'Ответы появляются здесь автоматически' })),
-      el('div', { class: 'row wrap', style: 'gap:8px' }, search, create)));
+      el('div', { class: 'row', style: 'gap:8px;flex:none' }, search, create)));
     box.appendChild(el('div', { class: 'hr' }));
     const list = el('div', { class: 'col', id: 'sp-tickets-list', style: 'gap:10px' });
     box.appendChild(list);
@@ -122,9 +122,13 @@ Pages.support = {
     const q = (this._q || '').trim().toLowerCase();
     const rows = q ? this._tickets.filter((t) => (t.subject || '').toLowerCase().includes(q) || (t.number || '').toLowerCase().includes(q)) : this._tickets;
     if (!rows.length) {
-      list.appendChild(el('div', { class: 'empty' },
+      const emptyBtn = q ? null : el('button', { class: 'btn btn-sm btn-primary', style: 'margin-top:6px' }, icon('plus'), 'Новое обращение');
+      if (emptyBtn) emptyBtn.addEventListener('click', () => this.createForm());
+      list.appendChild(el('div', { class: 'sp-empty' },
+        el('div', { class: 'sp-empty-ico' }, icon('chat')),
         el('div', { class: 't-h3', text: q ? 'Ничего не найдено' : 'Обращений пока нет' }),
-        el('div', { class: 't-sm muted', style: 'margin-top:6px', text: q ? 'Попробуйте другой запрос.' : 'Если что-то не работает — нажмите «Создать обращение».' })));
+        el('div', { class: 't-sm muted', text: q ? 'Попробуйте другой запрос.' : 'Если возникла проблема или есть идея — напишите разработчику прямо отсюда.' }),
+        emptyBtn));
       return;
     }
     for (const t of rows) {

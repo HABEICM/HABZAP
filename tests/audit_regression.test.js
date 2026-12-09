@@ -133,8 +133,13 @@ test('main.js & renderer regression checks', () => {
   assert.ok(!utilJs.includes("controls: ''"), 'util.js must not show native video controls on ad strip');
 
   const auroraCss = fs.readFileSync(path.join(ROOT, 'src/renderer/styles/aurora.css'), 'utf8');
-  assert.ok(auroraCss.includes('inline-size: auto'), 'aurora.css must reset legacy inline-size on .ad-slot .canvas');
+  assert.ok(auroraCss.includes('inline-size: 100%'), 'aurora.css must override legacy inline-size on .ad-slot .canvas');
   assert.ok(auroraCss.includes('--lg-blur'), 'aurora.css must define Liquid Glass blur token');
+
+  // Security isolation: src/ and package.json build.files must never ship admin panel or SQL
+  const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.deepEqual(pkgJson.build.files, ['src/**/*', 'package.json'], 'build.files must ship only src/ and package.json');
+  assert.ok(!mainJs.includes('admin_login') && !mainJs.includes('admin_verify') && !mainJs.includes('service_role'), 'main.js must not contain admin RPCs or service_role');
 
   const settingsJs = fs.readFileSync(path.join(ROOT, 'src/renderer/js/pages/settings.js'), 'utf8');
   assert.ok(settingsJs.includes('page.appendChild(habCard)'), 'settings.js must mount habCard');

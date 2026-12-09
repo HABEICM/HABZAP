@@ -207,7 +207,8 @@ body.no-glass .panel, body.no-glass .sc, body.no-glass .stat, body.no-glass .upd
   -webkit-backdrop-filter: blur(16px) saturate(1.25);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 24px 60px -24px rgba(0, 0, 0, .75);
 }
-.page { padding: 24px 28px 20px; }
+.pages { border-bottom: 1px solid var(--hair); }
+.page { padding: 24px 28px 26px; }
 .head { margin-bottom: 18px; align-items: center; }
 .t-display { font-size: 26px; letter-spacing: -.7px; font-weight: 700; }
 .head .sub { font-size: 13px; line-height: 1.55; margin-top: 5px; color: var(--txt-2); }
@@ -524,28 +525,53 @@ body.no-glass .panel, body.no-glass .sc, body.no-glass .stat, body.no-glass .upd
 .sp-bubble.me { background: var(--ink-4); border: 1px solid var(--hair-2); border-bottom-right-radius: 5px; }
 .sp-bubble.them { background: var(--lime-dim); border: 1px solid color-mix(in srgb, var(--lime) 28%, transparent); border-bottom-left-radius: 5px; }
 .sp-meta { font-size: 10.5px; color: var(--txt-3); margin-top: 5px; }
-.sp-faq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.sp-faq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; align-items: stretch; }
 @media (max-width: 1100px) { .sp-faq { grid-template-columns: 1fr; } }
 .sp-faq details {
-  padding: 12px 14px; border-radius: 15px;
-  background: linear-gradient(155deg, var(--glass-2), var(--glass));
-  border: 1px solid var(--hair-2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1);
+  padding: 13px 15px; border-radius: 16px;
+  background: linear-gradient(155deg, var(--glass-2), var(--glass)), var(--glass-fill);
+  backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+  border: 1px solid var(--hair-2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: border-color var(--dur), box-shadow var(--dur);
 }
-.sp-faq summary { cursor: pointer; font-weight: 600; font-size: 12.8px; list-style: none; }
+.sp-faq details[open] { border-color: color-mix(in srgb, var(--lime) 45%, var(--hair-2)); }
+.sp-faq summary {
+  cursor: pointer; font-weight: 600; font-size: 12.8px; list-style: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 32px; line-height: 1.35;
+}
+.sp-faq summary::after {
+  content: ""; width: 8px; height: 8px; flex: none;
+  border-right: 1.8px solid var(--txt-3); border-bottom: 1.8px solid var(--txt-3);
+  transform: rotate(45deg); transition: transform var(--dur) var(--ease), border-color var(--dur);
+  margin-top: -3px;
+}
+.sp-faq details[open] summary::after { transform: rotate(225deg); border-color: var(--lime); margin-top: 3px; }
 .sp-faq summary::-webkit-details-marker { display: none; }
-.sp-faq details p { font-size: 12px; color: var(--txt-2); margin-top: 8px; line-height: 1.6; }
+.sp-faq details p { font-size: 12px; color: var(--txt-2); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hair); line-height: 1.6; }
+.sp-empty {
+  padding: 36px 24px; text-align: center; border-radius: 16px;
+  background: linear-gradient(155deg, var(--glass-2), var(--glass));
+  border: 1px dashed var(--hair-2);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.sp-empty .sp-empty-ico {
+  width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  background: var(--lime-dim); border: 1px solid color-mix(in srgb, var(--lime) 30%, transparent);
+  margin-bottom: 4px;
+}
+.sp-empty .sp-empty-ico svg { width: 20px; height: 20px; stroke: var(--lime); fill: none; stroke-width: 1.8; }
 .sp-composer { display: flex; gap: 8px; align-items: flex-end; }
 .sp-composer textarea { flex: 1; min-height: 44px; max-height: 160px; }
 
 /* ---------- STYLIZED LIQUID GLASS AD SHOWCASE DOCK ---------- */
-/* Overrides all legacy layout.css .ad-slot rules cleanly so any aspect ratio scales 1:1 proportionally */
+/* Flush width matching page cards above so there are zero dead side gaps; 1:1 proportional media inside */
 .ad-slot {
   flex: none;
   align-self: center;
-  width: fit-content;
-  max-width: min(920px, calc(100% - 48px));
-  margin: 2px auto 12px;
-  border-radius: 20px;
+  width: calc(100% - 56px);
+  max-width: none;
+  margin: 10px 28px 12px;
+  border-radius: 18px;
   position: relative;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, .15);
@@ -587,8 +613,8 @@ body.no-glass .panel, body.no-glass .sc, body.no-glass .stat, body.no-glass .upd
 }
 .ad-slot .canvas {
   display: block;
-  width: auto;
-  inline-size: auto;
+  width: 100%;
+  inline-size: 100%;
   max-width: 100%;
   max-inline-size: 100%;
   height: auto;
@@ -609,16 +635,16 @@ body.no-glass .panel, body.no-glass .sc, body.no-glass .stat, body.no-glass .upd
 
 .ad-showcase {
   position: relative; z-index: 2;
-  display: flex; align-items: stretch; gap: 14px;
-  max-width: 100%; min-width: 0;
+  display: flex; align-items: stretch; gap: 16px;
+  width: 100%; max-width: 100%; min-width: 0;
 }
 .ad-visual {
   position: relative;
   display: block;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
   line-height: 0;
-  border-radius: 14px;
+  border-radius: 13px;
   overflow: hidden;
   background: rgba(8, 12, 18, .45);
   box-shadow:
@@ -626,7 +652,7 @@ body.no-glass .panel, body.no-glass .sc, body.no-glass .stat, body.no-glass .upd
     0 8px 24px -10px rgba(0, 0, 0, .65);
 }
 .ad-visual::after {
-  content: ""; position: absolute; inset: 0; border-radius: 14px; pointer-events: none;
+  content: ""; position: absolute; inset: 0; border-radius: 13px; pointer-events: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .08);
 }
 .ad-slot .canvas .ad-visual img.ad-media,
@@ -636,28 +662,28 @@ body.no-glass .panel, body.no-glass .sc, body.no-glass .stat, body.no-glass .upd
   height: auto;
   min-width: 0;
   max-width: 100%;
-  max-height: clamp(98px, 15.5vh, 134px);
+  max-height: clamp(92px, 13.5vh, 118px);
   object-fit: contain;
-  border-radius: 13px;
+  border-radius: 12px;
 }
 .ad-slot .canvas .ad-visual img.ad-media.is-svg {
-  height: clamp(92px, 14.5vh, 124px);
+  height: clamp(88px, 13vh, 114px);
 }
 .ad-fade { opacity: 0; transform: scale(.985); transition: opacity .35s var(--ease), transform .35s var(--ease); }
 .ad-fade.on { opacity: 1; transform: none; }
 
-/* Companion Liquid Glass Partner Wing */
+/* Companion Liquid Glass Partner Wing (fills remaining dock width cleanly) */
 .ad-meta-rail {
-  flex: 0 0 218px;
-  min-width: 196px;
-  max-width: 236px;
+  flex: 1 1 220px;
+  min-width: 180px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 5px 8px 5px 2px;
+  gap: 14px;
+  padding: 6px 12px 6px 2px;
 }
-.ad-kicker-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ad-meta-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.ad-kicker-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ad-kicker {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: 9.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
@@ -683,9 +709,9 @@ body.no-glass .panel, body.no-glass .sc, body.no-glass .stat, body.no-glass .upd
 }
 .ad-glass-cta {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  align-self: flex-start;
-  height: 28px; padding: 0 13px; border-radius: 999px;
-  font-size: 11.5px; font-weight: 700;
+  flex: none;
+  height: 32px; padding: 0 16px; border-radius: 999px;
+  font-size: 12px; font-weight: 700;
   background: linear-gradient(180deg, var(--lime-2), var(--lime));
   color: #0B0F14;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 6px 18px -6px color-mix(in srgb, var(--lime) 70%, transparent);
@@ -700,6 +726,7 @@ body.no-glass .panel, body.no-glass .sc, body.no-glass .stat, body.no-glass .upd
 }
 
 /* Ultrawide leaderboard banners (>= 4.2:1): hide side rail so banner gets full crisp width */
+.ad-showcase.is-ultrawide { justify-content: center; }
 .ad-showcase.is-ultrawide .ad-meta-rail { display: none; }
 .ad-corner-tag {
   display: none;
@@ -718,8 +745,8 @@ body.no-glass .panel, body.no-glass .sc, body.no-glass .stat, body.no-glass .upd
 /* Native Liquid Glass Fallback Showcase Card */
 .ad-fallback-card {
   display: flex; align-items: center; gap: 15px;
-  width: min(740px, 100%);
-  padding: 6px 12px 6px 8px;
+  width: 100%;
+  padding: 5px 10px 5px 6px;
   position: relative; z-index: 2;
 }
 .ad-fb-emblem {

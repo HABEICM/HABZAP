@@ -209,11 +209,14 @@ function renderAdInto(canvas, ad) {
     : el('span', { class: 'ad-glass-cta passive', text: 'Партнёр' });
 
   const rail = el('div', { class: 'ad-meta-rail' },
-    el('div', { class: 'ad-kicker-row' },
-      el('span', { class: 'ad-kicker' }, el('i'), 'РЕКЛАМА')),
-    el('div', { style: 'min-width:0' },
+    el('div', { class: 'ad-meta-info' },
+      el('div', { class: 'ad-kicker-row' },
+        el('span', { class: 'ad-kicker' }, el('i'), 'РЕКЛАМА'),
+        host ? el('span', { class: 'ad-brand-host', text: `🔒 ${host}` }) : null),
       el('div', { class: 'ad-brand-title', text: titleText }),
-      el('div', { class: 'ad-brand-host', style: 'margin-top:3px', text: subText })),
+      ad.description && ad.description.trim()
+        ? el('div', { class: 'ad-brand-host', text: ad.description.trim() })
+        : null),
     cta);
 
   showcase.appendChild(visual);

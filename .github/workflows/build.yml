@@ -45,7 +45,7 @@ jobs:
       - name: Verify no ADMIN components in source tree
         shell: pwsh
         run: |
-          $adminPatterns = @('adPublisher', 'publisherSetToken', 'publisherPublish', 'publisher:status', 'publisher:saveConfig', 'publisher:setToken', 'publisher:verify', 'publisher:publish', 'publisher:fetchPublished', 'publisher:pickAsset', 'HABZAP_OWNER_GUIDE', 'HABZAP_WEBSITE_GUIDE')
+          $adminPatterns = @('adPublisher', 'publisherSetToken', 'publisherPublish', 'publisher:status', 'publisher:saveConfig', 'publisher:setToken', 'publisher:verify', 'publisher:publish', 'publisher:fetchPublished', 'publisher:pickAsset', 'HABZAP_OWNER_GUIDE', 'HABZAP_WEBSITE_GUIDE', 'admin_login', 'admin_bootstrap', 'admin_verify', 'service_role', 'admin.html')
           $hits = Get-ChildItem src -Recurse -File -Include *.js, *.json | Where-Object {
             $c = Get-Content $_.FullName -Raw
             $adminPatterns | Where-Object { $c -match [regex]::Escape($_) }
@@ -69,7 +69,7 @@ jobs:
           $check = @'
           const asar = require('@electron/asar');
           const list = asar.listPackage('dist/win-unpacked/resources/app.asar').map(String);
-          const bad = list.filter(p => /pages[\\\/]admanager\.js$/i.test(p) || /adPublisher\.js$/i.test(p) || /OWNER_GUIDE/i.test(p));
+          const bad = list.filter(p => /pages[\\\/]admanager\.js$/i.test(p) || /adPublisher\.js$/i.test(p) || /OWNER_GUIDE/i.test(p) || /admin\.html$/i.test(p) || /server[\\\/]supabase/i.test(p) || /pages[\\\/]ads\.js$/i.test(p));
           if (bad.length) { console.error('ADMIN files found in asar:', bad); process.exit(1); }
           console.log('Built artifact isolation check passed:', list.length, 'files in asar');
           '@
