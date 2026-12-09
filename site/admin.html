@@ -116,6 +116,20 @@ input,select,textarea{font-family:inherit}
 .sp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .sp-tabs button{padding:5px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--txt2);font-size:12px;font-weight:600}
 .sp-tabs button.on{background:var(--lime-dim);color:var(--lime);border-color:rgba(198,244,50,.4)}
+.nav a svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.82}
+.nav a.on svg{opacity:1;color:var(--lime)}
+.stat .sub-kpi{font-size:11.5px;color:var(--txt3);margin-top:4px}
+.drawer-bk{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);z-index:60;display:flex;justify-content:flex-end}
+.drawer{width:480px;max-width:95vw;height:100vh;overflow-y:auto;background:var(--bg2);border-left:1px solid var(--line2);padding:24px;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.ad-strip-sim{position:relative;height:82px;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#0B0F14;display:flex;align-items:center;justify-content:center}
+.ad-strip-sim.light{background:#F3F5F8;border-color:#CDD5DF}
+.ad-strip-sim img,.ad-strip-sim video{max-height:82px;max-width:100%;object-fit:contain;position:relative;z-index:2;border-radius:8px}
+.ad-strip-sim .ad-sim-tag{position:absolute;top:6px;right:8px;z-index:4;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:rgba(11,15,20,.65);color:#eef2f7}
+.drop-zone{border:1px dashed var(--line2);border-radius:10px;padding:16px;text-align:center;color:var(--txt2);font-size:12.5px;cursor:pointer;transition:.15s;background:var(--bg)}
+.drop-zone.over,.drop-zone:hover{border-color:var(--lime);color:var(--lime);background:var(--lime-dim)}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap}
+.chip-btn{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--txt2);font-size:11.5px;font-weight:600}
+.chip-btn.on{border-color:rgba(198,244,50,.45);background:var(--lime-dim);color:var(--lime)}
 @media(max-width:1100px){.grid-4,.grid-3{grid-template-columns:repeat(2,1fr)}.grid-2,.sp-inbox{grid-template-columns:1fr}}
 @media(max-width:900px){
   .burger{display:flex}
@@ -143,16 +157,16 @@ input,select,textarea{font-family:inherit}
     <div class="brand"><img src="/HABZAP/assets/img/icon-512.png" alt="">HAB<b>ZAP</b></div>
     <nav class="nav">
       <div class="nav-sec">Мониторинг</div>
-      <a href="#" class="on" data-page="dashboard">📊 Обзор</a>
-      <a href="#" data-page="users">👥 Пользователи</a>
-      <a href="#" data-page="logs">📜 События и логи</a>
+      <a href="#" class="on" data-page="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Обзор</a>
+      <a href="#" data-page="users"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 15.2c2.6.2 4.6 1.7 5.3 4.3"/></svg> Пользователи</a>
+      <a href="#" data-page="logs"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg> События и логи</a>
       <div class="nav-sec">Управление</div>
-      <a href="#" data-page="campaigns">📢 Реклама</a>
-      <a href="#" data-page="support">🛟 Поддержка <span class="cnt" id="nav-sup-cnt" style="display:none">0</span></a>
-      <a href="#" data-page="releases">🚀 Релизы и версии</a>
+      <a href="#" data-page="campaigns"><svg viewBox="0 0 24 24"><path d="M3 10v4l11 4V6L3 10z"/><path d="M14 8.5c2.5.5 4 1.8 4 3.5s-1.5 3-4 3.5"/><path d="M6 14.5V19a1.5 1.5 0 0 0 3 0v-3.5"/></svg> Реклама</a>
+      <a href="#" data-page="support"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="M5.7 5.7l3.6 3.6M14.7 14.7l3.6 3.6M18.3 5.7l-3.6 3.6M9.3 14.7l-3.6 3.6"/></svg> Поддержка <span class="cnt" id="nav-sup-cnt" style="display:none">0</span></a>
+      <a href="#" data-page="releases"><svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg> Релизы и версии</a>
       <div class="nav-sec">Система</div>
-      <a href="#" data-page="settings">⚙️ Настройки и аудит</a>
-      <a href="#" id="nav-logout" style="color:var(--txt3);margin-top:auto">🚪 Выйти</a>
+      <a href="#" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg> Настройки и аудит</a>
+      <a href="#" id="nav-logout" style="color:var(--txt3);margin-top:auto"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Выйти</a>
     </nav>
   </aside>
 
@@ -162,7 +176,11 @@ input,select,textarea{font-family:inherit}
         <button class="burger" id="nav-burger" aria-label="Меню">☰</button>
         <h1 id="page-title">Обзор</h1>
       </div>
-      <div class="user"><span class="dot"></span> <span id="admin-role-lbl">Owner · HABEICM</span></div>
+      <div class="user">
+        <span id="last-sync" style="color:var(--txt3);font-size:11.5px"></span>
+        <button class="btn sm" id="top-refresh">Обновить</button>
+        <span class="dot"></span> <span id="admin-role-lbl">Owner · HABEICM</span>
+      </div>
     </div>
 
     <div class="alert-bar" id="crit-alert">
@@ -178,14 +196,14 @@ input,select,textarea{font-family:inherit}
       </div>
       <div class="grid-4">
         <div class="stat"><div class="k">Установок всего</div><div class="v lime" id="s-installs">—</div></div>
-        <div class="stat"><div class="k">Активных за 24ч</div><div class="v" id="s-active24">—</div></div>
+        <div class="stat"><div class="k">Активных за 24ч</div><div class="v" id="s-active24">—</div><div class="sub-kpi" id="s-active-rate"></div></div>
         <div class="stat"><div class="k">Активных за 7 дней</div><div class="v" id="s-active7">—</div></div>
         <div class="stat"><div class="k">Ошибок за 24ч</div><div class="v" id="s-errors" style="color:var(--err)">—</div></div>
       </div>
       <div class="grid-4">
         <div class="stat"><div class="k">Запусков приложения</div><div class="v" id="s-launches">—</div></div>
         <div class="stat"><div class="k">Показов рекламы</div><div class="v lime" id="s-impressions">—</div></div>
-        <div class="stat"><div class="k">Кликов по рекламе</div><div class="v" id="s-clicks">—</div></div>
+        <div class="stat"><div class="k">Кликов по рекламе</div><div class="v" id="s-clicks">—</div><div class="sub-kpi" id="s-ctr-all"></div></div>
         <div class="stat"><div class="k">Активных кампаний</div><div class="v" id="s-camps">—</div></div>
       </div>
       <div class="grid-2">
@@ -202,8 +220,9 @@ input,select,textarea{font-family:inherit}
       </div>
       <div class="card">
         <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
-          <input id="usr-q" style="flex:1;min-width:200px;height:36px;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt)" placeholder="Поиск по HAB-ID или версии…">
+          <input id="usr-q" style="flex:1;min-width:200px;height:36px;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt)" placeholder="Поиск по HAB-ID или версии… (клик по строке — детали)">
           <button class="btn sm" id="usr-find">Найти</button>
+          <button class="btn sm" id="usr-csv">Экспорт CSV</button>
         </div>
         <div style="overflow-x:auto"><table class="tbl" id="tbl-users"></table></div>
       </div>
@@ -211,13 +230,21 @@ input,select,textarea{font-family:inherit}
 
     <div id="pg-logs" style="display:none">
       <div class="card">
-        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+        <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
           <input id="log-q" style="flex:1;min-width:180px;height:36px;padding:0 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt)" placeholder="Поиск по сообщению, типу или ID…">
           <select id="log-level" style="height:36px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt);padding:0 10px">
             <option value="">Все уровни</option><option value="info">info</option><option value="warn">warn</option><option value="error">error</option>
           </select>
           <button class="btn sm" id="log-find">Найти</button>
           <button class="btn sm danger" id="log-only-err">Только ошибки</button>
+          <button class="btn sm" id="log-csv">Экспорт CSV</button>
+        </div>
+        <div class="chip-row" id="log-comp-chips" style="margin-bottom:12px">
+          <button class="chip-btn on" data-comp="">Все компоненты</button>
+          <button class="chip-btn" data-comp="zapret">zapret</button>
+          <button class="chip-btn" data-comp="tgws">tgws</button>
+          <button class="chip-btn" data-comp="update">update</button>
+          <button class="chip-btn" data-comp="main">main</button>
         </div>
         <div style="overflow-x:auto;max-height:620px;overflow-y:auto"><table class="tbl" id="tbl-logs"></table></div>
       </div>
@@ -237,8 +264,11 @@ input,select,textarea{font-family:inherit}
             </div>
           </div>
           <div class="card" style="margin:0">
-            <div style="font-size:11.5px;color:var(--txt3);margin-bottom:8px;font-weight:600;text-transform:uppercase">Предпросмотр полосы в HABZAP</div>
-            <div class="ad-preview-bar" id="ad-live-preview"><span style="color:var(--txt3);font-size:12px">Нет активного баннера — показывается стандартный баннер HABZAP</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <div style="font-size:11.5px;color:var(--txt3);font-weight:600;text-transform:uppercase">Предпросмотр Aurora (82 px)</div>
+              <button class="btn sm" id="ad-prev-theme" style="padding:2px 8px;font-size:11px">Светлый фон</button>
+            </div>
+            <div class="ad-strip-sim" id="ad-live-preview"><span style="color:var(--txt3);font-size:12px">Нет активного баннера — показывается стандартный баннер HABZAP</span></div>
           </div>
         </div>
         <div style="overflow-x:auto"><table class="tbl" id="tbl-camps"></table></div>
@@ -251,6 +281,7 @@ input,select,textarea{font-family:inherit}
           <h3 style="margin:0">Центр поддержки · Входящие</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn sm" id="sup-tpl-btn">Шаблоны ответов</button>
+            <button class="btn sm" id="sup-clean-btn">Архивировать решённые</button>
             <button class="btn sm" id="sup-refresh">Обновить</button>
           </div>
         </div>
@@ -362,17 +393,30 @@ input,select,textarea{font-family:inherit}
   $('lg-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('lg-btn').click(); });
   $('nav-logout').addEventListener('click', (e) => { e.preventDefault(); rpc('admin_logout').catch(() => {}); token = ''; clearSession(); showLogin(); });
 
+  let currentPage = 'dashboard';
   function goPage(name) {
+    currentPage = name;
     document.querySelectorAll('.nav a').forEach((x) => x.classList.toggle('on', x.dataset.page === name));
     document.querySelectorAll('[id^="pg-"]').forEach((p) => p.style.display = 'none');
     const el = $('pg-' + name);
     if (el) el.style.display = 'block';
     const link = document.querySelector(`.nav a[data-page="${name}"]`);
-    if (link) $('page-title').textContent = link.textContent.replace(/^\S+\s/, '').replace(/\s+\d+$/, '');
+    if (link) $('page-title').textContent = link.textContent.trim().replace(/\s+\d+$/, '');
     ({ dashboard: loadDashboard, users: () => { loadUsers(); loadProblems(); }, logs: loadLogs, campaigns: loadCampaigns, support: loadSupport, releases: loadReleases, settings: loadSettings })[name]?.();
   }
+  $('top-refresh').addEventListener('click', () => goPage(currentPage));
   document.querySelectorAll('.nav a[data-page]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); goPage(a.dataset.page); }));
   $('crit-alert-btn').addEventListener('click', () => { $('log-level').value = 'error'; goPage('logs'); });
+
+  function exportCsv(filename, headers, rows) {
+    const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const csv = '\uFEFF' + [headers.map(q).join(','), ...rows.map((r) => r.map(q).join(','))].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
 
   async function checkHealth() {
     const strip = $('health-strip');
@@ -392,6 +436,9 @@ input,select,textarea{font-family:inherit}
       $('s-errors').textContent = s.errors24h; $('s-launches').textContent = s.launches;
       $('s-impressions').textContent = s.impressions; $('s-clicks').textContent = s.clicks;
       $('s-camps').textContent = `${s.campaignsActive}/${s.campaignsTotal}`;
+      $('s-active-rate').textContent = s.installs ? `${((s.active24h / s.installs) * 100).toFixed(1)}% от базы` : '';
+      $('s-ctr-all').textContent = s.impressions ? `CTR ${((s.clicks / s.impressions) * 100).toFixed(2)}%` : '';
+      const ls = $('last-sync'); if (ls) ls.textContent = 'Обновлено в ' + new Date().toLocaleTimeString('ru-RU');
       const crit = $('crit-alert');
       if (s.errors24h > 0) {
         crit.classList.add('show');
@@ -429,7 +476,47 @@ input,select,textarea{font-family:inherit}
     box.innerHTML = svg + '</svg>';
   }
 
+  let lastUsers = [];
   $('usr-find').addEventListener('click', loadUsers); $('usr-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadUsers(); });
+  $('usr-csv').addEventListener('click', () => {
+    if (!lastUsers.length) return toast('Нет данных для экспорта', 'err');
+    exportCsv('habzap-users.csv', ['HAB-ID', 'Install ID', 'App', 'Zapret', 'Launches', 'First Seen', 'Last Seen'],
+      lastUsers.map((u) => [u.hab_id || '', u.install_id, u.app_version || '', u.zapret_version || '', u.launches, u.first_seen || '', u.last_seen || '']));
+  });
+  async function openUserDrawer(u) {
+    const bk = document.createElement('div'); bk.className = 'drawer-bk';
+    bk.innerHTML = `<div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div><div style="font-size:18px;font-weight:700;color:var(--lime)">${esc(u.hab_id || '—')}</div><div class="mono" style="font-size:11px;color:var(--txt3)">${esc(u.install_id)}</div></div>
+        <button class="btn sm" id="dr-close">Закрыть</button>
+      </div>
+      <div class="card" style="padding:14px">
+        <div style="font-size:12.5px;line-height:1.9;color:var(--txt2)">
+          Версия HABZAP: <b style="color:var(--txt)">${esc(u.app_version || '?')}</b><br>
+          Zapret: <b style="color:var(--txt)">${esc(u.zapret_version || '—')}</b><br>
+          TG Proxy: <b style="color:var(--txt)">${esc(u.tgws_version || '—')}</b><br>
+          Запусков: <b style="color:var(--txt)">${esc(u.launches)}</b><br>
+          Первый запуск: ${esc((u.first_seen || '').slice(0, 19).replace('T', ' '))}<br>
+          Последняя активность: ${esc((u.last_seen || '').slice(0, 19).replace('T', ' '))}
+        </div>
+      </div>
+      <div class="card" style="padding:14px"><h3>Последние события установки</h3><div id="dr-evs" class="empty">Загрузка…</div></div>
+    </div>`;
+    document.body.appendChild(bk);
+    bk.addEventListener('click', (e) => { if (e.target === bk) bk.remove(); });
+    bk.querySelector('#dr-close').addEventListener('click', () => bk.remove());
+    try {
+      const evs = (await rpc('events_list', { q: u.install_id, level: '', max_rows: 40 })).rows;
+      const box = bk.querySelector('#dr-evs');
+      if (!evs.length) { box.textContent = 'Событий пока нет'; return; }
+      box.className = '';
+      box.innerHTML = evs.map((ev) => `<div style="padding:6px 0;border-bottom:1px solid var(--bg3);font-size:12px">
+        <span class="pill ${ev.level === 'error' ? 'err' : ev.level === 'warn' ? 'warn' : 'ok'}" style="font-size:10px;padding:1px 6px">${esc(ev.type)}</span>
+        <span style="color:var(--txt3);margin-left:6px">${esc((ev.ts || '').slice(0, 16).replace('T', ' '))}</span>
+        <div style="color:var(--txt2);margin-top:3px">${esc(ev.message || '')}</div>
+      </div>`).join('');
+    } catch (e) { bk.querySelector('#dr-evs').textContent = e.message; }
+  }
   async function loadProblems() {
     try {
       const rows = (await rpc('problem_users')).rows;
@@ -446,36 +533,67 @@ input,select,textarea{font-family:inherit}
   async function loadUsers() {
     try {
       const rows = (await rpc('installs_list', { q: $('usr-q').value })).rows;
+      lastUsers = rows;
       const t = $('tbl-users');
       if (!rows.length) { t.innerHTML = '<tr><td colspan="7" class="empty">Пользователи не найдены</td></tr>'; return; }
       t.innerHTML = '<tr><th>Логин</th><th>Install ID</th><th>Версия</th><th>Zapret</th><th>Запусков</th><th>Первый запуск</th><th>Активность</th></tr>';
       rows.forEach((u) => {
-        const tr = document.createElement('tr');
+        const tr = document.createElement('tr'); tr.style.cursor = 'pointer';
         tr.innerHTML = `<td><b style="color:var(--lime)">${esc(u.hab_id || '—')}</b></td><td class="mono" style="color:var(--txt2)">${esc(u.install_id.slice(0, 12))}…</td><td><span class="pill gray">${esc(u.app_version || '?')}</span></td><td>${esc(u.zapret_version || '—')}</td><td>${esc(u.launches)}</td><td>${esc((u.first_seen || '').slice(0, 16))}</td><td>${esc((u.last_seen || '').slice(0, 16))}</td>`;
+        tr.addEventListener('click', () => openUserDrawer(u));
         t.appendChild(tr);
       });
     } catch (e) { toast(e.message, 'err'); }
   }
 
+  let lastLogs = [];
+  let logComp = '';
+  document.querySelectorAll('#log-comp-chips button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#log-comp-chips button').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    logComp = b.dataset.comp || '';
+    paintLogs();
+  }));
   $('log-find').addEventListener('click', loadLogs);
   $('log-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadLogs(); });
   $('log-only-err').addEventListener('click', () => { $('log-level').value = 'error'; loadLogs(); });
+  $('log-csv').addEventListener('click', () => {
+    if (!lastLogs.length) return toast('Нет логов для экспорта', 'err');
+    exportCsv('habzap-events.csv', ['Time', 'Install ID', 'Type', 'Component', 'Level', 'Message'],
+      lastLogs.map((e) => [e.ts || '', e.install_id || '', e.type, e.component || '', e.level || '', e.message || '']));
+  });
+  function paintLogs() {
+    const t = $('tbl-logs');
+    const rows = logComp ? lastLogs.filter((e) => (e.component || '').toLowerCase() === logComp) : lastLogs;
+    if (!rows.length) { t.innerHTML = '<tr><td colspan="5" class="empty">Событий не найдено</td></tr>'; return; }
+    t.innerHTML = '<tr><th>Время</th><th>Установка</th><th>Событие</th><th>Компонент</th><th>Сообщение</th></tr>';
+    rows.forEach((ev) => {
+      const pill = ev.level === 'error' ? 'err' : ev.level === 'warn' ? 'warn' : 'ok';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td style="white-space:nowrap;font-size:12px;color:var(--txt2)">${esc((ev.ts || '').slice(0, 19))}</td><td class="mono" style="color:var(--txt3)">${esc((ev.install_id || '').slice(0, 10))}</td><td><span class="pill ${pill}">${esc(ev.type)}</span></td><td>${esc(ev.component || '—')}</td><td style="max-width:420px;overflow:hidden;text-overflow:ellipsis">${esc(ev.message || '')}</td>`;
+      t.appendChild(tr);
+    });
+  }
   async function loadLogs() {
     try {
-      const rows = (await rpc('events_list', { q: $('log-q').value, level: $('log-level').value, max_rows: 300 })).rows;
-      const t = $('tbl-logs');
-      if (!rows.length) { t.innerHTML = '<tr><td colspan="5" class="empty">Событий не найдено</td></tr>'; return; }
-      t.innerHTML = '<tr><th>Время</th><th>Установка</th><th>Событие</th><th>Компонент</th><th>Сообщение</th></tr>';
-      rows.forEach((ev) => {
-        const pill = ev.level === 'error' ? 'err' : ev.level === 'warn' ? 'warn' : 'ok';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `<td style="white-space:nowrap;font-size:12px;color:var(--txt2)">${esc((ev.ts || '').slice(0, 19))}</td><td class="mono" style="color:var(--txt3)">${esc((ev.install_id || '').slice(0, 10))}</td><td><span class="pill ${pill}">${esc(ev.type)}</span></td><td>${esc(ev.component || '—')}</td><td style="max-width:420px;overflow:hidden;text-overflow:ellipsis">${esc(ev.message || '')}</td>`;
-        t.appendChild(tr);
-      });
+      lastLogs = (await rpc('events_list', { q: $('log-q').value, level: $('log-level').value, max_rows: 300 })).rows;
+      paintLogs();
     } catch (e) { toast(e.message, 'err'); }
   }
 
+  $('ad-prev-theme')?.addEventListener('click', () => {
+    const p = $('ad-live-preview');
+    const light = p.classList.toggle('light');
+    $('ad-prev-theme').textContent = light ? 'Тёмный фон' : 'Светлый фон';
+  });
   $('camp-new').addEventListener('click', () => showCampaignModal(null));
+  function campaignStatePill(c) {
+    if (!c.active) return '<span class="pill gray">пауза</span>';
+    const now = Date.now();
+    if (c.starts_at && Date.parse(c.starts_at) > now) return '<span class="pill warn">запланирована</span>';
+    if (c.ends_at && Date.parse(c.ends_at) < now) return '<span class="pill err">истекла</span>';
+    return '<span class="pill lime">активна</span>';
+  }
   async function loadCampaigns() {
     try {
       const st = await rpc('settings_get', {});
@@ -485,21 +603,22 @@ input,select,textarea{font-family:inherit}
     } catch {}
     try {
       const rows = (await rpc('campaigns_list')).rows;
-      const top = rows.find((c) => c.active && c.banner_path);
+      const now = Date.now();
+      const top = rows.find((c) => c.active && c.banner_path && (!c.starts_at || Date.parse(c.starts_at) <= now) && (!c.ends_at || Date.parse(c.ends_at) >= now));
       const prev = $('ad-live-preview');
       if (top) {
         const src = `${SUPA}/functions/v1/banner${top.banner_path}`;
         const isVid = /\.(mp4|webm)$/i.test(top.banner_path);
-        prev.innerHTML = `${isVid ? `<video src="${esc(src)}" muted autoplay loop></video>` : `<img src="${esc(src)}" alt="">`}<div><div style="font-weight:700;font-size:13px">${esc(top.name)}</div><div style="font-size:11.5px;color:var(--txt3)">${esc(top.advertiser)} · Приоритет ${esc(top.priority)}</div></div>`;
+        prev.innerHTML = `${isVid ? `<video src="${esc(src)}" muted autoplay loop></video>` : `<img src="${esc(src)}" alt="">`}<span class="ad-sim-tag">Реклама</span>`;
       } else {
-        prev.innerHTML = '<span style="color:var(--txt3);font-size:12px">Нет активного баннера — показывается стандартный баннер HABZAP</span>';
+        prev.innerHTML = '<span style="color:var(--txt3);font-size:12px">Нет активного баннера — показывается карточка HABZAP</span><span class="ad-sim-tag">Реклама</span>';
       }
       const t = $('tbl-camps');
       if (!rows.length) { t.innerHTML = '<tr><td colspan="7" class="empty">Кампаний нет. Создайте первую!</td></tr>'; return; }
       t.innerHTML = '<tr><th>Название</th><th>Рекламодатель</th><th>Статус</th><th>Показы</th><th>Клики</th><th>CTR</th><th></th></tr>';
       rows.forEach((c) => {
         const ctr = c.impressions ? ((c.clicks / c.impressions) * 100).toFixed(1) + '%' : '—';
-        const st = c.active ? '<span class="pill lime">активна</span>' : '<span class="pill gray">пауза</span>';
+        const st = campaignStatePill(c);
         const tr = document.createElement('tr');
         tr.innerHTML = `<td><b>${esc(c.name)}</b></td><td>${esc(c.advertiser)}</td><td>${st}</td><td>${esc(c.impressions)}</td><td>${esc(c.clicks)}</td><td>${esc(ctr)}</td><td style="white-space:nowrap"><button class="btn sm" data-toggle="${c.id}">${c.active ? 'Пауза' : 'Вкл'}</button> <button class="btn sm" data-edit="${c.id}">✎</button> <button class="btn sm danger" data-del="${c.id}">✕</button></td>`;
         tr.querySelector('[data-toggle]').addEventListener('click', async () => {
@@ -530,15 +649,44 @@ input,select,textarea{font-family:inherit}
       <div class="fld"><label>Описание</label><textarea id="mc-desc">${esc(camp?.description || '')}</textarea></div>
       <div class="fld"><label>Ссылка перехода (HTTPS)</label><input id="mc-url" value="${esc(camp?.click_url || '')}" placeholder="https://…"></div>
       <div class="form-row"><div class="fld"><label>Начало</label><input id="mc-start" type="date" value="${esc(camp?.starts_at ? camp.starts_at.slice(0, 10) : '')}"></div><div class="fld"><label>Окончание</label><input id="mc-end" type="date" value="${esc(camp?.ends_at ? camp.ends_at.slice(0, 10) : '')}"></div></div>
-      <div class="fld"><label>Баннер (PNG/JPG/WebP/SVG до 5 МБ, MP4/WebM до 25 МБ) ${camp?.banner_path ? '(заменить)' : ''}</label><input type="file" id="mc-file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.mp4,.webm" style="height:auto;padding:8px">${camp?.banner_path ? `<img src="${SUPA}/functions/v1/banner${esc(camp.banner_path)}" style="max-height:80px;margin-top:8px;border-radius:8px">` : ''}</div>
+      <div class="fld"><label>Баннер (PNG/JPG/WebP/SVG до 5 МБ, MP4/WebM до 25 МБ) ${camp?.banner_path ? '(заменить)' : ''}</label>
+        <div class="drop-zone" id="mc-drop">Перетащите файл сюда или нажмите для выбора</div>
+        <input type="file" id="mc-file" accept=".png,.jpg,.jpeg,.gif,.webp,.svg,.mp4,.webm" style="display:none">
+        <div id="mc-meta" style="font-size:11.5px;color:var(--txt3);margin-top:6px"></div>
+        <div id="mc-prev">${camp?.banner_path ? `<img src="${SUPA}/functions/v1/banner${esc(camp.banner_path)}" style="max-height:82px;margin-top:8px;border-radius:8px">` : ''}</div>
+      </div>
       <div style="display:flex;gap:10px;margin-top:16px"><button class="btn primary" id="mc-save">${camp ? 'Сохранить' : 'Создать'}</button><button class="btn" id="mc-cancel" style="margin-left:auto">Отмена</button></div></div>`;
     document.body.appendChild(bk);
+    let chosenFile = null;
+    const drop = bk.querySelector('#mc-drop');
+    const fileInput = bk.querySelector('#mc-file');
+    const handleFile = (f) => {
+      if (!f) return;
+      chosenFile = f;
+      const mb = (f.size / 1048576).toFixed(2);
+      const url = URL.createObjectURL(f);
+      const isVid = /\.(mp4|webm)$/i.test(f.name);
+      bk.querySelector('#mc-meta').textContent = `${f.name} · ${mb} МБ`;
+      if (isVid) {
+        bk.querySelector('#mc-prev').innerHTML = `<video src="${url}" muted autoplay loop style="max-height:82px;margin-top:8px;border-radius:8px"></video>`;
+      } else {
+        const im = new Image();
+        im.onload = () => { bk.querySelector('#mc-meta').textContent = `${f.name} · ${im.naturalWidth}×${im.naturalHeight} px · ${mb} МБ`; };
+        im.src = url;
+        bk.querySelector('#mc-prev').innerHTML = `<img src="${url}" style="max-height:82px;margin-top:8px;border-radius:8px">`;
+      }
+    };
+    drop.addEventListener('click', () => fileInput.click());
+    drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); handleFile(e.dataTransfer.files[0]); });
+    fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
     bk.querySelector('#mc-cancel').addEventListener('click', () => bk.remove());
     bk.querySelector('#mc-save').addEventListener('click', async () => {
       try {
         const body = { name: bk.querySelector('#mc-name').value.trim(), advertiser: bk.querySelector('#mc-adv').value.trim(), headline: bk.querySelector('#mc-head').value.trim(), description: bk.querySelector('#mc-desc').value.trim(), click_url: bk.querySelector('#mc-url').value.trim(), priority: Number(bk.querySelector('#mc-pri').value) || 10, starts_at: bk.querySelector('#mc-start').value || null, ends_at: bk.querySelector('#mc-end').value ? bk.querySelector('#mc-end').value + 'T23:59:59Z' : null, active: camp ? camp.active : true };
         if (!body.name || !body.advertiser) { toast('Заполните название и рекламодателя', 'err'); return; }
-        const f = bk.querySelector('#mc-file').files[0];
+        const f = chosenFile || fileInput.files[0];
         if (f) {
           const isVid = /\.(mp4|webm)$/i.test(f.name);
           const max = isVid ? 25 * 1024 * 1024 : 5 * 1024 * 1024;
@@ -631,6 +779,7 @@ input,select,textarea{font-family:inherit}
       const notesHtml = (d.notes || []).map((nn) => `<div style="background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.25);border-radius:8px;padding:8px 12px;margin-top:8px;font-size:12px">📝 ${esc(nn.body || '')}</div>`).join('');
       const tplOpts = (tpls.rows || []).map((t) => `<option value="${esc(t.body)}">${esc(t.title)}</option>`).join('');
       const evs = (d.recent_events || []).slice(0, 5).map((e) => `<span class="pill gray" style="font-size:10.5px">${esc(e.type)}</span>`).join(' ');
+      const attsHtml = (d.attachments || []).map((a) => `<button class="btn sm" data-att="${a.id}" data-att-name="${esc(a.name)}">📎 ${esc(a.name)} (${Math.max(1, Math.round((a.bytes || 0) / 1024))} КБ)</button>`).join(' ');
 
       pane.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
@@ -640,6 +789,7 @@ input,select,textarea{font-family:inherit}
               <b style="color:var(--lime)">${esc(tk.hab_id || '—')}</b> · v${esc(inst.app_version || '?')} · Zapret ${esc(inst.zapret_version || '?')} · TG Proxy ${esc(inst.tgws_version || '?')} · Запусков: ${esc(inst.launches || 0)}
             </div>
             ${evs ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">${evs}</div>` : ''}
+            ${attsHtml ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="sp-atts">${attsHtml}</div>` : ''}
           </div>
           <button class="btn danger sm" id="sp-del">Удалить</button>
         </div>
@@ -648,15 +798,40 @@ input,select,textarea{font-family:inherit}
         <textarea id="sp-reply" style="width:100%;height:78px;padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt);font-family:inherit;font-size:13px;resize:vertical" placeholder="Ответ пользователю (Ctrl+Enter для отправки)…"></textarea>
         <div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap">
           <select id="sp-status" style="height:34px;border-radius:8px;background:var(--bg);border:1px solid var(--line2);color:var(--txt);padding:0 10px">${stOptions}</select>
+          <button class="btn sm" id="sp-set-status">Применить статус</button>
           <button class="btn primary sm" id="sp-send">Ответить</button>
           <button class="btn sm" id="sp-note">В заметки</button>
         </div>
         <div id="sp-notes">${notesHtml}</div>`;
 
+      pane.querySelectorAll('[data-att]').forEach((ab) => ab.addEventListener('click', async () => {
+        try {
+          const att = await rpc('sp_support_attachment', { p_attachment_id: Number(ab.dataset.att) });
+          const bk = document.createElement('div'); bk.className = 'modal-bk';
+          const src = `data:${att.mime || 'image/png'};base64,${att.b64 || ''}`;
+          bk.innerHTML = `<div class="modal" style="width:820px;max-width:95vw"><h2>${esc(att.name || 'Вложение')}</h2><img src="${src}" style="max-width:100%;max-height:70vh;border-radius:10px;display:block;margin:0 auto 14px"><button class="btn" id="att-x">Закрыть</button></div>`;
+          document.body.appendChild(bk);
+          bk.addEventListener('click', (e) => { if (e.target === bk) bk.remove(); });
+          bk.querySelector('#att-x').addEventListener('click', () => bk.remove());
+        } catch (e) { toast('Не удалось открыть вложение: ' + e.message, 'err'); }
+      }));
+
       const chatBox = $('sp-chat-box');
       if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
       const tplSel = $('sp-tpl-pick');
       if (tplSel) tplSel.addEventListener('change', () => { if (tplSel.value) $('sp-reply').value = tplSel.value; });
+      $('sp-set-status').addEventListener('click', async () => {
+        const nextSt = $('sp-status').value;
+        let reason = '';
+        if (nextSt === 'rejected') reason = prompt('Укажите причину отклонения (увидит пользователь):', '') || '';
+        try {
+          await rpc('sp_support_status', { p_ticket_id: id, p_status: nextSt, p_reason: reason });
+          logAudit('Смена статуса тикета', `${tk.number} -> ${nextSt}`);
+          toast('Статус обновлён', 'ok');
+          openSupportTicket(id);
+          loadSupport();
+        } catch (e) { toast(e.message, 'err'); }
+      });
       const doSend = async () => {
         try {
           await rpc('sp_support_reply', { p_ticket_id: id, p_body: $('sp-reply').value, p_new_status: $('sp-status').value });
@@ -683,6 +858,15 @@ input,select,textarea{font-family:inherit}
     } catch (e) { pane.innerHTML = `<div class="empty" style="color:var(--err)">Ошибка: ${esc(e.message)}</div>`; }
   }
 
+  $('sup-clean-btn').addEventListener('click', async () => {
+    if (!confirm('Перенести все решённые обращения в архив?')) return;
+    try {
+      const r = await rpc('sp_support_cleanup', { p_scope: 'resolved' });
+      logAudit('Архивация решённых тикетов', String(r.affected || 0));
+      toast(`Архивировано обращений: ${r.affected || 0}`, 'ok');
+      loadSupport();
+    } catch (e) { toast(e.message, 'err'); }
+  });
   $('sup-tpl-btn').addEventListener('click', async () => {
     const tpls = await rpc('sp_templates_list').catch(() => ({ rows: [] }));
     const bk = document.createElement('div'); bk.className = 'modal-bk';

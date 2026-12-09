@@ -145,6 +145,8 @@ const app = {
     document.getElementById('btn-close').addEventListener('click', () => habzap.winClose());
     const cmdBtn = document.getElementById('btn-cmdk');
     if (cmdBtn) cmdBtn.addEventListener('click', () => this.openCmdK());
+    const tbs = document.getElementById('tb-status');
+    if (tbs) tbs.addEventListener('click', () => this.navigate('home'));
     const lg = document.getElementById('link-github');
     if (lg) lg.addEventListener('click', (e) => { e.preventDefault(); habzap.shellOpen('https://github.com/HABEICM/HABZAP'); });
 
@@ -238,6 +240,15 @@ const app = {
       else if (st.zapret.external) txt.innerHTML = 'Zapret запущен <b>вне HABZAP</b>';
       else txt.textContent = 'Компоненты остановлены';
     }
+    const tbs = document.getElementById('tb-status');
+    if (tbs) {
+      const dot = tbs.querySelector('.dot-live'); const txt = tbs.querySelector('.txt');
+      dot.className = 'dot-live';
+      if (st.allRunning) { dot.classList.add('on'); txt.textContent = 'Защита активна'; }
+      else if (st.zapret.running || st.tgproxy.listening) { dot.classList.add('part'); txt.textContent = 'Частично'; }
+      else if (st.zapret.external) { dot.classList.add('part'); txt.textContent = 'Внешний Zapret'; }
+      else txt.textContent = 'Остановлено';
+    }
     const cur = window.Pages[this.page];
     if (cur && cur.update) cur.update(this, st);
   },
@@ -263,10 +274,15 @@ const app = {
         const sl = document.querySelector('.snow-layer');
         if (sl) sl.remove();
       }
+    } else {
+      document.documentElement.removeAttribute('data-season');
+      const sl = document.querySelector('.snow-layer');
+      if (sl) sl.remove();
     }
   },
 
   seasonFor(setting) {
+    if (setting === 'default') return null;
     if (setting === 'auto' || !setting) {
       const m = new Date().getMonth() + 1;
       if (m === 12 || m <= 2) return 'winter';
@@ -283,7 +299,7 @@ const app = {
     if (!slot) return;
     if (ad) this.ad = ad;
     const cur = ad || this.ad;
-    const empty = !cur || !cur.local;
+    const empty = !cur || (!cur.local && !cur.fallback);
     slot.hidden = empty;
     const canvas = document.getElementById('ad-canvas');
     if (slot.hidden) { if (canvas) { canvas.innerHTML = ''; canvas.classList.add('empty'); } return; }

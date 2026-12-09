@@ -60,7 +60,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('tester:past', () => []);
   ipcMain.handle('updates:check', () => ({ habzap: { source: 'habzap', current: '2.0.0', latest: '2.0.0', hasUpdate: false, assets: [] }, zapret: { source: 'zapret', current: '1.10.4', latest: '1.10.4', hasUpdate: false, assets: [] }, tgws: { source: 'tgws', current: '1.12.0', latest: '1.12.0', hasUpdate: false, assets: [] } }));
   ipcMain.handle('logs:tail', () => 'QA main log');
-  ipcMain.handle('ads:current', () => null);
+  ipcMain.handle('ads:current', () => ({ id: 'fallback', fallback: true, format: 'svg' }));
   ipcMain.handle('ads:status', () => ({ manifestVersion: 1, banners: [], rotation: false, manifestUrl: 'https://example.com', contacts: { telegram: '@hasimzq' } }));
   ipcMain.handle('support:rpc', () => ({ rows: [] }));
   for (const ch of ['startAll', 'stopAll', 'zapret:start', 'zapret:stop', 'zapret:restart', 'zapret:diagnose', 'zapret:networkCheck', 'zapret:gameFilter:get', 'zapret:gameFilter:set', 'zapret:ipset:get', 'zapret:ipset:set', 'zapret:restore', 'tgws:start', 'tgws:stop', 'tgws:restart', 'tgws:setPort', 'tgws:findFreePort', 'tgws:openInTelegram', 'tgws:copyLink', 'profiles:upsert', 'profiles:activate', 'profiles:remove', 'profiles:detect', 'profiles:export', 'profiles:import', 'profiles:pickExe', 'tester:run', 'tester:read', 'updates:apply', 'settings:reset', 'settings:autostart:set', 'settings:clearCache', 'logs:open', 'logs:tgws', 'ads:setEnabled', 'ads:refresh', 'ads:next', 'ad:ping', 'window:minimize', 'window:maximize', 'window:close', 'shell:open', 'app:uninstall']) {
@@ -83,8 +83,14 @@ app.whenReady().then(async () => {
       if (!okPage) errors.push(`Page '${p}' failed to render`);
       await new Promise((r) => setTimeout(r, 150));
     }
-    const adsRemoved = await win.webContents.executeJavaScript(`!document.querySelector('[data-page="ads"]') && !!document.getElementById('btn-cmdk')`);
-    if (!adsRemoved) errors.push('Ads tab must be removed and btn-cmdk present');
+    const adsRemoved = await win.webContents.executeJavaScript(`
+      !document.querySelector('[data-page="ads"]') &&
+      !!document.getElementById('btn-cmdk') &&
+      !!document.getElementById('tb-status') &&
+      !!document.querySelector('.ad-fallback-card') &&
+      !!document.getElementById('hab-id-row')
+    `);
+    if (!adsRemoved) errors.push('Missing Aurora checks: no ads tab, btn-cmdk, tb-status, ad-fallback-card, or hab-id-row');
 
     const zapretChecks = await win.webContents.executeJavaScript(`
       (async function() {

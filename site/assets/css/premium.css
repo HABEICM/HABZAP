@@ -14,12 +14,58 @@
 /* ---------- header scroll polish ---------- */
 .site-head.scrolled { box-shadow: 0 14px 34px rgba(2, 6, 12, .28); }
 
-/* ---------- hero typography ---------- */
+/* ---------- hero typography & spotlight ---------- */
+.mhero { position: relative; }
+.mhero::before {
+  content: ""; position: absolute; left: 50%; top: 10%; width: 680px; height: 340px; transform: translateX(-50%);
+  background: radial-gradient(closest-side, var(--lime-glow), transparent 72%); filter: blur(42px); pointer-events: none; z-index: -1; opacity: .85;
+}
 .mhero .sub b { color: var(--txt); font-weight: 650; }
 .mhero .hero-cta { margin-bottom: 18px; }
 @media (min-width: 1600px) {
   .mhero h1 { font-size: clamp(58px, 9.5vw, 138px); }
 }
+
+/* ---------- bento surface refinement ---------- */
+.card, .adv-item, .feat, .step, .dl-panel {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 18px 46px -22px rgba(0, 0, 0, .55);
+}
+.feat:hover, .adv-item:hover {
+  border-color: var(--lime-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 18px 46px -20px var(--lime-glow);
+}
+
+/* ---------- comparison matrix ---------- */
+.cmp-wrap {
+  border: 1px solid var(--line2); border-radius: var(--r-lg); overflow: hidden;
+  background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+}
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cmp-table th, .cmp-table td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--line); }
+.cmp-table thead th { font-size: 12px; letter-spacing: .8px; text-transform: uppercase; color: var(--txt3); background: rgba(255, 255, 255, .02); }
+.cmp-table thead th.hz { color: var(--lime); background: var(--lime-dim); }
+.cmp-table tbody tr:last-child td { border-bottom: none; }
+.cmp-table tbody tr:hover td { background: rgba(255, 255, 255, .02); }
+.cmp-table td.hz { background: rgba(198, 244, 50, .035); font-weight: 600; color: var(--txt); }
+.cmp-yes, .cmp-no { display: inline-flex; align-items: center; gap: 8px; }
+.cmp-yes svg { width: 16px; height: 16px; stroke: var(--lime); fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.cmp-no { color: var(--txt3); }
+.cmp-no svg { width: 16px; height: 16px; stroke: var(--txt3); fill: none; stroke-width: 2; stroke-linecap: round; flex: none; opacity: .7; }
+@media (max-width: 680px) {
+  .cmp-table th, .cmp-table td { padding: 11px 12px; font-size: 13px; }
+}
+
+/* ---------- 1-click code copy ---------- */
+.code-copy-wrap { position: relative; display: flex; align-items: center; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+.code-copy-wrap code { flex: 1; min-width: 220px; padding: 10px 14px; display: block; }
+.code-copy-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--r-sm);
+  border: 1px solid var(--line2); background: var(--glass2); color: var(--txt); font: inherit;
+  font-size: 12.5px; font-weight: 700; cursor: pointer; transition: border-color var(--t), color var(--t), background var(--t);
+}
+.code-copy-btn:hover { border-color: var(--lime-line); color: var(--lime); }
+.code-copy-btn.copied { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); }
 
 /* ================= HERO VISUAL (window + floating chips) ================= */
 .hero-visual { --px: 0; --py: 0; }

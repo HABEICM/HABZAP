@@ -61,7 +61,7 @@ Pages.tgproxy = {
 
     page.appendChild(el('div', { id: 'tg-conflict-box', style: 'display:none;margin-bottom:12px' }));
 
-    page.appendChild(el('div', { class: 'grid-2' },
+    page.appendChild(el('div', { class: 'grid-2 stretch' },
       el('section', { class: 'panel card' },
         el('div', { class: 'row wrap', style: 'gap:8px' }, start, restart, stop),
         el('div', { class: 'hr' }),
@@ -73,12 +73,12 @@ Pages.tgproxy = {
         el('div', { class: 'row wrap', style: 'gap:8px' }, portInput, savePortBtn, freeBtn),
         el('div', { class: 'hr' }),
         el('div', { class: 't-sm muted-2', html: 'Конфигурация хранится в <code class="k">%APPDATA%\\TgWsProxy\\config.json</code>.' }),
-        el('div', { class: 'row', style: 'margin-top:8px;gap:6px' },
-          el('span', { class: 'tag lime', id: 'tg-mode', text: 'фоновый режим — без значка в трее' }),
-          el('span', { class: 't-xs muted-2', text: 'HABZAP запускает движок прокси без его собственного окна и трея' }))),
+        el('div', { class: 'row wrap', style: 'margin-top:8px;gap:8px' },
+          el('span', { class: 'tag lime', id: 'tg-mode', text: 'фоновый режим' }),
+          el('span', { class: 't-xs muted-2', text: 'Запускается без лишнего окна и второго значка в трее' }))),
       el('section', { class: 'panel card', style: 'display:flex;flex-direction:column;min-height:0' },
         el('div', { class: 'card-head' }, el('div', {}, el('div', { class: 't-h3', text: 'Журнал прокси' }), el('div', { class: 'sub', text: 'Последние строки proxy.log' })), reload),
-        el('div', { class: 'logbox', id: 'tg-log', style: 'max-height:390px;flex:1', text: 'Загрузка…' }))));
+        el('div', { class: 'logbox', id: 'tg-log', style: 'max-height:420px;flex:1', text: 'Загрузка…' }))));
     this.refresh(app);
   },
 

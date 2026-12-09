@@ -28,10 +28,10 @@ Pages.profiles = {
     const add = el('button', { class: 'btn btn-primary' }, icon('plus'), 'Добавить игру'); add.addEventListener('click', () => this.edit(app, null));
     page.appendChild(el('div', { class: 'head' },
       el('div', {}, el('div', { class: 't-display', text: 'Игровые профили' }), el('div', { class: 'sub', text: 'Профиль связывает игру со стратегией zapret. При обнаружении запущенной игры HABZAP может автоматически применить нужную стратегию.' })),
-      el('div', { class: 'row wrap', style: 'gap:8px' }, el('span', { class: 't-sm muted', id: 'detect-result', text: 'Автоопределение — по нажатию' }), detect, exp, imp, add)));
+      el('div', { class: 'row wrap', style: 'gap:8px' }, detect, exp, imp, add)));
 
-    // toolbar: search + categories + auto-switch toggle
-    const search = el('input', { class: 'input', id: 'pr-search', placeholder: 'Поиск по названию…', style: 'flex:1;max-width:300px;height:38px', oninput: () => this.refresh(app) });
+    // toolbar: search + categories + auto-switch toggle + detect status
+    const search = el('input', { class: 'input', id: 'pr-search', placeholder: 'Поиск по названию…', style: 'flex:1;max-width:260px;height:36px', oninput: () => this.refresh(app) });
     const chips = el('div', { class: 'seg' });
     for (const [v, l] of [['all', 'Все'], ['builtin', 'Встроенные'], ['user', 'Мои']]) {
       const b = el('button', { class: this._cat === v ? 'active' : '', text: l });
@@ -48,7 +48,9 @@ Pages.profiles = {
     const autoWrap = el('label', { class: 'row', style: 'gap:8px;margin-left:auto;cursor:pointer' },
       el('span', { class: 't-sm muted', text: 'Автопереключение при запуске игры' }),
       el('label', { class: 'switch' }, autoCb, el('span', { class: 'track' })));
-    page.appendChild(el('div', { class: 'row', style: 'gap:12px;margin-bottom:16px;flex-wrap:wrap' }, search, chips, autoWrap));
+    page.appendChild(el('div', { class: 'row', style: 'gap:12px;margin-bottom:10px;flex-wrap:wrap' }, search, chips, autoWrap));
+    page.appendChild(el('div', { class: 'detect-pill', style: 'margin-bottom:14px' },
+      el('span', { id: 'detect-result', text: 'Автоопределение запущенной игры — по кнопке «Определить игру»' })));
 
     page.appendChild(el('div', { class: 'grid-auto', id: 'pr-grid' }));
     this.refresh(app);
@@ -89,7 +91,12 @@ Pages.profiles = {
         else await habzap.profileUpsert({ ...p, enabled: false });
         this.refresh(app);
       });
-      const dup = el('button', { class: 'icon-btn', title: 'Дублировать', onclick: async () => { const cp = { ...p, name: p.name + ' (копия)', enabled: false }; await habzap.profileUpsert(cp); toast('Создана копия', 'ok'); this.refresh(app); } }, icon('edit'));
+      const runBtn = el('button', { class: 'btn btn-sm btn-primary', title: 'Запустить Zapret с этой стратегией', onclick: (e) => busy(e.currentTarget, async () => {
+        const strat = p.strategy || (app.settings && app.settings.lastStrategy) || 'general.bat';
+        const r = await habzap.zapretStart(strat);
+        toast(r.ok ? `${p.name}: запущено (${strat.replace(/\.bat$/i, '')})` : r.error, r.ok ? 'ok' : 'err', 7000);
+      }) }, icon('play'), 'Запуск');
+      const dup = el('button', { class: 'icon-btn', title: 'Дублировать', onclick: async () => { const cp = { ...p, id: p.id + '-copy-' + Date.now().toString(36).slice(-4), name: p.name + ' (копия)', builtin: false, enabled: false }; await habzap.profileUpsert(cp); toast('Создана копия', 'ok'); this.refresh(app); } }, icon('copy'));
       const edit = el('button', { class: 'btn btn-sm', onclick: () => this.edit(app, p) }, icon('edit'), 'Настроить');
       const del = p.builtin ? el('span', { class: 'tag', text: 'встроенный' })
         : el('button', { class: 'icon-btn', title: 'Удалить', onclick: async () => { await habzap.profileRemove(p.id); toast('Профиль удалён', 'ok'); this.refresh(app); } }, icon('trash'));
@@ -101,7 +108,7 @@ Pages.profiles = {
           el('span', { class: 'k', text: 'Стратегия' }), el('span', { text: p.strategy || 'основная' }),
           el('span', { class: 'k', text: 'EXE' }), el('span', { class: 'mono', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: p.exePath ? p.exePath.split('\\').pop() : '—' })),
         conflictIds.has(p.id) ? el('span', { class: 'tag', style: 'color:var(--warn);border-color:rgba(245,185,66,.4)', text: 'Конфликт стратегий' }) : null,
-        el('div', { class: 'acts' }, edit, dup, del)));
+        el('div', { class: 'acts' }, runBtn, edit, dup, del)));
     });
   },
 

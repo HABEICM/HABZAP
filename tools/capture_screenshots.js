@@ -35,7 +35,7 @@ app.whenReady().then(async () => {
   const gameProfiles = require('../src/main/managers/gameProfiles');
   paths.setUserDataForTests(qaDir);
   settings.init(path.join(qaDir, 'settings.json'));
-  settings.set({ theme: 'dark', season: 'winter', disableAnimations: true, habId: 'HAB-7F2A', installId: 'demo-install-id' });
+  settings.set({ theme: 'dark', season: 'default', disableAnimations: true, habId: 'HAB-7F2A', installId: 'demo-install-id' });
   gameProfiles.init(qaDir);
 
   const mockStatus = {
@@ -45,7 +45,7 @@ app.whenReady().then(async () => {
     activeProfile: { id: 'cs2', name: 'Counter-Strike 2', strategy: 'general (ALT7).bat' },
   };
 
-  ipcMain.handle('app:info', () => ({ version: '2.0.0-beta.35', packaged: true, electron: process.versions.electron, platform: 'win32', userData: qaDir, resources: paths.resourcesDir() }));
+  ipcMain.handle('app:info', () => ({ version: '2.0.0-beta.36', packaged: true, electron: process.versions.electron, platform: 'win32', userData: qaDir, resources: paths.resourcesDir() }));
   ipcMain.handle('status:full', () => mockStatus);
   ipcMain.handle('settings:get', () => settings.all());
   ipcMain.handle('settings:set', (e, p) => settings.set(p));
@@ -71,12 +71,12 @@ app.whenReady().then(async () => {
     },
   }]);
   ipcMain.handle('updates:check', () => ({
-    habzap: { source: 'habzap', current: '2.0.0-beta.35', latest: '2.0.0-beta.35', hasUpdate: false, publishedAt: '2026-12-09T18:00:00Z', assets: [{ size: 119964791 }] },
+    habzap: { source: 'habzap', current: '2.0.0-beta.36', latest: '2.0.0-beta.36', hasUpdate: false, publishedAt: '2026-12-09T20:00:00Z', assets: [{ size: 119964791 }] },
     zapret: { source: 'zapret', current: '1.10.4', latest: '1.10.4', hasUpdate: false, publishedAt: '2026-12-01T12:00:00Z', assets: [{ size: 15200000 }] },
     tgws: { source: 'tgws', current: '1.12.0', latest: '1.12.0', hasUpdate: false, publishedAt: '2026-11-28T12:00:00Z', assets: [{ size: 8400000 }] },
   }));
-  ipcMain.handle('logs:tail', () => '[2026-12-09 20:42:08] [INFO] HABZAP 2.0.0-beta.35 started\n[2026-12-09 20:42:10] [INFO] TG WS Proxy: listening on 127.0.0.1:1443\n[2026-12-09 20:42:12] [INFO] Zapret: running (general (ALT11).bat)');
-  ipcMain.handle('ads:current', () => null);
+  ipcMain.handle('logs:tail', () => '[2026-12-09 21:42:08] [INFO] HABZAP 2.0.0-beta.36 started\n[2026-12-09 21:42:10] [INFO] TG WS Proxy: listening on 127.0.0.1:1443\n[2026-12-09 21:42:12] [INFO] Zapret: running (general (ALT11).bat)');
+  ipcMain.handle('ads:current', () => ({ id: 'fallback', fallback: true, format: 'svg', advertiser: 'HABZAP', clickUrl: 'https://habeicm.github.io/HABZAP/advertisers.html' }));
   ipcMain.handle('ads:status', () => ({ manifestVersion: 1, banners: [], rotation: false }));
   ipcMain.handle('support:rpc', () => ({ rows: [{ id: 1, number: '#HZ-104', subject: 'Вопрос по выбору стратегии для Discord', status: 'waiting_user', last_sender: 'admin', unread_user: 1, created_at: '2026-12-09T17:15:00Z', last_message_at: '2026-12-09T18:05:00Z' }] }));
 

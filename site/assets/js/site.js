@@ -331,5 +331,24 @@
     });
   }
 })();
-// reading progress bar
-(function () { const bar = document.createElement('div'); bar.id = 'readbar'; document.body.appendChild(bar); const up = () => { const h = document.documentElement; const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight); bar.style.width = (p * 100).toFixed(2) + '%'; }; addEventListener('scroll', up, { passive: true }); up(); })();
+// reading progress bar & 1-click code copy
+(function () {
+  var bar = document.createElement('div'); bar.id = 'readbar'; document.body.appendChild(bar);
+  var up = function () { var h = document.documentElement; var p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight); bar.style.width = (p * 100).toFixed(2) + '%'; };
+  addEventListener('scroll', up, { passive: true }); up();
+
+  document.querySelectorAll('[data-copy-code]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var sel = btn.getAttribute('data-copy-code');
+      var target = sel ? document.querySelector(sel) : null;
+      var text = target ? target.textContent.trim() : '';
+      if (!text || !navigator.clipboard) return;
+      navigator.clipboard.writeText(text).then(function () {
+        var orig = btn.textContent;
+        btn.classList.add('copied');
+        btn.textContent = 'Скопировано ✓';
+        setTimeout(function () { btn.classList.remove('copied'); btn.textContent = orig; }, 2000);
+      }).catch(function () {});
+    });
+  });
+})();

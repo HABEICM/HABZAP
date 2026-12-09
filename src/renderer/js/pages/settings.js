@@ -13,14 +13,14 @@ Pages.settings = {
 
     const habCard = el('section', { class: 'panel card', id: 'hab-id-row' },
       el('div', { class: 't-h3', text: 'Профиль' }), el('div', { class: 'hr' }),
-      el('div', { class: 'row-between' },
+      el('div', { class: 'row-t' },
         el('div', {}, el('div', { class: 't', text: 'Мой ID' }), el('div', { class: 'd', text: 'Анонимный логин установки — называйте его при обращении в поддержку' })),
         el('div', { class: 'row' }, el('span', { class: 'ver', text: s.habId || 'HAB-????' }),
-          (() => { const b = el('button', { class: 'btn btn-sm', onclick: async () => { try { await navigator.clipboard.writeText(s.habId || ''); toast('ID скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'err'); } } }, 'Копировать'); return b; })()),
-      el('div', { class: 'row-between' },
+          (() => { const b = el('button', { class: 'btn btn-sm', onclick: async () => { try { await navigator.clipboard.writeText(s.habId || ''); toast('ID скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'err'); } } }, 'Копировать'); return b; })())),
+      el('div', { class: 'row-t' },
         el('div', {}, el('div', { class: 't', text: 'ID установки' }), el('div', { class: 'd', text: 'Вставьте его на странице поддержки сайта, чтобы найти ваши обращения' })),
-        el('div', { class: 'row' }, el('span', { class: 'ver', text: s.installId || '—' }),
-          (() => { const b = el('button', { class: 'btn btn-sm', onclick: async () => { try { await navigator.clipboard.writeText(s.installId || ''); toast('ID установки скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'err'); } } }, 'Копировать'); return b; })()))));
+        el('div', { class: 'row' }, el('span', { class: 'ver mono', text: s.installId || '—' }),
+          (() => { const b = el('button', { class: 'btn btn-sm', onclick: async () => { try { await navigator.clipboard.writeText(s.installId || ''); toast('ID установки скопирован', 'ok'); } catch { toast('Не удалось скопировать', 'err'); } } }, 'Копировать'); return b; })())));
     const secTheme = el('section', { class: 'panel card' },
       el('div', { class: 't-h3', text: 'Оформление' }), el('div', { class: 'hr' }), this.themeRow(app, s), this.seasonRow(app, s));
     const secBehavior = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Поведение' }), el('div', { class: 'hr' }),
@@ -38,8 +38,12 @@ Pages.settings = {
     const secFx = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Эффекты' }), el('div', { class: 'hr' }),
       sw('Отключить анимации', 'Для слабых ПК и экономии батареи', 'disableAnimations'));
 
+    page.appendChild(habCard);
+    page.appendChild(el('div', { class: 'gap' }));
+    page.appendChild(secTheme);
+    page.appendChild(el('div', { class: 'gap' }));
     page.appendChild(el('div', { class: 'grid-2' },
-      el('div', { class: 'col', style: 'gap:12px' }, secTheme, secBehavior, secFx),
+      el('div', { class: 'col', style: 'gap:12px' }, secBehavior, secFx),
       el('div', { class: 'col', style: 'gap:12px' }, secUpdates)));
     page.appendChild(el('div', { class: 'gap' }));
 
@@ -48,6 +52,15 @@ Pages.settings = {
     const secLog = el('section', { class: 'panel card' },
       el('div', { class: 'card-head' }, el('div', {}, el('div', { class: 't-h3', text: 'Журнал HABZAP' }), el('div', { class: 'sub', text: 'Секреты автоматически скрываются' })), el('div', { class: 'row' }, reload, open)),
       el('div', { class: 'logbox', id: 'settings-logbox', style: 'max-height:220px' }));
+    const copyDiag = el('button', { class: 'btn', onclick: async () => {
+      try {
+        const [info, st, tail] = await Promise.all([habzap.appInfo(), habzap.fullStatus(), habzap.logsTail()]);
+        const lines = (tail || '').split(/\r?\n/).slice(-25).join('\n');
+        const txt = `HABZAP ${info.version} (${info.platform}, Electron ${info.electron})\nHAB-ID: ${s.habId || '—'}\nZapret: ${st.zapret.running ? 'running (' + st.zapret.strategy + ')' : (st.zapret.external ? 'external' : 'stopped')}\nGameFilter: ${st.zapret.gameFilter.mode}, IPSet: ${st.zapret.ipset}\nTG Proxy: ${st.tgproxy.listening ? 'listening ' + st.tgproxy.host + ':' + st.tgproxy.port : 'stopped'}\n\n--- Последние строки журнала ---\n${lines}`;
+        await navigator.clipboard.writeText(txt);
+        toast('Диагностика скопирована в буфер обмена', 'ok');
+      } catch { toast('Не удалось скопировать диагностику', 'err'); }
+    } }, icon('copy'), 'Скопировать диагностику');
     const clearCache = el('button', { class: 'btn', onclick: async () => { await habzap.clearCache(); toast('Кэш очищен', 'ok'); } }, icon('trash'), 'Очистить кэш');
     const reset = el('button', { class: 'btn btn-danger' }, 'Сбросить все настройки');
     reset.addEventListener('click', async () => {
@@ -56,7 +69,7 @@ Pages.settings = {
     });
     const uninstall = el('button', { class: 'btn btn-danger' }, icon('trash'), 'Удалить HABZAP полностью');
     uninstall.addEventListener('click', () => this.uninstall(app));
-    const secMaint = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Обслуживание' }), el('div', { class: 'hr' }), el('div', { class: 'col' }, clearCache, reset, uninstall));
+    const secMaint = el('section', { class: 'panel card' }, el('div', { class: 't-h3', text: 'Обслуживание' }), el('div', { class: 'hr' }), el('div', { class: 'col' }, copyDiag, clearCache, reset, uninstall));
     page.appendChild(el('div', { class: 'grid-2' }, secLog, secMaint));
     this.logs();
   },
@@ -74,6 +87,7 @@ Pages.settings = {
   seasonRow(app, s) {
     const cur = s.season || 'auto';
     const seasons = [
+      { id: 'default', name: 'Фирменный', desc: 'Классический лайм', css: 'linear-gradient(160deg,#0B0F14 10%,#192412 50%,#C6F432 135%)', icon: 'zap' },
       { id: 'auto', name: 'Автоматически', desc: 'По календарю', css: 'linear-gradient(135deg,#39485e,#6EC6E8 45%,#4AE88A 70%,#F5C542 100%)', icon: 'refresh' },
       { id: 'winter', name: 'Зима', desc: 'Морозное стекло', css: 'linear-gradient(160deg,#0d1424 10%,#1b2c4d 45%,#6EC6E8 130%)', icon: 'clock' },
       { id: 'spring', name: 'Весна', desc: 'Свежесть и свет', css: 'linear-gradient(160deg,#0a1410 10%,#123528 45%,#4AE88A 130%)', icon: 'check' },

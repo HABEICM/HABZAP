@@ -123,4 +123,21 @@ test('main.js & renderer regression checks', () => {
 
   const adminHtml = fs.readFileSync(path.join(ROOT, 'site/admin.html'), 'utf8');
   assert.ok(adminHtml.includes('const esc ='), 'admin.html must define esc() for XSS safety');
+  assert.ok(adminHtml.includes('sp_support_attachment'), 'admin.html must support attachment viewer');
+
+  const utilJs = fs.readFileSync(path.join(ROOT, 'src/renderer/js/util.js'), 'utf8');
+  assert.ok(utilJs.includes('ad-fallback-card'), 'util.js must render native fallback ad card');
+  assert.ok(!utilJs.includes("controls: ''"), 'util.js must not show native video controls on ad strip');
+
+  const settingsJs = fs.readFileSync(path.join(ROOT, 'src/renderer/js/pages/settings.js'), 'utf8');
+  assert.ok(settingsJs.includes('page.appendChild(habCard)'), 'settings.js must mount habCard');
+  assert.ok(settingsJs.includes("id: 'default'"), 'settings.js must include default Signature Lime theme');
+
+  const sitePages = ['index.html', 'download.html', 'demo.html', 'support.html', 'faq.html', 'versions.html', 'updates.html', 'advertisers.html', 'contacts.html', 'zapret.html', 'telegram-proxy.html', 'game-profiles.html', '404.html'];
+  for (const name of sitePages) {
+    const html = fs.readFileSync(path.join(ROOT, 'site', name), 'utf8');
+    assert.ok(!html.includes('page-ads.jpg'), `${name} must not reference deleted page-ads.jpg`);
+    assert.ok(!html.includes('20261208'), `${name} must use updated v=20261209 assets`);
+    assert.ok(!/<div class="wrap">\s*<header class="site-head"/i.test(html), `${name} must not wrap site-head inside .wrap`);
+  }
 });

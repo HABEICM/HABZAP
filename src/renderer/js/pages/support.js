@@ -150,6 +150,14 @@ Pages.support = {
       el('option', { value: 'normal', text: 'Обычный', selected: '' }),
       el('option', { value: 'high', text: 'Высокий — ничего не работает' }));
     const body = el('textarea', { class: 'input', style: 'height:110px;padding:10px', placeholder: 'Опишите подробно: что делали, что ожидали, что произошло. Текст ошибки — тоже сюда.' });
+    const diagFill = el('button', { class: 'btn btn-sm btn-ghost', type: 'button', onclick: async (e) => busy(e.currentTarget, async () => {
+      try {
+        const [info, st] = await Promise.all([habzap.appInfo(), habzap.fullStatus()]);
+        const block = `\n\n--- Диагностика ---\nВерсия: ${info.version} (${info.platform})\nZapret: ${st.zapret.running ? st.zapret.strategy : (st.zapret.external ? 'external' : 'stopped')}\nTG Proxy: ${st.tgproxy.listening ? st.tgproxy.host + ':' + st.tgproxy.port : 'stopped'}`;
+        if (!body.value.includes('--- Диагностика ---')) body.value = (body.value.trim() + block).trim();
+        toast('Диагностика добавлена', 'ok');
+      } catch { toast('Не удалось получить диагностику', 'err'); }
+    }) }, icon('activity'), 'Вставить диагностику');
     const file = el('input', { type: 'file', accept: '.png,.jpg,.jpeg,.gif,.webp', style: 'display:none' });
     let attach = null;
     const drop = el('div', { style: 'border:1px dashed var(--line-2);border-radius:10px;padding:14px;text-align:center;color:var(--txt-3);cursor:pointer;font-size:12.5px', text: 'Скриншот (PNG/JPG до 4 МБ) — по желанию' });
@@ -192,7 +200,9 @@ Pages.support = {
       el('div', { class: 'form-grid' },
         el('div', { class: 'field' }, el('label', { text: 'Категория' }), cat),
         el('div', { class: 'field' }, el('label', { text: 'Приоритет' }), prio)),
-      el('div', { class: 'field' }, el('label', { text: 'Подробное описание' }), body),
+      el('div', { class: 'field' },
+        el('div', { class: 'row-between' }, el('label', { text: 'Подробное описание' }), diagFill),
+        body),
       el('div', { class: 'field' }, el('label', { text: 'Вложение' }), drop, file),
       el('div', { class: 'actions' }, cancel, send)), { width: 620 });
   },
