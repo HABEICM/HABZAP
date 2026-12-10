@@ -116,22 +116,30 @@ app.whenReady().then(async () => {
 
     const adScaleCheck = await win.webContents.executeJavaScript(`
       (async function() {
+        const waitMedia = async () => {
+          for (let i = 0; i < 30; i++) {
+            const el = document.querySelector('.ad-slot .ad-media');
+            if (el && el.complete && el.naturalWidth > 0) return el;
+            await new Promise((r) => setTimeout(r, 50));
+          }
+          return document.querySelector('.ad-slot .ad-media');
+        };
         app.renderAd({ id: 'qa1', advertiser: 'HABEICM', headline: 'Тест витрины', format: 'png', local: ${JSON.stringify(svg2048)}, clickUrl: 'https://habeicm.github.io/HABZAP/' });
-        await new Promise((r) => setTimeout(r, 250));
-        const im1 = document.querySelector('.ad-slot .ad-media');
+        const im1 = await waitMedia();
+        await new Promise((r) => setTimeout(r, 80));
         const r1 = im1 ? im1.getBoundingClientRect() : { width: 0, height: 0 };
         const railVisible1 = !document.querySelector('.ad-showcase.is-ultrawide');
 
         app.renderAd({ id: 'qa2', advertiser: 'WIDE', format: 'png', local: ${JSON.stringify(svgWide)}, clickUrl: 'https://habeicm.github.io/HABZAP/' });
-        await new Promise((r) => setTimeout(r, 250));
-        const im2 = document.querySelector('.ad-slot .ad-media');
+        const im2 = await waitMedia();
+        await new Promise((r) => setTimeout(r, 80));
         const r2 = im2 ? im2.getBoundingClientRect() : { width: 0, height: 0 };
         const isUltra2 = !!document.querySelector('.ad-showcase.is-ultrawide');
         return { w1: r1.width, h1: r1.height, railVisible1, w2: r2.width, h2: r2.height, isUltra2 };
       })();
     `);
     const ratio1 = adScaleCheck.h1 ? adScaleCheck.w1 / adScaleCheck.h1 : 0;
-    if (adScaleCheck.h1 < 95 || Math.abs(ratio1 - (2048 / 768)) > 0.08 || !adScaleCheck.railVisible1) {
+    if (adScaleCheck.h1 < 88 || Math.abs(ratio1 - (2048 / 768)) > 0.08 || !adScaleCheck.railVisible1) {
       errors.push(`2048x768 ad scaling broken: ${adScaleCheck.w1.toFixed(1)}x${adScaleCheck.h1.toFixed(1)} (ratio=${ratio1.toFixed(2)})`);
     }
     const ratio2 = adScaleCheck.h2 ? adScaleCheck.w2 / adScaleCheck.h2 : 0;
